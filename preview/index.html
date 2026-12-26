@@ -1472,8 +1472,8 @@ function pfNotifTick() {
 
 // «تم الكشف» opens the visit for that patient first, then fires the examined event
 // once the visit is saved. Before this the button only moved the status and freed the room.
-function pfExamHook(c) {
-  if (window.__pfExamHook || !c) return;
+function pfExamHook() {
+  if (window.__pfExamHook) return;
   window.__pfExamHook = '1';
   document.addEventListener('click', async function (ev) {
     if (window.__pfExamBypass) return;
@@ -1489,6 +1489,7 @@ function pfExamHook(c) {
     }
     var booking = null;
     try {
+      var c = await myClinic();
       var list = await pfList('clinics/' + c + '/bookings');
       list.forEach(function (x) { if (!booking && String(x.name || '').trim() === name) booking = x; });
     } catch (e) { booking = null; }
@@ -1526,10 +1527,9 @@ async function pfQueueButtons() {
       pfOpen(c, uid, { bookingId: b.id, name: b.name, phone: b.phone });
     });
     p.appendChild(btn);
-    pfExamHook(c);
   });
 }
-function pfTick() { try { pfQueueButtons(); pfPatientsPanel(); pfOverdueCard(); pfNotifTick(); pfClinicPhoto(); pfNavPad(); pfNavGroups(); pfPatientRx(); signupDegree(); degreeSync(); cardPhoto(); cardRating(); } catch (e) {} }
+function pfTick() { try { pfExamHook(); pfQueueButtons(); pfPatientsPanel(); pfOverdueCard(); pfNotifTick(); pfClinicPhoto(); pfNavPad(); pfNavGroups(); pfPatientRx(); signupDegree(); degreeSync(); cardPhoto(); cardRating(); } catch (e) {} }
 try {
   var pfMo = new MutationObserver(function () { clearTimeout(window.__pfT); window.__pfT = setTimeout(pfTick, 400); });
   pfMo.observe(document.documentElement, { childList: true, subtree: true });
