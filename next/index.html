@@ -2917,7 +2917,8 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
        bottom bar, never measured against the header. It stays put while the page scrolls, and it
        is not drawn at all while the app is still on its loading screen. */
     function place(){
-      var loading = !!document.getElementById('boot-title');
+      var bootEl = document.getElementById('boot-title');
+      var loading = !!bootEl && bootEl.getClientRects().length > 0;
       b.style.display = loading ? 'none' : 'inline-flex';
     }
     b.addEventListener('click', function(){
