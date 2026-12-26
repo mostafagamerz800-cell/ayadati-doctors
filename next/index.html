@@ -2905,6 +2905,8 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
     "التخصص":"Specialty",
     "التقييم":"Rating",
     "الاسم دون لقب. يضيف الموقع «د.» تلقائيًا, ويُعرض كـ «":"Just the name, no title. The site adds \"Dr.\" and shows it as «",
+    "مثال: ١٥٠":"e.g. 150",
+    "مثال: ١٢ شارع التحرير، الدقي، الجيزة":"e.g. 12 Tahrir St, Dokki, Giza",
   };
   var NORM={};
   for (var _k in DICT) { if (Object.prototype.hasOwnProperty.call(DICT,_k)) NORM[_k.trim().replace(/[.،]$/,'')] = DICT[_k]; }
@@ -2915,6 +2917,8 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
     if (kc !== k && NORM[kc]) return NORM[kc];
     var ka = k.replace(/\u060C/g,',');
     if (ka !== k && NORM[ka]) return NORM[ka];
+    var kd = k.replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0)-0x0660); });
+    if (kd !== k && NORM[kd]) return NORM[kd];
     for (var i=0;i<PRE.length;i++){
       if (k.indexOf(PRE[i][0]) === 0) return PRE[i][1] + k.slice(PRE[i][0].length);
     }
