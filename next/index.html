@@ -2533,6 +2533,56 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
 })();
 </script>
 
+
+<script id="pf-success">
+/* Every action that works should say so. This is the shared confirmation line for the flows that
+   finish by changing the page under the person's hands: signing in, and creating an account. */
+(function(){
+  function lang(){ try { return localStorage.getItem('pf-lang') === 'en' ? 'en' : 'ar'; } catch(e){ return 'ar'; } }
+  function toast(msg){
+    var t = document.getElementById('pf-toast');
+    if (!t){
+      t = document.createElement('div');
+      t.id = 'pf-toast';
+      t.setAttribute('role','status');
+      t.setAttribute('aria-live','polite');
+      t.setAttribute('style','position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483003;max-width:calc(100vw - 32px);background:#123f35;color:#fff;padding:12px 20px;border-radius:999px;font:inherit;font-size:14px;font-weight:700;line-height:1.4;text-align:center;box-shadow:0 10px 30px rgba(16,57,49,.28);opacity:0;transition:opacity .18s ease;pointer-events:none');
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.opacity = '1';
+    clearTimeout(t.__pfh);
+    t.__pfh = setTimeout(function(){ t.style.opacity = '0'; }, 5000);
+  }
+  function signedIn(){
+    return !!(document.querySelector('.aya-rail-signout') ||
+              document.querySelector('#app-sheet .app-sheet-signout') ||
+              document.querySelector('.portal-layout .portal-button'));
+  }
+  function atVerifyGate(){
+    var b = document.body ? document.body.innerText : '';
+    return /حسابك في انتظار تأكيد البريد|waiting for email confirmation/i.test(b || '');
+  }
+  var wasIn = null, sawGate = false;
+  function tick(){
+    if (!document.body) return;
+    var now = signedIn();
+    if (wasIn === null) { wasIn = now; }
+    else if (!wasIn && now){
+      toast(lang() === 'en' ? 'You are signed in.' : 'تم تسجيل الدخول.');
+      wasIn = now;
+    } else {
+      wasIn = now;
+    }
+    if (!sawGate && atVerifyGate()){
+      sawGate = true;
+      toast(lang() === 'en' ? 'Your account is created.' : 'تم إنشاء حسابك.');
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  function start(){ setTimeout(tick, 1500); setInterval(tick, 700); }
+})();
+</script>
 <script id="pf-lang">
 (function(){
   var KEY='pf-lang';
