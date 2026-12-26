@@ -2331,6 +2331,45 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
     box-shadow:0 0 0 4px rgba(255,255,255,.85), 0 6px 16px rgba(16,57,49,.20)!important}
 }
 </style>
+
+<style id="aya-dir-restyle">
+/* Doctor directory, matched to the mockup: quiet controls, then cards with a soft avatar,
+   the specialty in gold caps, and one clear booking button per card. */
+.directory-controls{
+  background:#fff;border:1px solid #e7ece8;border-radius:20px;padding:16px 16px 12px;
+  box-shadow:0 1px 2px rgba(16,53,42,.04);margin:0 0 16px}
+.aya-search-row input,.directory-controls input[type="search"],.directory-controls input[type="text"]{
+  border:1px solid #dfe6e1;border-radius:14px;padding:12px 14px;font-size:.95rem;background:#fff;width:100%}
+.aya-filter-row{gap:8px;flex-wrap:wrap;margin-top:10px}
+.aya-filter-row button,.directory-filter button{
+  border:1px solid #dfe6e1;background:#fff;color:#33544a;border-radius:999px;
+  padding:8px 14px;font-size:.82rem;font-weight:700}
+.aya-filter-row button[aria-pressed="true"],.aya-filter-row button.is-active,
+.directory-filter button[aria-pressed="true"],.directory-filter button.is-active{
+  background:#12352a;border-color:#12352a;color:#fff}
+
+.dir-card{
+  background:#fff;border:1px solid #e7ece8;border-radius:20px;padding:18px;
+  box-shadow:0 1px 2px rgba(16,53,42,.04);display:flex;flex-direction:column;gap:10px}
+.dir-card:hover{box-shadow:0 8px 22px rgba(16,53,42,.10)}
+.dir-card-top{display:flex;align-items:center;gap:12px}
+.dir-avatar{
+  width:46px;height:46px;border-radius:14px;background:#eaf2ec;color:#12352a;
+  display:grid;place-items:center;font-size:1.15rem;font-weight:800;flex:0 0 auto}
+.dir-spec{color:#b08d3f;font-size:.74rem;font-weight:700;letter-spacing:.03em}
+.dir-card h3,.dir-card strong{color:#12352a;font-size:1.02rem;font-weight:800;margin:0}
+.dir-facts{display:flex;flex-direction:column;gap:6px;color:#6d8078;font-size:.84rem}
+.dir-rating{color:#8a6a15;font-size:.8rem;font-weight:700}
+.dir-cta{
+  margin-top:auto;background:#12352a;color:#fff;border:1px solid #12352a;border-radius:12px;
+  padding:11px 16px;font-weight:700;font-size:.88rem;text-align:center;width:100%}
+.dir-cta:hover{background:#0d2a21}
+
+@media (max-width:640px){
+  .directory-controls{border-radius:16px;padding:12px}
+  .dir-card{border-radius:16px;padding:14px}
+}
+</style>
 </head>
   <body>
 <main class="doctor-marketing" id="marketing-site" dir="rtl" lang="ar">
