@@ -1470,6 +1470,35 @@ function pfNotifTick() {
   pfNotifSettingsLine();
 }
 
+// «تم الكشف» opens the visit for that patient first, then fires the examined event
+// once the visit is saved. Before this the button only moved the status and freed the room.
+function pfExamHook(c) {
+  if (window.__pfExamHook || !c) return;
+  window.__pfExamHook = '1';
+  document.addEventListener('click', async function (ev) {
+    if (window.__pfExamBypass) return;
+    var b = ev.target && ev.target.closest ? ev.target.closest('button') : null;
+    if (!b || String(b.textContent || '').trim() !== 'تم الكشف') return;
+    ev.preventDefault(); ev.stopPropagation();
+    var host = b, name = '';
+    for (var i = 0; i < 8 && host; i++) {
+      var qp = host.querySelector ? host.querySelector('.queue-person') : null;
+      if (qp) { var h3 = qp.querySelector('h3'); name = h3 ? String(h3.textContent || '').trim() : ''; break; }
+      host = host.parentElement;
+    }
+    var booking = null;
+    try {
+      var list = await pfList('clinics/' + c + '/bookings');
+      list.forEach(function (x) { if (!booking && String(x.name || '').trim() === name) booking = x; });
+    } catch (e) { booking = null; }
+    if (!booking) { window.__pfExamBypass = true; try { b.click(); } catch (e) {} window.__pfExamBypass = false; return; }
+    var uid = String(booking.patientUid || booking.createdBy || '');
+    if (!uid) { alert('لا يمكن فتح ملف لهذا الحجز: الحساب بلا ملف مريض.'); return; }
+    window.__pfExamAfter = b;
+    pfOpen(c, uid, { bookingId: booking.id, name: booking.name, phone: booking.phone });
+  }, true);
+}
+
 async function pfQueueButtons() {
   var h = location.hash || '';
   if (h.indexOf('#/doctor') !== 0 && h.indexOf('#/dashboard') !== 0) return;
@@ -1496,23 +1525,7 @@ async function pfQueueButtons() {
       pfOpen(c, uid, { bookingId: b.id, name: b.name, phone: b.phone });
     });
     p.appendChild(btn);
-    // «تم الكشف» opens the visit for this patient first, then fires the examined event
-    // once the visit is saved. Without this the button only moved the status.
-    var exBtn = null;
-    Array.prototype.forEach.call(p.querySelectorAll('button'), function (x) {
-      if (String(x.textContent || '').trim() === 'تم الكشف') exBtn = x;
-    });
-    if (exBtn && !exBtn.dataset.pfExam) {
-      exBtn.dataset.pfExam = '1';
-      exBtn.addEventListener('click', function (ev) {
-        if (window.__pfExamBypass) return;
-        ev.preventDefault(); ev.stopImmediatePropagation();
-        var exUid = String(b.patientUid || b.createdBy || '');
-        if (!exUid) { alert('لا يمكن فتح ملف لهذا الحجز: الحساب بلا ملف مريض.'); return; }
-        window.__pfExamAfter = exBtn;
-        pfOpen(c, exUid, { bookingId: b.id, name: b.name, phone: b.phone });
-      }, true);
-    }
+    pfExamHook(c);
   });
 }
 function pfTick() { try { pfQueueButtons(); pfPatientsPanel(); pfOverdueCard(); pfNotifTick(); pfClinicPhoto(); pfNavPad(); pfNavGroups(); pfPatientRx(); signupDegree(); degreeSync(); cardPhoto(); cardRating(); } catch (e) {} }
