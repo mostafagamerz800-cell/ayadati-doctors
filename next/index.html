@@ -2269,6 +2269,49 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
   .secure-doctor .doctor-queue .portal-status{padding:5px 10px;font-size:.74rem}
 }
 </style>
+
+<style id="aya-acc-restyle">
+/* Accounting screen, matched to the mockup: three headline figures, then quiet cards. */
+.acc-main{padding:22px 20px 60px}
+.acc-intro .acc-eyebrow{color:#b08d3f;font-size:.78rem;font-weight:700;letter-spacing:.04em}
+.acc-intro h1{font-size:1.9rem;font-weight:800;color:#12352a;margin:6px 0 8px;line-height:1.25}
+.acc-intro p{color:#6d8078;font-size:.9rem;max-width:640px;line-height:1.8}
+
+.acc-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.acc-fact{
+  background:#fff;border:1px solid #e7ece8;border-radius:18px;padding:18px 20px;
+  box-shadow:0 1px 2px rgba(16,53,42,.04);display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.acc-fact:first-child{background:#12352a;border-color:#12352a;color:#fff}
+.acc-fact.is-net{background:#fdf6e6;border-color:#f1e4bd;color:#12352a}
+.acc-fact strong,.acc-fact b,.acc-fact .acc-fact-value{font-size:1.65rem;font-weight:800;line-height:1.1}
+.acc-fact span,.acc-fact small{font-size:.8rem;color:inherit;opacity:.78}
+.acc-fact svg{opacity:.7}
+
+.acc-card{
+  background:#fff;border:1px solid #e7ece8;border-radius:22px;padding:18px 18px 10px;
+  box-shadow:0 1px 2px rgba(16,53,42,.04);margin-bottom:14px}
+.acc-card-label{color:#b08d3f;font-size:.76rem;font-weight:700;letter-spacing:.04em}
+.acc-card h2,.acc-card h3{font-size:1.08rem;font-weight:800;color:#12352a;margin:2px 0 12px}
+
+.acc-expenses ul,.acc-expenses ol{list-style:none;margin:0;padding:0}
+.acc-expenses li{
+  border-top:1px solid #eef2ef;padding:14px 4px;display:flex;align-items:center;gap:12px;font-size:.92rem}
+.acc-expenses li:first-child{border-top:0}
+.acc-expenses li::before{
+  content:"";width:10px;height:10px;border-radius:3px;background:#2f6b52;flex:0 0 auto;opacity:.85}
+
+.acc-period{gap:10px;flex-wrap:wrap}
+.acc-seg,.acc-picker{border:1px solid #e2e8e4;border-radius:12px;background:#fff}
+.acc-button.primary{background:#12352a;border-color:#12352a;border-radius:12px;font-weight:700}
+.acc-button.secondary{border-radius:12px;border:1px solid #dfe6e1;background:#fff;color:#33544a;font-weight:700}
+
+@media (max-width:640px){
+  .acc-facts{grid-template-columns:1fr}
+  .acc-main{padding:16px 12px 50px}
+  .acc-intro h1{font-size:1.45rem}
+  .acc-card{border-radius:18px;padding:14px 12px 8px}
+}
+</style>
 </head>
   <body>
 <main class="doctor-marketing" id="marketing-site" dir="rtl" lang="ar">
