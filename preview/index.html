@@ -2577,7 +2577,8 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
     var el = ev.target && ev.target.closest ? ev.target.closest('button,a') : null;
     if (!el) return;
     var txt = (el.textContent || '') + ' ' + (el.getAttribute('aria-label') || '');
-    if (/تسجيل الدخول|Sign in/i.test(txt) && !/Google/i.test(txt)){
+    var isSubmit = (el.getAttribute && el.getAttribute('type') === 'submit') || (el.closest && el.closest('form'));
+    if (isSubmit && /تسجيل الدخول|Sign in/i.test(txt) && !/Google/i.test(txt)){
       try { sessionStorage.setItem('pf-signin-pending','1'); } catch(e) {}
       pending = true;
     }
