@@ -2328,7 +2328,7 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
     min-width:42px!important;
     padding:0 10px!important;
     font-size:12px!important;
-    box-shadow:0 0 0 4px rgba(255,255,255,.85), 0 6px 16px rgba(16,57,49,.20)!important}
+    box-shadow:0 2px 10px rgba(16,57,49,.18)!important}
 }
 </style>
 
@@ -3495,12 +3495,31 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
       return Math.max(0, Math.round(vh - top) + 12);
     }
     var BASE_BOTTOM = 76;
+    /* On a phone the pill docks into the header row, beside the theme button, instead of floating
+       over the page: a fixed control over a scrolling card covers real content at the bottom of
+       every screen. Wide screens keep it in the bottom corner where nothing sits under it. */
+    function dockInHeader(){
+      if ((window.innerWidth || 0) > 640) return false;
+      var tb = document.querySelector('.theme-toggle');
+      if (!tb) return false;
+      var tr = tb.getBoundingClientRect();
+      if (!tr.width || !tr.height || tr.top > 140) return false;
+      b.style.bottom = 'auto';
+      b.style.top = Math.round(tr.top + (tr.height - 30) / 2) + 'px';
+      b.style.right = 'auto';
+      b.style.left = Math.round(tr.right + 8) + 'px';
+      return true;
+    }
     function place(){
       var bootEl = document.getElementById('boot-title');
       var loadEl = document.querySelector('.clinic-loading');
       var loading = (!!bootEl && bootEl.getClientRects().length > 0) || (!!loadEl && loadEl.getClientRects().length > 0);
       if (loading){ b.style.display = 'none'; return; }
       b.style.display = 'inline-flex';
+      if (dockInHeader()) return;
+      b.style.top = 'auto';
+      b.style.left = 'auto';
+      b.style.right = '14px';
       b.style.bottom = BASE_BOTTOM + 'px';
       var clear = clearBottom();
       if (clear && clear < (window.innerHeight || 600) * 0.7) b.style.bottom = Math.max(BASE_BOTTOM, clear) + 'px';
