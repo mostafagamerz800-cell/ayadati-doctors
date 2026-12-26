@@ -2248,6 +2248,20 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
 .secure-doctor .doctor-queue .portal-row-actions .portal-button{
   border-radius:10px;font-size:.82rem;font-weight:700;padding:7px 14px}
 
+
+/* Counters: number first, label under it, icon small on the far edge, like the mockup. */
+.secure-doctor .portal-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.secure-doctor .portal-metric{
+  background:#fff;border:1px solid #e7ece8;border-radius:18px;padding:16px 18px;
+  box-shadow:0 1px 2px rgba(16,53,42,.04);display:grid;grid-template-columns:1fr auto;
+  grid-template-areas:"num icon" "label icon";align-items:center;column-gap:10px;row-gap:2px}
+.secure-doctor .portal-metric > *:not(.portal-icon){grid-area:num;font-size:1.7rem;font-weight:800;color:#12352a;line-height:1.1}
+.secure-doctor .portal-metric > *:not(.portal-icon):last-child{grid-area:label;font-size:.8rem;font-weight:600;color:#7b8d84}
+.secure-doctor .portal-metric .portal-icon{
+  grid-area:icon;width:38px;height:38px;border-radius:12px;background:#f2f6f3;color:#3d6b57;
+  display:grid;place-items:center}
+.secure-doctor .portal-metric .portal-icon svg{width:18px;height:18px}
+
 @media (max-width:520px){
   .secure-doctor .portal-metrics{grid-template-columns:repeat(2,1fr)}
   .secure-doctor .doctor-queue{padding:16px 12px 6px;border-radius:18px}
