@@ -2424,7 +2424,8 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
 /* 4. A clinic with no photo gets a deliberate cover, not an empty green box. */
 .pf-clinic-banner-default{
   background:linear-gradient(140deg,#0f3126 0%,#194f3c 52%,#2b6d53 100%)!important;
-  position:relative;overflow:hidden;min-height:150px}
+  position:relative;overflow:hidden;min-height:0!important;height:104px!important;aspect-ratio:auto!important}
+.pf-clinic-banner-default > *{display:none!important}
 .pf-clinic-banner-default::before{
   content:"";position:absolute;inset:-30% -10% auto auto;width:60%;height:140%;
   background:radial-gradient(ellipse at 70% 30%,rgba(255,255,255,.12),transparent 62%);
