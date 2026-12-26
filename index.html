@@ -645,12 +645,16 @@ function pfClose() { var v = pfOverlay(); if (v) v.remove(); }
 // «تم الكشف» opens the visit for that booking first. The examined event is fired from the
 // visit's own save, so the room and the counters still move the way they did before.
 async function pfExamOpen(id) {
+  window.__pfExamN = (window.__pfExamN || 0) + 1;
+  window.__pfExamStep = 'enter:' + String(id);
   try {
     var c = await myClinic();
+    window.__pfExamStep = 'clinic:' + String(c);
     var b = null;
     var list = await pfList('clinics/' + c + '/bookings');
     list.forEach(function (x) { if (!b && String(x.id) === String(id)) b = x; });
     var uid = b ? String(b.patientUid || b.createdBy || '') : '';
+    window.__pfExamStep = 'booking:' + (b ? b.id : 'none') + ':' + uid;
     if (!b || !uid) { await QE(id, { type: 'examined' }); return; }
     await pfOpen(c, uid, { bookingId: b.id, name: b.name, phone: b.phone });
     pfOpenState.afterSave = function () { try { QE(b.id, { type: 'examined' }); } catch (e) {} };
