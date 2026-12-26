@@ -3103,11 +3103,42 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
     /* One spot, on every page and at every width: fixed to the bottom-right corner, above any
        bottom bar, never measured against the header. It stays put while the page scrolls, and it
        is not drawn at all while the app is still on its loading screen. */
+    /* Nothing may sit on top of it. Bottom banners come and go (the install bar, the notifications
+       prompt, and sometimes both stacked), so the pill measures what is actually covering it and
+       steps up until it is clear, then keeps that offset while the banners stay. */
+    function barUnder(){
+      var r = b.getBoundingClientRect();
+      if (!r.width || !r.height) return 0;
+      var el = document.elementFromPoint(r.left + r.width/2, r.top + r.height/2);
+      if (!el || el === b || b.contains(el)) return 0;
+      var vh = window.innerHeight || document.documentElement.clientHeight;
+      var n = el;
+      while (n && n !== document.body && n.nodeType === 1){
+        var st = getComputedStyle(n);
+        if (st.position === 'fixed' || st.position === 'sticky'){
+          var rr = n.getBoundingClientRect();
+          if (rr.bottom >= vh - 6 && rr.height >= 16) return Math.round(rr.height) + 12;
+        }
+        n = n.parentElement;
+      }
+      return 0;
+    }
+    var BASE_BOTTOM = 76;
     function place(){
       var bootEl = document.getElementById('boot-title');
       var loadEl = document.querySelector('.clinic-loading');
       var loading = (!!bootEl && bootEl.getClientRects().length > 0) || (!!loadEl && loadEl.getClientRects().length > 0);
-      b.style.display = loading ? 'none' : 'inline-flex';
+      if (loading){ b.style.display = 'none'; return; }
+      b.style.display = 'inline-flex';
+      var bottom = BASE_BOTTOM, guard = 0;
+      b.style.bottom = bottom + 'px';
+      while (guard++ < 6){
+        var step = barUnder();
+        if (!step) break;
+        bottom += step;
+        if (bottom > (window.innerHeight || 600) * 0.6) break;
+        b.style.bottom = bottom + 'px';
+      }
     }
     b.addEventListener('click', function(){
       lang = (lang === 'en' ? 'ar' : 'en');
