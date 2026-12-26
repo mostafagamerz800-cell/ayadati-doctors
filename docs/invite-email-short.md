@@ -1,4 +1,4 @@
-# Reception invite email — short version (draft, not yet live)
+# Reception invite email — short version (applied to the live script, 26 Dec 2026 23:52)
 
 The invite mail is sent by the Apps Script, not by the app: the body lives in
 `docs/live-apps-script.md` around line 189 and is edited in the Apps Script editor.
@@ -53,3 +53,21 @@ Notes:
 - No "the invite is yours" line, no "sign in with the same email" line — the invite page itself says both, and
   the invite only opens for the invited address anyway.
 - Plain-text fallback keeps the URL because some clients strip the button.
+
+
+## Applied (live in the Apps Script now)
+
+```javascript
+var subject = 'دعوة للانضمام إلى فريق الاستقبال في «عيادتي حالًا»';
+var text = 'تدعوكم ' + who + (clinicName && doctorName ? ' بإشراف ' + doctorName : '')
+  + ' للانضمام إلى فريق الاستقبال.\n\n' + link;
+var html = '<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:15px;line-height:1.9;color:#14211f">'
+  + '<p style="margin:0 0 4px">تدعوكم <strong>' + inviteEsc_(who) + '</strong> للانضمام إلى فريق الاستقبال.</p>'
+  + (clinicName && doctorName ? '<p style="margin:0 0 18px;color:#5d7268;font-size:13px">' + inviteEsc_(doctorName) + '</p>' : '')
+  + '<p style="margin:0"><a href="' + link + '" style="display:inline-block;background:#123f35;color:#ffffff;text-decoration:none;padding:12px 22px;border-radius:999px;font-weight:700">انضم إلى فريق الاستقبال</a></p>'
+  + '</div>';
+inviteSend_(invite.email, subject, text, html);
+```
+
+Rollback: the previous body (four paragraphs, bare link) is quoted at the top of this file and in
+`docs/live-apps-script.md`; paste it back in place of the block above and save.
