@@ -1478,7 +1478,8 @@ function pfExamHook(c) {
   document.addEventListener('click', async function (ev) {
     if (window.__pfExamBypass) return;
     var b = ev.target && ev.target.closest ? ev.target.closest('button') : null;
-    if (!b || String(b.textContent || '').trim() !== 'تم الكشف') return;
+    var label = b ? String(b.textContent || '').trim() : '';
+    if (label !== 'تم الكشف' && label !== 'إنهاء الكشف') return;
     ev.preventDefault(); ev.stopPropagation();
     var host = b, name = '';
     for (var i = 0; i < 8 && host; i++) {
