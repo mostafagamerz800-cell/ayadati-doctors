@@ -1626,7 +1626,9 @@ async function build(){
    try{
     var out=await compress(file,r.max,r.bytes);
     if(!out.ok){st.textContent=`الصورة ما زالت أكبر من الحد (${arabic(kb(out.bytes))} كيلوبايت، والحد ${arabic(kb(r.bytes))}). جرّب صورة أصغر أو أوضح من مسافة أقرب.`;f.value=``;return}
-    await Hw(P(V,`clinics/${id}/media/${r.doc}`),{data:out.data,mime:out.mime,width:out.width,updatedAt:Date.now()});
+    var duid=``;try{duid=(ET.currentUser&&ET.currentUser.uid)||``}catch(e){}
+    var mediaDoc=(r.doc===`doctorPhoto`&&duid)?(`doctorPhoto__`+duid):r.doc;
+    await Hw(P(V,`clinics/${id}/media/${mediaDoc}`),{data:out.data,mime:out.mime,width:out.width,updatedAt:Date.now()});
     st.textContent=`تم الرفع. الحجم ${arabic(kb(out.bytes))} كيلوبايت.`;
     try{var pk=document.getElementById(`aya-pick-`+r.doc);if(pk)pk.textContent=`استبدال الصورة`}catch(e){}
     try{window.dispatchEvent(new Event(`aya:verification-updated`))}catch(e){}
@@ -1695,10 +1697,11 @@ async function ratingsPanel(){
 }
 var ayaBioKey=``;
 var ayaBioText=``,ayaBioFor=``,ayaDegreeText=``;
-function cardPhotoFetch(clinicId){
+function cardPhotoFetch(clinicId,doctorId){
   var emu=location.search.indexOf(`emu=1`)>=0;
   var base=emu?`http://127.0.0.1:8081/v1/projects/${window.PF_ENV.project}/databases/${encodeURIComponent(window.PF_ENV.db)}/documents`:`https://firestore.googleapis.com/v1/projects/${window.PF_ENV.project}/databases/${encodeURIComponent(window.PF_ENV.db)}/documents`;
-  return fetch(base+`/clinics/`+encodeURIComponent(clinicId)+`/media/clinicPhoto`+(emu?``:`?key=${window.PF_ENV.key}`)).then(function(r){
+  var mediaId=doctorId?(`doctorPhoto__`+doctorId):`doctorPhoto`;
+  return fetch(base+`/clinics/`+encodeURIComponent(clinicId)+`/media/`+mediaId+(emu?``:`?key=${window.PF_ENV.key}`)).then(function(r){
     if(!r.ok)return null;
     return r.json();
   }).then(function(j){
@@ -1706,7 +1709,7 @@ function cardPhotoFetch(clinicId){
     var d=String(j.fields.data.stringValue||``);
     var m=String((j.fields.mime||{}).stringValue||`image/jpeg`);
     return d.indexOf(`data:`)===0?d:(`data:`+m+`;base64,`+d);
-  }).catch(function(){return null});
+  }).catch(function(){return null}).then(function(src){return (src||!doctorId)?src:cardPhotoFetch(clinicId,``)});
 }
 var pfCardPhoto={};
 async function cardPhoto(){
@@ -1716,11 +1719,12 @@ async function cardPhoto(){
     if(!av||av.dataset.pfPhoto===`1`)continue;
     var st=card.querySelector(`[id^="stars-"]`);
     if(!st)continue;
-    var clinicId=st.id.slice(6).split(`__`)[0];
+    var parts=st.id.slice(6).split(`__`),clinicId=parts[0],doctorId=parts[1]||``;
     if(!clinicId)continue;
-    if(!pfCardPhoto[clinicId])pfCardPhoto[clinicId]=cardPhotoFetch(clinicId);
+    var key=clinicId+(doctorId?`__`+doctorId:``);
+    if(!pfCardPhoto[key])pfCardPhoto[key]=cardPhotoFetch(clinicId,doctorId);
     var src=null;
-    try{src=await pfCardPhoto[clinicId]}catch(e){src=null}
+    try{src=await pfCardPhoto[key]}catch(e){src=null}
     if(!src)continue;
     av.dataset.pfPhoto=`1`;
     av.style.backgroundImage=`url("`+src+`")`;
