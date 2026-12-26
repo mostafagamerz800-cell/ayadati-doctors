@@ -2595,6 +2595,78 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
   function start(){ setTimeout(tick, 1500); setInterval(tick, 700); }
 })();
 </script>
+
+<script id="pf-billing-sync">
+/* The doctor-invoices list used to live only in this browser, so a phone and a laptop showed
+   different bills. It now belongs to the clinic: clinics/{c}/content/billing, one document,
+   the whole list as JSON, and the browser copy is only a cache for the first paint. */
+(function(){
+  var KEY = 'ayadati_billing_v2', DOC = 'billing', FLAG = 'pf-billing-synced';
+  function env(){ return window.PF_ENV || {}; }
+  function base(){ var e = env(); return 'https://firestore.googleapis.com/v1/projects/' + e.project + '/databases/' + encodeURIComponent(e.db) + '/documents'; }
+  function clinicId(){ try { var s = window.__clinicState ? window.__clinicState() : null; return s && s.id ? s.id : ''; } catch(e){ return ''; } }
+  function nativeSet(k, v){ try { Storage.prototype.setItem.call(localStorage, k, v); } catch(e){} }
+  function onBilling(){ return /^#\/billing/.test(location.hash || ''); }
+  var pushTimer = null, pushing = false;
+  function push(raw){
+    var c = clinicId(); if (!c) return;
+    if (pushTimer) clearTimeout(pushTimer);
+    pushTimer = setTimeout(async function(){
+      if (pushing) return; pushing = true;
+      try {
+        var tok = window.__idToken ? await window.__idToken() : '';
+        if (!tok) return;
+        var body = { fields: { updatedAt: { integerValue: String(Date.now()) }, data: { stringValue: raw } } };
+        await fetch(base() + '/clinics/' + c + '/content/' + DOC + '?updateMask.fieldPaths=updatedAt&updateMask.fieldPaths=data', {
+          method: 'PATCH',
+          headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+      } catch(e){} finally { pushing = false; }
+    }, 400);
+  }
+  /* Every save the screen makes passes through here, so the database follows the browser. */
+  var orig = Storage.prototype.setItem;
+  Storage.prototype.setItem = function(k, v){
+    orig.call(this, k, v);
+    if (k === KEY) { try { push(v); } catch(e){} }
+  };
+  async function pull(){
+    var c = clinicId(); if (!c) return;
+    var tok = '';
+    try { tok = window.__idToken ? await window.__idToken() : ''; } catch(e){ return; }
+    if (!tok) return;
+    try {
+      var r = await fetch(base() + '/clinics/' + c + '/content/' + DOC, { headers: { Authorization: 'Bearer ' + tok } });
+      if (r.status === 404){
+        /* Nothing stored yet: the list in this browser becomes the clinic's list. */
+        var local = null; try { local = localStorage.getItem(KEY); } catch(e){}
+        if (local) push(local);
+        return;
+      }
+      if (!r.ok) return;
+      var j = await r.json();
+      var raw = j && j.fields && j.fields.data && j.fields.data.stringValue ? j.fields.data.stringValue : '';
+      if (!raw) return;
+      var localRaw = null; try { localRaw = localStorage.getItem(KEY); } catch(e){}
+      if (localRaw === raw) return;
+      nativeSet(KEY, raw);
+      /* The screen reads the browser copy when it mounts; if it is already showing the old
+         list, one reload puts the clinic's numbers on screen. Once per page load only. */
+      if (onBilling()){
+        var done = false; try { done = sessionStorage.getItem(FLAG) === '1'; } catch(e){}
+        if (!done){ try { sessionStorage.setItem(FLAG, '1'); } catch(e){} location.reload(); }
+      }
+    } catch(e){}
+  }
+  function tick(){
+    if (!document.body) return;
+    if (onBilling()) { try { sessionStorage.removeItem(FLAG); } catch(e){} pull(); }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  function start(){ setTimeout(tick, 1200); setInterval(tick, 4000); }
+})();
+</script>
 <script id="pf-lang">
 (function(){
   var KEY='pf-lang';
