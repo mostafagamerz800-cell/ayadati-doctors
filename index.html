@@ -2571,7 +2571,17 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
     var b = document.body ? document.body.innerText : '';
     return /حسابك في انتظار تأكيد البريد|waiting for email confirmation/i.test(b || '');
   }
-  var wasIn = null, sawGate = false;
+  var wasIn = null, sawGate = false, pending = false;
+  try { pending = sessionStorage.getItem('pf-signin-pending') === '1'; } catch(e) {}
+  document.addEventListener('click', function(ev){
+    var el = ev.target && ev.target.closest ? ev.target.closest('button,a') : null;
+    if (!el) return;
+    var txt = (el.textContent || '') + ' ' + (el.getAttribute('aria-label') || '');
+    if (/تسجيل الدخول|Sign in/i.test(txt) && !/Google/i.test(txt)){
+      try { sessionStorage.setItem('pf-signin-pending','1'); } catch(e) {}
+      pending = true;
+    }
+  }, true);
   function tick(){
     if (!document.body) return;
     var now = signedIn();
@@ -2582,9 +2592,10 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
     } else {
       wasIn = now;
     }
-    if (!sawGate && atVerifyGate()){
-      sawGate = true;
-      toast(lang() === 'en' ? 'Your account is created.' : 'تم إنشاء حسابك.');
+    if (pending && now){
+      try { sessionStorage.removeItem('pf-signin-pending'); } catch(e) {}
+      pending = false;
+      toast(lang() === 'en' ? 'You are signed in.' : 'تم تسجيل الدخول.');
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
