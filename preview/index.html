@@ -3093,7 +3093,7 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
       for (var i=0;i<muts.length;i++){
         var m = muts[i];
         if (m.type === 'characterData') { if (m.target.nodeType===3) queue(m.target); continue; }
-        if (m.type === 'attributes') { if (m.target && m.target.nodeType===1) queue(m.target); continue; }
+        if (m.type === 'attributes') { if (m.target && m.target.nodeType===1) queue(m.target.parentElement || m.target); continue; }
         for (var j=0;j<m.addedNodes.length;j++){
           var n = m.addedNodes[j];
           if (n.nodeType === 3 || n.nodeType === 1) queue(n);
