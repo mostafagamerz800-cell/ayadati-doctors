@@ -2649,7 +2649,7 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
       var raw = j && j.fields && j.fields.data && j.fields.data.stringValue ? j.fields.data.stringValue : '';
       if (!raw) return;
       var localRaw = null; try { localRaw = localStorage.getItem(KEY); } catch(e){}
-      if (localRaw === raw) return;
+      if (localRaw === raw) { try { sessionStorage.removeItem(FLAG); } catch(e){} return; }
       nativeSet(KEY, raw);
       /* The screen reads the browser copy when it mounts; if it is already showing the old
          list, one reload puts the clinic's numbers on screen. Once per page load only. */
@@ -2661,7 +2661,7 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
   }
   function tick(){
     if (!document.body) return;
-    if (onBilling()) { try { sessionStorage.removeItem(FLAG); } catch(e){} pull(); }
+    if (onBilling()) pull();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   function start(){ setTimeout(tick, 1200); setInterval(tick, 4000); }
