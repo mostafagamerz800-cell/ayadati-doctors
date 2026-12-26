@@ -3114,22 +3114,27 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
     /* Nothing may sit on top of it. Bottom banners come and go (the install bar, the notifications
        prompt, and sometimes both stacked), so the pill measures what is actually covering it and
        steps up until it is clear, then keeps that offset while the banners stay. */
-    function barUnder(){
+    /* The top of any bar docked to the bottom of the screen that shares the pill's column, so the
+       pill can sit above the whole stack instead of behind it. */
+    function clearBottom(){
+      var vh = window.innerHeight || document.documentElement.clientHeight;
       var r = b.getBoundingClientRect();
       if (!r.width || !r.height) return 0;
-      var el = document.elementFromPoint(r.left + r.width/2, r.top + r.height/2);
-      if (!el || el === b || b.contains(el)) return 0;
-      var vh = window.innerHeight || document.documentElement.clientHeight;
-      var n = el;
-      while (n && n !== document.body && n.nodeType === 1){
-        var st = getComputedStyle(n);
-        if (st.position === 'fixed' || st.position === 'sticky'){
-          var rr = n.getBoundingClientRect();
-          if (rr.bottom >= vh - 6 && rr.height >= 16) return Math.round(rr.height) + 12;
-        }
-        n = n.parentElement;
+      var list = document.body.getElementsByTagName('*'), top = vh;
+      for (var i=0;i<list.length;i++){
+        var el = list[i];
+        if (el === b || b.contains(el)) continue;
+        var rr = el.getBoundingClientRect();
+        if (rr.height < 20 || rr.width < 60) continue;
+        if (rr.bottom < vh - 6) continue;
+        if (rr.right < r.left + 4 || rr.left > r.right - 4) continue;
+        var st = getComputedStyle(el);
+        if (st.position !== 'fixed' && st.position !== 'sticky') continue;
+        if (st.display === 'none' || st.visibility === 'hidden') continue;
+        if (rr.top < top) top = rr.top;
       }
-      return 0;
+      if (top >= vh) return 0;
+      return Math.max(0, Math.round(vh - top) + 12);
     }
     var BASE_BOTTOM = 76;
     function place(){
@@ -3138,15 +3143,9 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
       var loading = (!!bootEl && bootEl.getClientRects().length > 0) || (!!loadEl && loadEl.getClientRects().length > 0);
       if (loading){ b.style.display = 'none'; return; }
       b.style.display = 'inline-flex';
-      var bottom = BASE_BOTTOM, guard = 0;
-      b.style.bottom = bottom + 'px';
-      while (guard++ < 6){
-        var step = barUnder();
-        if (!step) break;
-        bottom += step;
-        if (bottom > (window.innerHeight || 600) * 0.6) break;
-        b.style.bottom = bottom + 'px';
-      }
+      b.style.bottom = BASE_BOTTOM + 'px';
+      var clear = clearBottom();
+      if (clear && clear < (window.innerHeight || 600) * 0.7) b.style.bottom = Math.max(BASE_BOTTOM, clear) + 'px';
     }
     b.addEventListener('click', function(){
       lang = (lang === 'en' ? 'ar' : 'en');
