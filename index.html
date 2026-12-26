@@ -792,12 +792,6 @@ async function pfSave() {
     pfRender();
     var m2 = document.getElementById('pf-msg'); if (m2) m2.textContent = st.visits.length ? 'حُفظت الزيارة في ملف المريض.' : 'لم تُحفظ الزيارة. أعد المحاولة.';
     try { document.dispatchEvent(new CustomEvent('aya:file-updated', { detail: { clinic: st.clinic } })); } catch (e) {}
-    try {
-      if (window.__pfExamAfter) {
-        var _pfb = window.__pfExamAfter; window.__pfExamAfter = null;
-        if (_pfb && _pfb.isConnected) { window.__pfExamBypass = true; setTimeout(function () { try { _pfb.click(); } catch (e) {} window.__pfExamBypass = false; }, 80); }
-      }
-    } catch (e) {}
   } catch (e) {
     if (msg) msg.textContent = 'لم تُحفظ الزيارة. تحقّق من الاتصال وأعد المحاولة.';
     if (btn) btn.disabled = false;
@@ -1470,37 +1464,6 @@ function pfNotifTick() {
   pfNotifSettingsLine();
 }
 
-// «تم الكشف» opens the visit for that patient first, then fires the examined event
-// once the visit is saved. Before this the button only moved the status and freed the room.
-function pfExamHook() {
-  if (window.__pfExamHook) return;
-  window.__pfExamHook = '1';
-  document.addEventListener('click', async function (ev) {
-    if (window.__pfExamBypass) return;
-    var b = ev.target && ev.target.closest ? ev.target.closest('button') : null;
-    var label = b ? String(b.textContent || '').replace(/[\u200b-\u200f\u2060\ufeff]/g, '').trim() : '';
-    if (label.indexOf('تم الكشف') < 0 && label.indexOf('إنهاء الكشف') < 0) return;
-    ev.preventDefault(); ev.stopPropagation();
-    var host = b, name = '';
-    for (var i = 0; i < 8 && host; i++) {
-      var qp = host.querySelector ? host.querySelector('.queue-person') : null;
-      if (qp) { var h3 = qp.querySelector('h3'); name = h3 ? String(h3.textContent || '').trim() : ''; break; }
-      host = host.parentElement;
-    }
-    var booking = null;
-    try {
-      var c = await myClinic();
-      var list = await pfList('clinics/' + c + '/bookings');
-      list.forEach(function (x) { if (!booking && String(x.name || '').trim() === name) booking = x; });
-    } catch (e) { booking = null; }
-    if (!booking) { window.__pfExamBypass = true; try { b.click(); } catch (e) {} window.__pfExamBypass = false; return; }
-    var uid = String(booking.patientUid || booking.createdBy || '');
-    if (!uid) { alert('لا يمكن فتح ملف لهذا الحجز: الحساب بلا ملف مريض.'); return; }
-    window.__pfExamAfter = b;
-    pfOpen(c, uid, { bookingId: booking.id, name: booking.name, phone: booking.phone });
-  }, true);
-}
-
 async function pfQueueButtons() {
   var h = location.hash || '';
   if (h.indexOf('#/doctor') !== 0 && h.indexOf('#/dashboard') !== 0) return;
@@ -1529,7 +1492,7 @@ async function pfQueueButtons() {
     p.appendChild(btn);
   });
 }
-function pfTick() { try { pfExamHook(); pfQueueButtons(); pfPatientsPanel(); pfOverdueCard(); pfNotifTick(); pfClinicPhoto(); pfNavPad(); pfNavGroups(); pfPatientRx(); signupDegree(); degreeSync(); cardPhoto(); cardRating(); } catch (e) {} }
+function pfTick() { try { pfQueueButtons(); pfPatientsPanel(); pfOverdueCard(); pfNotifTick(); pfClinicPhoto(); pfNavPad(); pfNavGroups(); pfPatientRx(); signupDegree(); degreeSync(); cardPhoto(); cardRating(); } catch (e) {} }
 try {
   var pfMo = new MutationObserver(function () { clearTimeout(window.__pfT); window.__pfT = setTimeout(pfTick, 400); });
   pfMo.observe(document.documentElement, { childList: true, subtree: true });
