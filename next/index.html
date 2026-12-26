@@ -1478,8 +1478,8 @@ function pfExamHook() {
   document.addEventListener('click', async function (ev) {
     if (window.__pfExamBypass) return;
     var b = ev.target && ev.target.closest ? ev.target.closest('button') : null;
-    var label = b ? String(b.textContent || '').trim() : '';
-    if (label !== 'تم الكشف' && label !== 'إنهاء الكشف') return;
+    var label = b ? String(b.textContent || '').replace(/[\u200b-\u200f\u2060\ufeff]/g, '').trim() : '';
+    if (label.indexOf('تم الكشف') < 0 && label.indexOf('إنهاء الكشف') < 0) return;
     ev.preventDefault(); ev.stopPropagation();
     var host = b, name = '';
     for (var i = 0; i < 8 && host; i++) {
