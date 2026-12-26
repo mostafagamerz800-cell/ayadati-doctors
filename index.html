@@ -2206,6 +2206,63 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
 [data-theme=dark] #directory-open-now[aria-pressed=true]{background:#1F8C7E33!important;color:#7fd8cb!important;border-color:#1F8C7E80!important}
 [data-theme=dark] .mvp-badge-confirmed{background:#1F8C7E33!important;color:#7fd8cb!important;border-color:#1F8C7E80!important}
 </style>
+
+<style id="aya-queue-restyle">
+/* Queue screen, matched to the marketing mockup: one card, hairline rows,
+   a numbered badge, a soft status chip, and the counters as four quiet cards. */
+.secure-doctor .portal-metrics{gap:12px}
+.secure-doctor .portal-metric{
+  background:#fff;border:1px solid #e7ece8;border-radius:18px;padding:14px 18px;
+  box-shadow:0 1px 2px rgba(16,53,42,.04);align-items:flex-start;gap:2px}
+.secure-doctor .portal-metric strong,.secure-doctor .portal-metric b{font-size:1.55rem;font-weight:800;color:#12352a}
+.secure-doctor .portal-metric small,.secure-doctor .portal-metric span{color:#6d8078;font-size:.82rem}
+
+.secure-doctor .doctor-queue{
+  background:#fff;border:1px solid #e7ece8;border-radius:22px;padding:20px 18px 8px;
+  box-shadow:0 1px 2px rgba(16,53,42,.04)}
+.secure-doctor .doctor-queue .portal-section-heading{
+  border:0;padding:0 6px 14px;margin:0;display:flex;align-items:baseline;gap:10px}
+.secure-doctor .doctor-queue .portal-section-heading h2{
+  font-size:1.32rem;font-weight:800;color:#12352a;margin:0}
+.secure-doctor .doctor-queue .portal-count{
+  background:#f1f4f2;color:#4a6157;border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:700}
+
+.secure-doctor .doctor-queue .portal-booking-list{display:block;gap:0}
+.secure-doctor .doctor-queue .portal-booking-list article{
+  background:transparent;border:0;border-top:1px solid #eef2ef;border-radius:0;
+  padding:16px 6px;margin:0;box-shadow:none}
+.secure-doctor .doctor-queue .portal-booking-list article:first-child{border-top:0}
+.secure-doctor .doctor-queue .portal-row-heading{display:flex;align-items:center;gap:12px}
+
+.secure-doctor .doctor-queue .queue-turn{
+  background:#12352a;color:#fff;border-radius:12px;min-width:44px;height:44px;
+  display:grid;place-items:center;font-size:1.05rem;font-weight:800}
+.secure-doctor .doctor-queue .queue-person h3{margin:0;font-size:1.02rem;font-weight:800;color:#12352a}
+.secure-doctor .doctor-queue .queue-person small{color:#7b8d84;font-size:.8rem}
+
+.secure-doctor .doctor-queue .portal-status{
+  border-radius:999px;padding:6px 14px;font-size:.8rem;font-weight:700;border:1px solid transparent;
+  background:#f1f4f2;color:#4a6157;margin-inline-start:auto}
+.secure-doctor .doctor-queue .portal-status[data-status="arrived"]{background:#e8f3ec;color:#1f6b47;border-color:#d5e8dc}
+.secure-doctor .doctor-queue .portal-status[data-status="in-consult"]{background:#fbf3dc;color:#8a6a15;border-color:#f1e4bd}
+.secure-doctor .doctor-queue .portal-status[data-status="done"]{background:#e8f3ec;color:#1f6b47;border-color:#d5e8dc}
+.secure-doctor .doctor-queue .portal-status[data-status="no-show"]{background:#fbe9e9;color:#a2352f;border-color:#f3d4d2}
+.secure-doctor .doctor-queue .portal-status[data-status="confirmed"]{background:#f1f4f2;color:#5c6f66;border-color:#e4eae6}
+
+.secure-doctor .doctor-queue .pf-row-btn{
+  background:#fff;border:1px solid #dfe6e1;border-radius:10px;padding:6px 12px;
+  font-size:.8rem;font-weight:700;color:#33544a}
+.secure-doctor .doctor-queue .portal-row-actions{margin-top:10px!important;gap:8px!important}
+.secure-doctor .doctor-queue .portal-row-actions .portal-button{
+  border-radius:10px;font-size:.82rem;font-weight:700;padding:7px 14px}
+
+@media (max-width:520px){
+  .secure-doctor .portal-metrics{grid-template-columns:repeat(2,1fr)}
+  .secure-doctor .doctor-queue{padding:16px 12px 6px;border-radius:18px}
+  .secure-doctor .doctor-queue .queue-turn{min-width:38px;height:38px;font-size:.95rem}
+  .secure-doctor .doctor-queue .portal-status{padding:5px 10px;font-size:.74rem}
+}
+</style>
 </head>
   <body>
 <main class="doctor-marketing" id="marketing-site" dir="rtl" lang="ar">
