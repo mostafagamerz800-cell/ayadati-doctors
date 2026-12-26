@@ -2337,6 +2337,14 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
     padding:0 10px!important;
     font-size:12px!important;
     box-shadow:0 2px 10px rgba(16,57,49,.18)!important}
+  /* Docked in the header the pill must hug its own text. The rule above pins it to the right
+     edge with !important, which beats the inline right:auto and leaves it stretched between
+     the two edges, so the docked state pins width and the right edge here instead. */
+  #pf-lang-toggle.aya-docked{
+    right:auto!important;
+    width:auto!important;
+    min-width:0!important;
+    max-width:88px!important}
 }
 </style>
 
@@ -3583,6 +3591,7 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
       if (!tb) return false;
       var tr = tb.getBoundingClientRect();
       if (!tr.width || !tr.height || tr.top > 140) return false;
+      b.classList.add('aya-docked');
       b.style.bottom = 'auto';
       b.style.top = Math.round(tr.top + (tr.height - 30) / 2) + 'px';
       b.style.right = 'auto';
@@ -3596,6 +3605,7 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
       if (loading){ b.style.display = 'none'; return; }
       b.style.display = 'inline-flex';
       if (dockInHeader()) return;
+      b.classList.remove('aya-docked');
       b.style.top = 'auto';
       b.style.left = 'auto';
       b.style.right = '14px';
