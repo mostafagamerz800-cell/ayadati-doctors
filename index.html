@@ -2902,12 +2902,27 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
     "3 من 5":"3 of 5",
     "4 من 5":"4 of 5",
     "5 من 5":"5 of 5",
+    "ابحث عن طبيب":"Search for a doctor",
+    "اسم الطبيب أو المنطقة":"Doctor name or area",
+    "عيادة النيل":"Nile Clinic",
+    "أحمد سامي":"Ahmed Samy",
+    "مثال: 150":"e.g. 150",
+    "مثال: 12 شارع التحرير، الدقي، الجيزة":"e.g. 12 Tahrir St, Dokki, Giza",
+    "جارٍ التحميل":"Loading",
+    "تثبيت التطبيق":"Install the app",
+    "التخصص":"Specialty",
+    "التقييم":"Rating",
+    "الاسم دون لقب. يضيف الموقع «د.» تلقائيًا, ويُعرض كـ «":"Just the name, no title. The site adds \"Dr.\" and shows it as «",
   };
   var NORM={};
   for (var _k in DICT) { if (Object.prototype.hasOwnProperty.call(DICT,_k)) NORM[_k.trim().replace(/[.،]$/,'')] = DICT[_k]; }
   function lookup(t){
     var k = t.trim().replace(/[.،]$/,'');
     if (NORM[k]) return NORM[k];
+    var kc = k.replace(/,/g,'\u060C');
+    if (kc !== k && NORM[kc]) return NORM[kc];
+    var ka = k.replace(/\u060C/g,',');
+    if (ka !== k && NORM[ka]) return NORM[ka];
     for (var i=0;i<PRE.length;i++){
       if (k.indexOf(PRE[i][0]) === 0) return PRE[i][1] + k.slice(PRE[i][0].length);
     }
