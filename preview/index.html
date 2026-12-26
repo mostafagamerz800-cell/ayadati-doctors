@@ -2494,6 +2494,34 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
 }
 </style>
 
+<style id="aya-team-restyle">
+/* Reception team page: the mockup reads as cards on the warm background, a gold eyebrow over the
+   title, and each invitation as its own row card. Scoped to this page by its invite field so the
+   other admin screens keep their own arrangement. */
+main.admin-app:has(#reception-invite-email){background:#f8f6f0;max-width:1080px;margin:0 auto;padding:26px clamp(16px,4vw,40px) 64px}
+main.admin-app:has(#reception-invite-email) .admin-head{align-items:flex-start;gap:16px}
+main.admin-app:has(#reception-invite-email) .admin-head h1{font-size:30px;font-weight:800;margin:6px 0 4px;letter-spacing:-.01em}
+main.admin-app:has(#reception-invite-email) .admin-head p{color:#6b7f74;font-size:13.5px;line-height:1.9}
+main.admin-app:has(#reception-invite-email) .ops-eyebrow{color:#b98b3f;letter-spacing:.16em;font-size:11px;font-weight:700}
+main.admin-app:has(#reception-invite-email) .ops-panel{background:#fff;border:1px solid #e7e4d8;border-radius:18px;padding:20px 22px;margin-top:16px;box-shadow:0 1px 2px rgba(16,57,49,.04)}
+main.admin-app:has(#reception-invite-email) .ops-section-head h2{font-size:17px;font-weight:800;margin:0 0 4px}
+main.admin-app:has(#reception-invite-email) .ops-section-head p{color:#6b7f74;font-size:13px;line-height:1.9;margin:0}
+main.admin-app:has(#reception-invite-email) .ops-find{margin-top:14px;gap:8px}
+main.admin-app:has(#reception-invite-email) .ops-find label{font-size:12px;color:#6b7f74;font-weight:600}
+main.admin-app:has(#reception-invite-email) .ops-find input{border-radius:12px;border:1px solid #dfe5dd;background:#fbfaf6;padding:11px 14px;font-size:13px}
+main.admin-app:has(#reception-invite-email) .ops-accounts{margin-top:12px}
+main.admin-app:has(#reception-invite-email) .ops-accounts li{background:#fff;border:1px solid #eceadf;border-radius:14px;padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+main.admin-app:has(#reception-invite-email) .ops-accounts strong{font-size:13.5px}
+main.admin-app:has(#reception-invite-email) .ops-accounts .ops-muted{color:#8a9a90;font-size:12px}
+main.admin-app:has(#reception-invite-email) .portal-button{border-radius:999px}
+@media (max-width:640px){
+  main.admin-app:has(#reception-invite-email){padding:18px 14px 96px}
+  main.admin-app:has(#reception-invite-email) .admin-head h1{font-size:24px}
+  main.admin-app:has(#reception-invite-email) .ops-panel{padding:16px 14px;border-radius:16px}
+  main.admin-app:has(#reception-invite-email) .ops-find div{flex-direction:column;align-items:stretch;gap:8px}
+}
+</style>
+
 </head>
   <body>
 <main class="doctor-marketing" id="marketing-site" dir="rtl" lang="ar">
