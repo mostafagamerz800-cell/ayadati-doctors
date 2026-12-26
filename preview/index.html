@@ -792,6 +792,12 @@ async function pfSave() {
     pfRender();
     var m2 = document.getElementById('pf-msg'); if (m2) m2.textContent = st.visits.length ? 'حُفظت الزيارة في ملف المريض.' : 'لم تُحفظ الزيارة. أعد المحاولة.';
     try { document.dispatchEvent(new CustomEvent('aya:file-updated', { detail: { clinic: st.clinic } })); } catch (e) {}
+    try {
+      if (window.__pfExamAfter) {
+        var _pfb = window.__pfExamAfter; window.__pfExamAfter = null;
+        if (_pfb && _pfb.isConnected) { window.__pfExamBypass = true; setTimeout(function () { try { _pfb.click(); } catch (e) {} window.__pfExamBypass = false; }, 80); }
+      }
+    } catch (e) {}
   } catch (e) {
     if (msg) msg.textContent = 'لم تُحفظ الزيارة. تحقّق من الاتصال وأعد المحاولة.';
     if (btn) btn.disabled = false;
@@ -1490,6 +1496,23 @@ async function pfQueueButtons() {
       pfOpen(c, uid, { bookingId: b.id, name: b.name, phone: b.phone });
     });
     p.appendChild(btn);
+    // «تم الكشف» opens the visit for this patient first, then fires the examined event
+    // once the visit is saved. Without this the button only moved the status.
+    var exBtn = null;
+    Array.prototype.forEach.call(p.querySelectorAll('button'), function (x) {
+      if (String(x.textContent || '').trim() === 'تم الكشف') exBtn = x;
+    });
+    if (exBtn && !exBtn.dataset.pfExam) {
+      exBtn.dataset.pfExam = '1';
+      exBtn.addEventListener('click', function (ev) {
+        if (window.__pfExamBypass) return;
+        ev.preventDefault(); ev.stopImmediatePropagation();
+        var exUid = String(b.patientUid || b.createdBy || '');
+        if (!exUid) { alert('لا يمكن فتح ملف لهذا الحجز: الحساب بلا ملف مريض.'); return; }
+        window.__pfExamAfter = exBtn;
+        pfOpen(c, exUid, { bookingId: b.id, name: b.name, phone: b.phone });
+      }, true);
+    }
   });
 }
 function pfTick() { try { pfQueueButtons(); pfPatientsPanel(); pfOverdueCard(); pfNotifTick(); pfClinicPhoto(); pfNavPad(); pfNavGroups(); pfPatientRx(); signupDegree(); degreeSync(); cardPhoto(); cardRating(); } catch (e) {} }
