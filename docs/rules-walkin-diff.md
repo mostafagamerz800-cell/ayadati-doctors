@@ -1,4 +1,4 @@
-# Rules change for walk-in patients — the exact block, for approval
+# Rules change for walk-in patients — PUBLISHED 27 Dec 2026, 12:09 AM
 
 Two edits inside `match /clinics/{c}/bookings/{id}`. Nothing else in the file changes.
 
@@ -68,3 +68,17 @@ current minute in the same `YYYY-MM-DDTHH:MM` form. No slot document is created 
 1. As the clinic owner: create a `clinic` booking with no slot → accepted, appears in the queue.
 2. As a signed-in patient: try the same write → refused.
 3. As a signed-in patient: book normally → accepted, and it carries `source: 'platform'`.
+
+
+## Published (27 Dec 2026, 12:09 AM)
+
+The console history shows the publish at Today · 12:09 AM, with the previous version at Yesterday ·
+11:00 PM one click away for rollback.
+
+The tolerant variant is the one that shipped: a patient booking with no `source` at all is still
+accepted; only an explicit `source == 'platform'` is required when the field is present, and
+`source == 'clinic'` can never come from a patient because that rule demands `staff(c)`.
+
+Rollback, if needed: delete the `'source'` line and the `(!('source' in d) || ...)` check from
+`validBooking`, delete the guard line at the end of the patient create rule, and delete the whole
+walk-in create rule. Everything else is untouched.
