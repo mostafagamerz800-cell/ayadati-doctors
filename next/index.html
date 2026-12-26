@@ -2449,6 +2449,43 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
   .aya-visit-layout .directory-actions{order:5}
 }
 </style>
+<style id="aya-bill-restyle">
+/* Statement of account: the mockup's language is a gold eyebrow, one dark green pill for the
+   month, a pale banner for the free-month state, and four figures with the amount owed in dark
+   green. Arrangement and colour only; every string and every behaviour stays. */
+.bill-main{width:min(100%,860px);gap:18px;padding:24px 18px 72px}
+.bill-intro .portal-eyebrow{color:#b98b3f;letter-spacing:.18em;font-size:11px;font-weight:700}
+.bill-intro h1{font-size:30px;font-weight:800;letter-spacing:-.01em;margin:6px 0 10px}
+.bill-intro p{background:#fff;border:1px solid #e7e4d8;border-radius:14px;padding:14px 16px;font-size:13px;line-height:2}
+.bill-free.is-free{background:#fdf6e6!important;border-color:#e8d3a2!important}
+.bill-free.is-free h2,.bill-free.is-free .bill-card-label{color:#8a6a2a!important}
+.bill-free.is-free p{color:#6f5c31!important}
+.bill-free.is-due{background:#fdf6e6!important;border-color:#e8d3a2!important}
+.bill-free.is-due h2,.bill-free.is-due .bill-card-label{color:#8a6a2a!important}
+.bill-free.is-due p{color:#6f5c31!important}
+.bill-card-label{color:#b98b3f!important;letter-spacing:.16em;font-size:11px;font-weight:700}
+.bill-card{border-radius:18px;background:#fff;border:1px solid #e7e4d8;box-shadow:0 1px 2px rgba(16,57,49,.04)}
+.bill-month{gap:10px}
+.bill-month-label{background:#12352a;color:#fff;border-radius:999px;padding:9px 20px;min-width:0;font-size:14px;font-weight:700}
+.bill-month .bill-button.secondary{border-radius:999px;background:#fff;border:1px solid #dfe5dd;padding:9px 16px;font-size:13px}
+.bill-facts{grid-template-columns:repeat(4,1fr);gap:12px}
+.bill-fact{background:#fff;border:1px solid #e7e4d8;border-radius:16px;padding:16px 18px;gap:6px}
+.bill-fact span{font-size:12px;color:#6b7f74}
+.bill-fact strong{font-size:22px;font-weight:800}
+.bill-fact:last-child{background:#12352a;border-color:#12352a}
+.bill-fact:last-child span{color:#cfe0d4}
+.bill-fact:last-child strong{color:#fff}
+.bill-note{background:#eef2ea;border-radius:14px;font-size:13px;line-height:2}
+@media (max-width:640px){
+  .bill-intro h1{font-size:24px}
+  .bill-facts{grid-template-columns:repeat(2,1fr)}
+  .bill-fact strong{font-size:19px}
+  .bill-month{gap:8px}
+  .bill-month-label{padding:8px 14px;font-size:13px}
+  .bill-month .bill-button.secondary{padding:8px 12px;font-size:12px}
+}
+</style>
+
 </head>
   <body>
 <main class="doctor-marketing" id="marketing-site" dir="rtl" lang="ar">
