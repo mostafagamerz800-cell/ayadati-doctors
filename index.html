@@ -2412,6 +2412,43 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
   .slot-chip{padding:10px 4px;font-size:.85rem}
 }
 </style>
+
+<style id="aya-profile-fixes">
+/* 1. Booking first: RTL starts at the right, and this page exists to book. */
+.aya-visit-layout > .aya-doctor-profile{order:2}
+.aya-visit-layout > .directory-booking{order:1}
+
+/* 2. A time range is not Arabic text: keep it one left-to-right run so 09:00 stays the opening. */
+.clinic-hours-run{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap}
+
+/* 4. A clinic with no photo gets a deliberate cover, not an empty green box. */
+.pf-clinic-banner-default{
+  background:linear-gradient(140deg,#0f3126 0%,#194f3c 52%,#2b6d53 100%)!important;
+  position:relative;overflow:hidden;min-height:150px}
+.pf-clinic-banner-default::before{
+  content:"";position:absolute;inset:-30% -10% auto auto;width:60%;height:140%;
+  background:radial-gradient(ellipse at 70% 30%,rgba(255,255,255,.12),transparent 62%);
+  pointer-events:none}
+.pf-clinic-banner-default::after{
+  content:"";position:absolute;inset:auto 0 0 0;height:3px;
+  background:linear-gradient(90deg,transparent,#c9a75a,transparent);opacity:.75}
+
+/* 3. On a phone: the doctor's name and clinic, then a time slot, then the rest. */
+@media (max-width:640px){
+  .clinic-container{display:flex;flex-direction:column}
+  .clinic-container > .aya-back{order:1}
+  .clinic-container > .aya-visit-layout{order:2}
+  .clinic-container > section{order:3}
+  .aya-visit-layout{display:flex;flex-direction:column;gap:12px}
+  .aya-doctor-profile{display:contents}
+  .aya-visit-layout > .pf-clinic-banner{order:1;border-radius:18px;overflow:hidden}
+  .aya-visit-layout > .aya-profile-top{
+    order:2;background:#fff;border:1px solid #e7ece8;border-radius:18px;padding:14px;border-bottom:1px solid #e7ece8}
+  .aya-visit-layout > .directory-booking{order:3}
+  .aya-visit-layout > .directory-facts{order:4;background:#fff;border:1px solid #e7ece8;border-radius:18px;padding:14px}
+  .aya-visit-layout > .directory-actions{order:5}
+}
+</style>
 </head>
   <body>
 <main class="doctor-marketing" id="marketing-site" dir="rtl" lang="ar">
