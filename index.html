@@ -654,7 +654,11 @@ async function pfExamOpen(id) {
     if (!b || !uid) { await QE(id, { type: 'examined' }); return; }
     await pfOpen(c, uid, { bookingId: b.id, name: b.name, phone: b.phone });
     pfOpenState.afterSave = function () {
-      try { QE(b.id, { type: 'examined' }, c); } catch (e) {}
+      try {
+        var at = Date.now();
+        var who = (ET.currentUser || {}).uid;
+        pfWrite('clinics/' + c + '/bookings/' + b.id + '/events/' + at, { type: 'examined', at: at, by: who, role: 'doctor' });
+      } catch (e) {}
       try { aD(b.id); } catch (e) {}
     };
   } catch (e) {
