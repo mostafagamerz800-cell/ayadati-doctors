@@ -654,8 +654,8 @@ async function pfExamOpen(id) {
     if (!b || !uid) { await QE(id, { type: 'examined' }); return; }
     await pfOpen(c, uid, { bookingId: b.id, name: b.name, phone: b.phone });
     pfOpenState.afterSave = function () {
+      try { QE(b.id, { type: 'examined' }, c); } catch (e) {}
       try { aD(b.id); } catch (e) {}
-      try { QE(b.id, { type: 'examined' }); } catch (e) {}
     };
   } catch (e) {
     try { await QE(id, { type: 'examined' }); } catch (e2) {}
