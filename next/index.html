@@ -2918,7 +2918,8 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
        is not drawn at all while the app is still on its loading screen. */
     function place(){
       var bootEl = document.getElementById('boot-title');
-      var loading = !!bootEl && bootEl.getClientRects().length > 0;
+      var loadEl = document.querySelector('.clinic-loading');
+      var loading = (!!bootEl && bootEl.getClientRects().length > 0) || (!!loadEl && loadEl.getClientRects().length > 0);
       b.style.display = loading ? 'none' : 'inline-flex';
     }
     b.addEventListener('click', function(){
