@@ -1549,7 +1549,7 @@ function compress(file,maxDim,maxBytes){return new Promise(function(res,rej){
  img.src=url})}
 var ROWS=[
  {doc:`clinicPhoto`,label:`صورة العيادة`,hint:`صورة واجهة العيادة أو المدخل.`,max:1000,bytes:120000},
- {doc:`doctorPhoto`,label:`صورة الدكتور`,optional:!0,max:1000,bytes:120000},
+ {doc:`doctorPhoto`,label:`صورة الدكتور`,optional:!1,max:1000,bytes:120000},
  {doc:`regDoc`,label:`شهادة القيد`,hint:`صورة شهادة القيد من النقابة.`,max:1400,bytes:250000}
 ];
 function el(tag,attrs,text){var n=document.createElement(tag);if(attrs)for(var k in attrs){if(k===`class`)n.className=attrs[k];else n.setAttribute(k,attrs[k])}if(text!=null)n.textContent=text;return n}
