@@ -187,6 +187,8 @@ html.motion .doctor-marketing [data-reveal].is-in{opacity:1;transform:none;trans
 .motion-demo{max-width:none}
 .trust-grid{grid-template-columns:minmax(0,1fr)}
 }
+
+.confirm-bar{position:fixed!important;inset-inline:12px!important;top:calc(10px + env(safe-area-inset-top))!important;z-index:2147483001!important}
 </style>
     <meta name="theme-color" content="#103931" />
 <link rel="manifest" href="/manifest.webmanifest" />
@@ -2940,6 +2942,18 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
     "أدخل بريدك الإلكتروني":"Enter your email",
     "بريدك الإلكتروني":"Your email",
     "كلمة المرور (6 أحرف على الأقل)":"Password (at least 6 characters)",
+    "حسابك في انتظار تأكيد البريد":"Your account is waiting for email confirmation",
+    "أرسلنا رسالة تأكيد إلى":"We sent a confirmation email to",
+    "هذا البريد مسجل بالفعل. سجّل الدخول به, أو استخدم بريدًا آخر.":"That email is already registered. Sign in with it, or use another email.",
+    "اكتب كلمة مرور من 6 أحرف على الأقل.":"Use a password of at least 6 characters.",
+    "ادخل بريدك الإلكتروني":"Enter your email",
+    "تحقّقت من بريدي":"I verified my email",
+    "إعادة إرسال الرسالة":"Resend the email",
+    "متابعة من غير تأكيد الآن":"Continue without verifying",
+    "المتابعة باستخدام Google":"Continue with Google",
+    "اسمك بالكامل":"Your full name",
+    "كلمة المرور":"Password",
+    "نسيت كلمة المرور؟":"Forgot your password?",
   };
   var NORM={};
   for (var _k in DICT) { if (Object.prototype.hasOwnProperty.call(DICT,_k)) NORM[_k.trim().replace(/[.،]$/,'')] = DICT[_k]; }
