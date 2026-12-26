@@ -3126,7 +3126,7 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
         if (el === b || b.contains(el)) continue;
         var rr = el.getBoundingClientRect();
         if (rr.height < 20 || rr.width < 60) continue;
-        if (rr.bottom < vh - 6) continue;
+        if (rr.bottom < vh - 40) continue;
         if (rr.right < r.left + 4 || rr.left > r.right - 4) continue;
         var st = getComputedStyle(el);
         if (st.position !== 'fixed' && st.position !== 'sticky') continue;
