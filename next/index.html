@@ -3537,6 +3537,7 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
     if (lang === 'en') {
       var k = base.trim();
       var hit = lookup(k);
+      if (!hit && !/[\u0621-\u064A]/.test(base)) return;
       var want;
       if (hit) { want = toLatin(hit); }
       else if (k.indexOf(' — ') >= 0) {
@@ -3650,7 +3651,7 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
     if (!NO_DIR) flipDirs(lang === 'en');
     walk(document.body);
     if (obs) obs.disconnect();
-    obs = NO_OBS ? null : new MutationObserver(function(muts){
+    obs = (lang !== 'en' || NO_OBS) ? null : new MutationObserver(function(muts){
       for (var i=0;i<muts.length;i++){
         var m = muts[i];
         if (m.type === 'characterData') { if (m.target.nodeType===3) queue(m.target); continue; }
@@ -3661,7 +3662,7 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
         }
       }
     });
-    if (!NO_OBS) obs.observe(document.body, {childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['placeholder','aria-label','title']});
+    if (obs) obs.observe(document.body, {childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:['placeholder','aria-label','title']});
     /* Tell the rest of the page which language is now showing. */
     try { document.dispatchEvent(new CustomEvent('pf-lang-change', {detail:{lang: lang}})); } catch(e) {}
   }
