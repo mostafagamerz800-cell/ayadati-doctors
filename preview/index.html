@@ -2514,6 +2514,15 @@ main.admin-app:has(#reception-invite-email) .ops-accounts li{background:#fff;bor
 main.admin-app:has(#reception-invite-email) .ops-accounts strong{font-size:13.5px}
 main.admin-app:has(#reception-invite-email) .ops-accounts .ops-muted{color:#8a9a90;font-size:12px}
 main.admin-app:has(#reception-invite-email) .portal-button{border-radius:999px}
+/* Item: the invite row must not stretch the full card width, and the empty-state line must read as
+   its own notice rather than as part of the form. */
+main.admin-app:has(#reception-invite-email) .ops-find{display:block;max-width:560px}
+main.admin-app:has(#reception-invite-email) .ops-find>label{display:block;margin-bottom:6px}
+main.admin-app:has(#reception-invite-email) .ops-find>div{display:flex;align-items:center;gap:10px;max-width:520px}
+main.admin-app:has(#reception-invite-email) .ops-find input{flex:1 1 auto;min-width:0;max-width:340px}
+main.admin-app:has(#reception-invite-email) .ops-find .portal-button{flex:0 0 auto;width:auto;min-width:0;padding:11px 18px;font-size:13px;gap:8px}
+main.admin-app:has(#reception-invite-email) .ops-panel>p:not([class]):last-child{margin:16px 0 0;padding:14px 16px;border:1px dashed #dcd8c8;border-radius:14px;background:#fbfaf6;color:#8a9a90;font-size:13px;text-align:center}
+
 @media (max-width:640px){
   main.admin-app:has(#reception-invite-email){padding:18px 14px 96px}
   main.admin-app:has(#reception-invite-email) .admin-head h1{font-size:24px}
