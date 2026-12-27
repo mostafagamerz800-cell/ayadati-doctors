@@ -1992,6 +1992,7 @@ function dN(){let[e,t]=(0,fN.useState)(XD);return(0,fN.useEffect)(()=>$D(()=>t(X
     })();
     return()=>{live=!1};
   },[m,v]);
+  try{window.__billRender={attended:d.attended,ledgerLen:d.ledger.length,sum:d.sum,amount:d.amount,loading:d.loading,error:d.error};}catch{}
   let freeUntil=typeof d.freeUntil===`number`?d.freeUntil:0,
       unknownStart=!(freeUntil>0),inFree=freeUntil>Date.now(),
       freeLabel=freeUntil>0?new Date(freeUntil).toLocaleDateString(`ar-EG`,{day:`numeric`,month:`long`,year:`numeric`}):``,
