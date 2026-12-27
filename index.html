@@ -4008,6 +4008,10 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
 .sidebar-toggle{position:fixed;inset-inline-start:14px;top:14px;z-index:60;width:40px;height:40px;border-radius:12px;border:1px solid var(--polish-line,#dce3d7);background:var(--polish-surface,#fffefa);color:#173b36;font-size:17px;line-height:1;display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px #10393114}
 .sidebar-toggle[data-on="1"]{display:inline-flex}
 @media (max-width:640px){.consultation-room{grid-template-columns:minmax(0,1fr);row-gap:4px}.consultation-room .consultation-ready{grid-template-columns:minmax(0,1fr) auto}}
+
+/* the patient-files panel is a real tool but it does not belong inside the room strip */
+.review-banner-link{color:#5d4614!important}
+.pf-files-moved{margin-top:12px;background:var(--polish-surface,#fffefa);border:1px solid var(--polish-line,#dce3d7);border-radius:16px;padding:14px}
 </style>
 
 <script id="ui-sidebar-toggle">
@@ -4037,6 +4041,22 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
   setInterval(tick,900);
   document.addEventListener('click',function(){setTimeout(tick,350)},true);
   tick();
+})();
+</script>
+<script id="ui-files-move">
+(function(){
+  function place(){
+    var room=document.querySelector('.consultation-room');
+    var queue=document.querySelector('.doctor-queue');
+    var files=document.querySelector('.clinical-unavailable');
+    if(!room||!queue||!files) return;
+    if(files.parentElement===room && files.dataset && files.dataset.pfReady==='1'){
+      files.classList.add('pf-files-moved');
+      queue.parentElement.insertBefore(files, queue.nextSibling);
+    }
+  }
+  setInterval(place,700);
+  document.addEventListener('click',function(){setTimeout(place,400)},true);
 })();
 </script>
 </body>
