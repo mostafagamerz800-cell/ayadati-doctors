@@ -1986,13 +1986,11 @@ function dN(){let[e,t]=(0,fN.useState)(XD);return(0,fN.useEffect)(()=>$D(()=>t(X
             ledger=mine.filter(r=>r.outcome===`booked`&&Number(r.attendedAt||0)>0).sort((a,b)=>a.appointmentAt-b.appointmentAt).map(r=>({at:r.appointmentAt,charged:freeUntil>0&&r.appointmentAt>=freeUntil})),
             sum=ledger.filter(x=>x.charged).length*sL;
         if(!live)return;
-        try{window.__billDbg={attended:f.attended,ledgerLen:ledger.length,sum:sum,amount:f.amount,mineLen:mine.length,freeUntil:freeUntil,booked:f.booked,charged:f.charged};}catch{}
         setD({loading:!1,error:``,name:String(data.name||data.doctorName||``),doctor:String(data.doctorName||``),freeUntil,booked:f.booked,attended:f.attended,charged:f.charged,amount:f.amount,ledger,sum});
       }catch(err){ if(live) setD(x=>({...x,loading:!1,error:`تعذّر تحميل كشف الحساب. أعد المحاولة.`})); }
     })();
     return()=>{live=!1};
   },[m,v]);
-  try{window.__billRender={attended:d.attended,ledgerLen:d.ledger.length,sum:d.sum,amount:d.amount,loading:d.loading,error:d.error};}catch{}
   let freeUntil=typeof d.freeUntil===`number`?d.freeUntil:0,
       unknownStart=!(freeUntil>0),inFree=freeUntil>Date.now(),
       freeLabel=freeUntil>0?new Date(freeUntil).toLocaleDateString(`ar-EG`,{day:`numeric`,month:`long`,year:`numeric`}):``,
@@ -2021,7 +2019,7 @@ function dN(){let[e,t]=(0,fN.useState)(XD);return(0,fN.useEffect)(()=>$D(()=>t(X
         (0,U.jsx)(`span`,{className:`bill-month-label`,children:_N(m)}),
         (0,U.jsx)(`button`,{className:`bill-button secondary`,onClick:()=>setM(x=>vN(x,1)),children:`الشهر التالي`})
       ]}),
-      (0,U.jsxs)(`section`,{className:`bill-facts`,"aria-label":`ملخص الشهر`,children:[
+      (0,U.jsxs)(`section`,{className:`bill-facts`,"aria-label":`ملخص الشهر`,"data-bill":`v2`,children:[
         (0,U.jsxs)(`div`,{className:`bill-fact`,children:[(0,U.jsx)(`span`,{children:`زيارات تأكد حضورها`}),(0,U.jsx)(`strong`,{children:jN(d.attended)})]}),
         (0,U.jsxs)(`div`,{className:`bill-fact`,children:[(0,U.jsx)(`span`,{children:`زيارات محتسبة`}),(0,U.jsx)(`strong`,{children:jN(d.charged)})]}),
         (0,U.jsxs)(`div`,{className:`bill-fact`,children:[(0,U.jsx)(`span`,{children:`الرسوم لكل زيارة`}),(0,U.jsx)(`strong`,{children:fee})]}),
