@@ -3975,5 +3975,20 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
 .directory-card .card-actions{display:block;margin-top:12px}
 .directory-card .card-actions .clinic-button{width:100%;justify-content:center}
 </style>
+<style id="ui-polish-1228">
+/* free-month card becomes a thin strip, not a block */
+.bill-main .bill-free{padding:9px 14px;gap:4px;border-radius:12px}
+.bill-main .bill-free .bill-card-label{display:none}
+.bill-main .bill-free h2{font-size:15px;margin:0;line-height:1.5}
+.bill-main .bill-free p{margin:0;font-size:12.5px;line-height:1.6}
+.bill-main .bill-free p+p{margin-top:1px}
+@media (max-width:640px){.bill-main .bill-free{padding:8px 12px}.bill-main .bill-free h2{font-size:14px}.bill-main .bill-free p{font-size:12px}}
+/* queue state pills: ovals in green, grey and red */
+.portal-status{border-radius:999px!important;padding:3px 11px;font-size:11.5px;font-weight:700;line-height:1.6;display:inline-flex;align-items:center;white-space:nowrap;border:1px solid #d9ded6;background:#eceee9;color:#5a6b63}
+.portal-status[data-status="arrived"],.portal-status[data-status="in-consult"],.portal-status[data-status="done"]{background:#e3f2e9;color:#12734a;border-color:#bfe0cd}
+.portal-status[data-status="cancelled"],.portal-status[data-status="no-show"]{background:#fbe6e6;color:#a82424;border-color:#f0c7c7}
+.portal-status[data-status="requested"],.portal-status[data-status="confirmed"],.portal-status[data-status="expired"]{background:#eceee9;color:#5a6b63;border-color:#d9ded6}
+</style>
+
 </body>
 </html>
