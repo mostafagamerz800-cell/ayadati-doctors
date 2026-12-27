@@ -82,3 +82,17 @@ accepted; only an explicit `source == 'platform'` is required when the field is 
 Rollback, if needed: delete the `'source'` line and the `(!('source' in d) || ...)` check from
 `validBooking`, delete the guard line at the end of the patient create rule, and delete the whole
 walk-in create rule. Everything else is untouched.
+
+
+## Second publish, 27 Dec 2026, 2:09 PM — doctor no-show
+
+One line added inside the doctor branch of `allow update` on `match /clinics/{c}/bookings/{id}`:
+
+```
+            || (resource.data.status == 'arrived' && request.resource.data.status == 'no-show')
+```
+
+Still behind `role(c, 'doctor')` and the unchanged turn; no other transition opened.
+
+Published 27 Dec 2026, 2:09 PM (console history: newest entry «Today • 2:09 PM», previous
+version «Today • 12:09 AM» one click away). Rollback: delete that one line.
