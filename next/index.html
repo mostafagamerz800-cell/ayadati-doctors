@@ -2030,7 +2030,7 @@ function dN(){let[e,t]=(0,fN.useState)(XD);return(0,fN.useEffect)(()=>$D(()=>t(X
           (0,U.jsx)(`span`,{className:`bill-card-label`,children:`الكشوف المؤكدة`}),
           (0,U.jsxs)(`span`,{className:`bill-ledger-count`,children:[jN(d.ledger.length),` زيارة`]})
         ]}),
-        d.sum===d.amount
+        d.sum===d.amount&&d.ledger.length===d.attended
         ? (d.ledger.length===0
           ? (0,U.jsx)(`p`,{className:`bill-ledger-empty`,children:`لا توجد زيارات تأكد حضورها في هذا الشهر.`})
           : (0,U.jsxs)(`table`,{className:`bill-ledger-table`,children:[
