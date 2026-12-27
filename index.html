@@ -3536,7 +3536,7 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
 
   function trNode(n){
     if (n.__pfAr === undefined ||
-        (n.__pfOut !== undefined && n.nodeValue !== n.__pfOut && /[\u0600-\u06FF]/.test(n.nodeValue))) {
+        (n.__pfOut !== undefined && n.nodeValue !== n.__pfOut)) {
       n.__pfAr = n.nodeValue;
     }
     var base = n.__pfAr;
