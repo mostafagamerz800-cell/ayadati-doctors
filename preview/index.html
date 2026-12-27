@@ -1576,7 +1576,6 @@ function compress(file,maxDim,maxBytes){return new Promise(function(res,rej){
  img.onerror=function(){URL.revokeObjectURL(url);rej(new Error(`read`))};
  img.src=url})}
 var ROWS=[
- {doc:`clinicPhoto`,label:`صورة العيادة`,hint:`صورة واجهة العيادة أو المدخل.`,max:1000,bytes:120000},
  {doc:`doctorPhoto`,label:`صورة الدكتور`,optional:!1,max:1000,bytes:120000},
  {doc:`regDoc`,label:`شهادة القيد`,hint:`صورة شهادة القيد من النقابة.`,max:1400,bytes:250000}
 ];
