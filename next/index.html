@@ -2523,6 +2523,34 @@ main.admin-app:has(#reception-invite-email) .ops-panel>p:not([class]):last-child
 }
 </style>
 
+<style id="aya-portal-ar">
+/* Portals are Arabic-only: the language pill is a public-page control, so it is not drawn once a
+   portal shell is on screen. It is a fixed pill, so nothing is left behind where it sat. */
+body:has(main.admin-app) #pf-lang-toggle,
+body:has(.portal-layout) #pf-lang-toggle,
+body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
+/* Clinic dashboard stat row: four across on desktop, two by two below that, never a lone card. */
+.portal-metrics{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important}
+.portal-metrics>.portal-metric{flex:none!important;width:auto!important;max-width:none!important;min-width:0!important}
+@media (max-width:900px){.portal-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style>
+<script id="aya-portal-ar-js">
+(function(){
+  function inPortal(){ try { return !!(document.querySelector('main.admin-app, .portal-layout, .aya-rail-signout')); } catch(e){ return false; } }
+  function stored(){ try { return localStorage.getItem('pf-lang'); } catch(e){ return null; } }
+  var done = false;
+  function run(){
+    if (done || !inPortal() || stored() !== 'en') return;
+    done = true;
+    try { if (sessionStorage.getItem('aya-portal-ar') === '1') return; sessionStorage.setItem('aya-portal-ar','1'); } catch(e){}
+    try { localStorage.setItem('pf-lang','ar'); } catch(e){}
+    location.reload();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(run, 500); });
+  else setTimeout(run, 500);
+  try { new MutationObserver(function(){ setTimeout(run, 500); }).observe(document.documentElement,{childList:true,subtree:true}); } catch(e){}
+})();
+</script>
 </head>
   <body>
 <main class="doctor-marketing" id="marketing-site" dir="rtl" lang="ar">
