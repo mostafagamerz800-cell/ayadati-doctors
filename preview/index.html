@@ -1986,6 +1986,7 @@ function dN(){let[e,t]=(0,fN.useState)(XD);return(0,fN.useEffect)(()=>$D(()=>t(X
             ledger=mine.filter(r=>r.outcome===`booked`&&Number(r.attendedAt||0)>0).sort((a,b)=>a.appointmentAt-b.appointmentAt).map(r=>({at:r.appointmentAt,charged:freeUntil>0&&r.appointmentAt>=freeUntil})),
             sum=ledger.filter(x=>x.charged).length*sL;
         if(!live)return;
+        try{window.__billDbg={attended:f.attended,ledgerLen:ledger.length,sum:sum,amount:f.amount,mineLen:mine.length,freeUntil:freeUntil,booked:f.booked,charged:f.charged};}catch{}
         setD({loading:!1,error:``,name:String(data.name||data.doctorName||``),doctor:String(data.doctorName||``),freeUntil,booked:f.booked,attended:f.attended,charged:f.charged,amount:f.amount,ledger,sum});
       }catch(err){ if(live) setD(x=>({...x,loading:!1,error:`تعذّر تحميل كشف الحساب. أعد المحاولة.`})); }
     })();
