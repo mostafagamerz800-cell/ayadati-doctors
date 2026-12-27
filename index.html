@@ -1966,7 +1966,7 @@ if(!need){if(box)box.style.display=`none`;return;}if(!box)make();try{if(sessionS
 try{Zi(ET,render);}catch(e){}window.__verifyRender=render;})();
 function dN(){let[e,t]=(0,fN.useState)(XD);return(0,fN.useEffect)(()=>$D(()=>t(XD())),[]),e?(0,pN.jsxs)(`aside`,{dir:`rtl`,className:`p-3 ps-14 text-sm border-b border-amber-300 bg-amber-50 text-amber-950`,role:`alert`,children:[(0,pN.jsx)(`strong`,{children:e})]}):null}var fN,pN,mN=o((()=>{fN=u(f(),1),sO(),pN=lO()})),hN=o((()=>{}));function gN(e){return`${e.getFullYear()}-${String(e.getMonth()+1).padStart(2,`0`)}`}function _N(e){let[t,n]=e.split(`-`).map(Number);return new Date(t,n-1,1).toLocaleDateString(`ar-EG`,{month:`long`,year:`numeric`})}function vN(e,t){let[n,r]=e.split(`-`).map(Number);return gN(new Date(n,r-1+t,1))}function yN(e,t){let n=[38,64,121,22,47,96][e%6],r=(e*7+t*13)%17-8,i=Math.max(4,n+r);return{c:i,x:Math.round(i*.18),n:Math.round(i*.07)}}function bN(){return{v:1,tiers:ON,min:0,doctors:[],months:{},paid:{},demo:!1}}function xN(){let e=gN(new Date),t=vN(e,-1),n={[e]:{},[t]:{}};kN.forEach((r,i)=>{n[e][r.id]=yN(i+1,0),n[t][r.id]=yN(i+1,1)});let r={[t]:{}};return kN.forEach((e,n)=>{r[t][e.id]=n%3==0}),{v:1,tiers:ON,min:0,doctors:kN,months:n,paid:r,demo:!0}}function SN(){try{let e=localStorage.getItem(EN);if(e){let t=JSON.parse(e);if(t&&t.v===1&&Array.isArray(t.doctors))return t}}catch{}return bN()}function CN(e,t,n){let r=Math.min(e,50),i=Math.min(Math.max(e-50,0),100),a=Math.max(e-150,0),o=r*t[0].price,s=i*t[1].price,c=a*t[2].price,l=o+s+c,u=e===0?0:Math.max(n,l);return{b1:r,b2:i,b3:a,a1:o,a2:s,a3:c,total:u,avg:e===0?0:u/e}}function wN2({onBack:e}){
   let[m,setM]=(0,TN.useState)(()=>gN(new Date)),
-     [d,setD]=(0,TN.useState)({loading:!0,error:``,name:``,freeUntil:0,booked:0,attended:0,charged:0,amount:0}),
+     [d,setD]=(0,TN.useState)({loading:!0,error:``,name:``,freeUntil:0,booked:0,attended:0,charged:0,amount:0,ledger:[],doctor:``,sum:0}),
      [v,setV]=(0,TN.useState)(0);
   (0,TN.useEffect)(()=>{
     let live=!0;
@@ -1982,9 +1982,11 @@ function dN(){let[e,t]=(0,fN.useState)(XD);return(0,fN.useEffect)(()=>$D(()=>t(X
         end.setMonth(end.getMonth()+1);
         let rows=await fL(start,end.getTime()),
             mine=rows.filter(r=>r.clinicId===id),
-            f=window.__platformFee(freeUntil,mine,sL);
+            f=window.__platformFee(freeUntil,mine,sL),
+            ledger=mine.filter(r=>r.outcome===`booked`&&Number(r.attendedAt||0)>0).sort((a,b)=>a.appointmentAt-b.appointmentAt).map(r=>({at:r.appointmentAt,charged:freeUntil>0&&r.appointmentAt>=freeUntil})),
+            sum=ledger.filter(x=>x.charged).length*sL;
         if(!live)return;
-        setD({loading:!1,error:``,name:String(data.name||data.doctorName||``),freeUntil,booked:f.booked,attended:f.attended,charged:f.charged,amount:f.amount});
+        setD({loading:!1,error:``,name:String(data.name||data.doctorName||``),doctor:String(data.doctorName||``),freeUntil,booked:f.booked,attended:f.attended,charged:f.charged,amount:f.amount,ledger,sum});
       }catch(err){ if(live) setD(x=>({...x,loading:!1,error:`تعذّر تحميل كشف الحساب. أعد المحاولة.`})); }
     })();
     return()=>{live=!1};
@@ -2022,6 +2024,32 @@ function dN(){let[e,t]=(0,fN.useState)(XD);return(0,fN.useEffect)(()=>$D(()=>t(X
         (0,U.jsxs)(`div`,{className:`bill-fact`,children:[(0,U.jsx)(`span`,{children:`زيارات محتسبة`}),(0,U.jsx)(`strong`,{children:jN(d.charged)})]}),
         (0,U.jsxs)(`div`,{className:`bill-fact`,children:[(0,U.jsx)(`span`,{children:`الرسوم لكل زيارة`}),(0,U.jsx)(`strong`,{children:fee})]}),
         (0,U.jsxs)(`div`,{className:`bill-fact`,children:[(0,U.jsx)(`span`,{children:`الإجمالي المستحق`}),(0,U.jsx)(`strong`,{children:total})]})
+      ]}),
+      !d.loading&&!d.error&&(0,U.jsxs)(`section`,{className:`bill-card bill-ledger`,"aria-label":`تفاصيل الكشوف`,children:[
+        (0,U.jsxs)(`div`,{className:`bill-ledger-head`,children:[
+          (0,U.jsx)(`span`,{className:`bill-card-label`,children:`الكشوف المؤكدة`}),
+          (0,U.jsxs)(`span`,{className:`bill-ledger-count`,children:[jN(d.ledger.length),` زيارة`]})
+        ]}),
+        d.sum===d.amount
+        ? (d.ledger.length===0
+          ? (0,U.jsx)(`p`,{className:`bill-ledger-empty`,children:`لا توجد زيارات تأكد حضورها في هذا الشهر.`})
+          : (0,U.jsxs)(`table`,{className:`bill-ledger-table`,children:[
+              (0,U.jsx)(`thead`,{children:(0,U.jsxs)(`tr`,{children:[
+                (0,U.jsx)(`th`,{scope:`col`,children:`التاريخ`}),
+                (0,U.jsx)(`th`,{scope:`col`,children:`الطبيب`}),
+                (0,U.jsx)(`th`,{scope:`col`,className:`bill-ledger-fee`,children:`الرسوم`})
+              ]})}),
+              (0,U.jsx)(`tbody`,{children:d.ledger.map((r,i)=>(0,U.jsxs)(`tr`,{children:[
+                (0,U.jsx)(`td`,{children:new Date(r.at).toLocaleDateString(`ar-EG`,{day:`numeric`,month:`long`})}),
+                (0,U.jsx)(`td`,{children:d.doctor||`—`}),
+                (0,U.jsx)(`td`,{className:`bill-ledger-fee`,children:unknownStart?`—`:r.charged?fee:`مجاني`})
+              ]},i))}),
+              (0,U.jsxs)(`tfoot`,{children:(0,U.jsxs)(`tr`,{children:[
+                (0,U.jsx)(`td`,{colSpan:2,children:`الإجمالي`}),
+                (0,U.jsx)(`td`,{className:`bill-ledger-fee`,children:unknownStart?`—`:inFree?`مجاني`:AN(d.sum)})
+              ]})})
+            ]}))
+        : (0,U.jsx)(`p`,{className:`bill-ledger-empty`,children:`تعذّر مطابقة الكشوف مع الإجمالي المعروض، فلم تُعرض القائمة. أعد تحميل الصفحة.`})
       ]}),
       (0,U.jsxs)(`section`,{className:`bill-card`,children:[
         (0,U.jsx)(`span`,{className:`bill-card-label`,children:`كيف يُحسب`}),
@@ -2484,7 +2512,17 @@ function BL({onChoose:e}){return(0,Q.jsxs)(`main`,{className:`portal-gateway`,di
 .bill-fact:last-child span{color:#cfe0d4}
 .bill-fact:last-child strong{color:#fff}
 .bill-note{background:#eef2ea;border-radius:14px;font-size:13px;line-height:2}
+.bill-ledger-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.bill-ledger-count{font-size:12px;color:#6b7f74}
+.bill-ledger-table{width:100%;border-collapse:collapse;font-size:13px}
+.bill-ledger-table th{text-align:right;font-size:11px;letter-spacing:.12em;color:#8a9a91;font-weight:700;padding:8px 6px;border-bottom:1px solid #e7e4d8}
+.bill-ledger-table td{padding:11px 6px;border-bottom:1px solid #f0eee6;color:#1d3b31}
+.bill-ledger-table tfoot td{padding:12px 6px;font-weight:800;color:#12352a;border-bottom:none}
+.bill-ledger-fee{text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bill-ledger-empty{margin:4px 0 0;font-size:13px;color:#6b7f74;background:#f6f7f2;border-radius:12px;padding:12px 14px}
 @media (max-width:640px){
+  .bill-ledger-table{font-size:12px}
+  .bill-ledger-table th,.bill-ledger-table td{padding:9px 4px}
   .bill-intro h1{font-size:24px}
   .bill-facts{grid-template-columns:repeat(2,1fr)}
   .bill-fact strong{font-size:19px}
