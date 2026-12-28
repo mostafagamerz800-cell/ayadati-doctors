@@ -4125,7 +4125,7 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
   var DB='ayadati-halan-site', KEY='AIzaSyD8ugMGKT2g-Z2tOBvIKHim7R-FwLaU0Xo', HOST='https://firestore.googleapis.com/v1/projects/'+DB+'/databases/(default)/documents/';
   var ALPHA='23456789ABCDEFGHJKMNPQRSTVWXYZ', AMOUNT=24900, INSTAPAY='01111610342';
   function fnv(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return h>>>0;}
-  function code(c,p){var a=fnv(c+'|'+p),b=fnv(p+'|'+c+'#'),v=((a^((b>>>3)>>>0))>>>0)%1073741824,o='';for(var i=0;i<6;i++){o+=ALPHA.charAt(v%32);v=Math.floor(v/32);}return o.slice(0,3)+'-'+o.slice(3);}
+  function code(c,p){var a=fnv(c+'|'+p),b=fnv(p+'|'+c+'#'),v=((a^((b>>>3)>>>0))>>>0),o='';for(var i=0;i<6;i++){o+=ALPHA.charAt(v%ALPHA.length);v=Math.floor(v/ALPHA.length);}return o.slice(0,3)+'-'+o.slice(3);}
   function period(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);}
   function idb(){return new Promise(function(res,rej){var r=indexedDB.open('firebaseLocalStorageDb');r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});}
   function session(){return idb().then(function(db){return new Promise(function(res,rej){var q=db.transaction('firebaseLocalStorage','readonly').objectStore('firebaseLocalStorage').getAll();q.onsuccess=function(){res(q.result||[]);};q.onerror=function(){rej(q.error);};});}).then(function(all){
@@ -4196,7 +4196,7 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
     top.appendChild(back); wrap.appendChild(top);
     if(!s.clinic){ wrap.appendChild(el('div','card','<div class="state">مفيش عيادة مرتبطة بحسابك</div><div class="sub">سجّل عيادتك الأول وبعدها هتلاقي اشتراكك هنا.</div>')); host.appendChild(wrap); return; }
     var p=s.period, c=s.clinic.id, cd=code(c,p), sub=s.sub||{}, claim=s.claim||{};
-    var freeUntil=s.clinic.freeUntil||0, inFree=freeUntil>Date.now();
+    var freeUntil=(function(m){if(typeof m==='number'&&m>0)return m;var c0=s.clinic.createdAt;if(typeof c0!=='number'||!(c0>0))return 0;var d=new Date(c0+30*86400000);d.setHours(24,0,0,0);return d.getTime();})(s.clinic.freeUntil), inFree=freeUntil>Date.now();
     var st=sub.status||'due', paid=st==='paid';
     var state=el('div','card');
     if(paid){
