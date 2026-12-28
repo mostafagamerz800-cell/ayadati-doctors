@@ -58,3 +58,17 @@ How to backdate a test clinic: the REST API refuses it (the clinic update rule p
 Baseline confirmed identical before and after that run: clinics `clinic-f84r64g0eq` only; users three (`KfYzmwgVxHSMNjeMMPCnI1nijQ63`, `QFiSsImOiMhPUM4iduJ96Rz8xAN2`, `f84r64g0eqVSz3bNirgAYEnt7fr1`); clinicDirectory and doctorDirectory one row each; clinicCounters `clinic-usa0xdgsg0`; opsBookings one row; alerts four, all `clinic-usa0xdgsg0`.
 
 Note on `clinic-4rot386rvs`: it still shows in the console's clinics list, greyed out, while its document reads 404. That is an orphaned path - the document was deleted without its subcollections. So the deletion was a plain document delete, not the console's Delete Data, and whatever demo subcollections it had may still be there under that path.
+
+## The two-line statement, 28 Dec 2026 17:40 EET
+
+Commit 243a8e2, live. On the doctor's «اشتراكك» page a card «قيمة الشهر» now carries three lines: اشتراك النظام (249, or «مجاني» inside the free first month), عمولة الدليل (the number of attended directory bookings × 10 ج.م), and الإجمالي. The admin row shows the same two lines and prefills the amount field with their total, so the number he collects is the number the doctor sees.
+
+The commission counts bookings under `clinics/{c}/bookings` whose `date` falls inside the month, whose `status` is `arrived`, `in-consult` or `done`, and whose `commissionSource` is `directory`. A cancelled or no-show booking is never charged. 10 EGP = 1000 piastres.
+
+Proven: the page renders all three lines from live data (a clinic inside its free month read «مجاني» / «0 زيارة مؤكدة من الدليل» / «الإجمالي 0 ج.م»). Not proven: the count against a real directory booking, because no booking existed to count - see the warning below.
+
+Warning for whoever tests this next: the Firebase console's Add document dialog wrote into `/clinics` rather than the subcollection I had opened, twice, creating a stray `clinics/qa-b1`. Deep links to a subcollection path do not select that collection in the console; click the collection in the tree instead, and check the dialog's Parent path before saving.
+
+A decision left open for him: a month already marked paid shows only the receipt, not the two lines. If he wants the breakdown on the receipt too, that is a small change to the paid branch.
+
+Also this run: while the admin account was signed in, the join form ran and created a clinic owned by admin@ayadatihalan.com (`clinic-fv49f4ajjr`). It, its stray `clinics/qa-b1`, and `users/FV49F4Ajjra8lQDsq0VvAyN0Sd62` were all deleted, and the baseline read back identical. Do not run the join form without first confirming which account is signed in.
