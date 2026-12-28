@@ -179,3 +179,28 @@ the field the rules refuse in one call, with no guessing.
 Still open: the receipt against a paid month, the asset split with measured numbers, and the
 patient moving his own booking.
 
+## 2026-12-28 (night) - receipt proven, InstaPay masked, asset split published
+
+Receipt against a paid month: proven. Backdating createdAt over REST as the admin works (one
+PATCH, updateMask on createdAt) and is the way to push a test clinic past its free month - the
+admin «الاشتراكات» row only shows the amount field and «تأكيد استلام الدفع» once the month is
+due. Marked paid, and the doctor's «اشتراكك» showed the paid view with the three lines above
+the receipt details (screenshot /downloads/cloud-browser-20261228-184410.png).
+
+InstaPay: the number is dots only, no reveal control anywhere, copy still copies the full
+number (screenshot /downloads/cloud-browser-20261228-184615.png).
+
+Asset split (commit e1fc643, rollback point cee6abe):
+- /assets/app-7d6550878e.js = the 1,407,659-byte inline module, byte-identical.
+- /assets/app-e05b595638.css = the 17,327-byte inline stylesheet, byte-identical.
+- index.html: 2,055,787 raw / 703,236 gzip -> 595,852 raw / 243,259 gzip.
+- First visit unchanged (~703 KB gzip both ways). Repeat visit drops to the HTML alone,
+  243 KB instead of 703 KB, because the hashed assets come from cache.
+- GitHub Pages pins cache-control to max-age=600 for every file, so the hashed assets cannot
+  get a year-long cache from this repo. Revalidations are 304s, so the win holds.
+- Verified after publishing: app boots (data-ayadati-app="on", #root mounts), home, directory,
+  clinic page, admin panel. Doctor queue and subscription screen were not re-checked live
+  (needs a clinic to exist); the JS is byte-identical, and both worked earlier the same day.
+- Only the root index.html was split. next/index.html and preview/index.html still carry the
+  inline bundle.
+
