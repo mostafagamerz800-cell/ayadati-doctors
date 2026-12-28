@@ -1,0 +1,41 @@
+# Handoff: عيادتي حالًا (ayadatihalan.com) clinic app — updated 28 Dec 2026, 17:10 EET
+
+Supersedes the baseline section of the brief written at 16:43 today. Everything else in that brief still holds.
+
+## The live baseline, read from the project at 17:00 EET on 28 Dec 2026
+
+Read these back at the end of every run and compare against this list, not against an older one.
+
+- `clinics`: `clinic-f84r64g0eq` only («عيادة المعلمين», never touch it).
+- `clinicCounters`: `clinic-usa0xdgsg0` only.
+- `clinicDirectory`: `clinic-f84r64g0eq` only.
+- `doctorDirectory`: `clinic-f84r64g0eq__f84r64g0eqVSz3bNirgAYEnt7fr1` only.
+- `opsBookings`: 1 row, `clinic-usa0xdgsg0__cTSVR8C3QUGBtl88bmUu`.
+- `alerts`: 4 rows, all `clinic-usa0xdgsg0` (6Hf8kGQh57jP8WuucRTj, G218qfd4CO2RLhWho8Ow, HE4R40SXWWziik2CeWFH, cTSVR8C3QUGBtl88bmUu).
+- `reminders`: empty.
+
+**`clinic-4rot386rvs` is not in the live project any more.** The 16:43 brief listed it as baseline. It was still there at 08:44 today (the previous builder's own baseline read printed `clinics ['clinic-4rot386rvs', 'clinic-f84r64g0eq']`), and it was gone when the next run took its before-snapshot at 16:57. No agent transcript between those times records deleting it, and nothing in the database references it now: no `users` document, no directory row, no counter, no ops, alert or reminder row. Firestore keeps no deletion history. What it was, per the repo's own docs: the demo clinic `عيادة النور`, also present in the demo project `calm-plate-hkm2h` as `clinic-4rot386rvs`, carrying one demo patient file and one demo visit (`docs/follow-ups.md`). It was demo data, not a real clinic's patients.
+
+## The two defects the first proof run found, fixed in commit 74083eb
+
+1. The payment code was five characters, not six: the generator indexed a 30-letter alphabet with a 32-wide modulo, so `charAt(30)` and `charAt(31)` returned nothing and a character vanished. The live rule requires `^[2-9A-HJ-NP-TV-Z]{3}-[2-9A-HJ-NP-TV-Z]{3}$`, so the admin mark-paid could never have been written. Now it steps through the alphabet's own length. Any future admin-side code generator must use the same function, or the two sides will disagree.
+2. The free first month never showed: the page read only the clinic document's `freeUntil`, which nothing writes. It now derives the same value the app's own helper uses (`createdAt + 30 days`, set to the end of that day).
+
+## The trap that cost this run the most time: users/{uid} pointers
+
+A `users/{uid}` document that names a clinic cannot be cleared once that clinic is deleted. The rule allows a write only when the role is `doctor` or `receptionist` and the named clinic exists and is owned by that uid, so neither the account nor an admin can reset it to patient. Only `allow delete: if isAdmin()` works, i.e. deleting the whole `users/{uid}` document. The app rebuilds it on the next sign-in.
+
+The live project still carries six such stale pointers from earlier test runs — `users/2jjwDO7XrlYiW0yptJmfpFAq3YJ3` → `clinic-2jjwdo7xrl`, `CHt8oePLNLRkgWo26l3PC76RiZx1` → `clinic-cht8oeplnl`, `HOcHhhzar4YWoclQHOfaMNQBUdv1` → `clinic-hochhhzar4`, `URWOujRB0cg4oFBydqRHOo0rCWJ2` → `clinic-urwoujrb0c`, `h1hj2WcMN2QbqExodTR34viuBpi1` → `clinic-h1hj2wcmn2`, `uSa0xdgsg0UTguuwznq1WuzzrEo1` → `clinic-usa0xdgsg0`. None of those clinics exists. Delete the pointer in the same run that deletes a test clinic.
+
+## Deleting anything on the live project
+
+The rules say `allow delete: if false` for `clinics`, `clinics/*/subscriptions`, `clinics/*/subscriptionClaims` and `alerts`, so the REST API returns 403. Deletion goes through the Firebase console data browser: open the document's URL (`.../data/~2Fclinics~2F<id>`), the `more_vert` button with `aria-label="actions for document"`, then `Delete document`, then `Start delete` in the dialog. That dialog deletes nested data too. `clinicDirectory`, `clinicCounters` and `users` do accept an admin REST delete.
+
+## Queue after the proof run, in the user's order
+
+1. Admin mark-paid as a real screen (the proof run used a REST patch).
+2. The two-line statement: 249 for the system plus 10 EGP commission per attended directory booking, one total, one payment.
+3. Clinic stop and activate for the admin.
+4. The asset split for speed, measured before and after.
+5. Multi-clinic and the doctor-level «محاسبة العيادات» screen.
+6. Still owed: the Firebase support ticket text about the locked email templates. Draft it and show the parent; never submit it.
