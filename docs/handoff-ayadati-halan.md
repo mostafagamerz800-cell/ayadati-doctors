@@ -104,3 +104,45 @@ Note for cleanup: a test clinic with a booking leaves four top-level rows - `cli
   - The admin's «الاشتراكات» row carries «إيقاف العيادة» / «تفعيل العيادة», shows a «موقوفة» chip, deletes the directory row then writes the flag, and on activate writes the flag then rebuilds the row from the clinic document.
   - The doctor's own pages keep working and `<script id="ui-clinic-stopped">` puts one line at the top: «عيادتك موقوفة. مش ظاهرة في الدليل ومفيش حجوزات جديدة، وبياناتك وحجوزاتك زي ما هي. كلّمنا لتفعيلها تاني.»
   - **Not yet proven end to end**: no clinic has been stopped and activated for real. That is the first test next run: create a test clinic, approve it, stop it from «الاشتراكات», confirm the directory row is gone and a booking is refused, confirm the doctor sees the line and his data, activate it, confirm the row is back, then delete everything.
+
+## 2026-12-28 (evening) - stop/activate: why it does not work yet
+
+Facts established by reading the code and by running it live, not by guessing:
+
+- The app's on/off switch for a clinic is `clinics/{id}.status` with `active` / `suspended`.
+  The review banner shows for any clinic whose status is not `active`.
+- The public directory page does NOT read `clinicDirectory`. It lists the `doctorDirectory`
+  collection (`vD()` in the bundle). `clinicDirectory` is the per-clinic card used elsewhere.
+- The app's own stop/activate is `mD(id, status)` in the admin bundle: one transaction that
+  updates the clinic with `{status, updatedAt, adminAuditId}`, deletes `clinicDirectory/{id}`
+  when suspending, then either `bD(id, [])` (removes the clinic's doctorDirectory rows) or
+  `hD(id)` (rebuilds `clinicDirectory` and every `doctorDirectory` row from the clinic's
+  doctors).
+- The rules pair the two: a clinic whose status is not `active` may only be written if
+  `getAfter(clinicDirectory/{id}) == null`, so the directory delete has to land in the same
+  write.
+- The old stop button on the «الاشتراكات» screen was hand-rolled and wrong twice over: it set
+  an invented `stopped` flag instead of `status`, and it never touched `doctorDirectory`. It
+  therefore reported success while the clinic stayed listed. That button is now removed
+  (commit 4cd4da3); the subscriptions screen only says where stop/activate lives.
+- The admin «العيادات» panel uses the app's own `mD`. Live, activating a suspended clinic
+  there failed with «لم يُحفظ التغيير. أعد المحاولة.». The real error is swallowed by that
+  screen's catch.
+
+Next run, in this order:
+1. Create a test clinic as the throwaway doctor, approve it, then open the admin clinics
+   panel with the browser console capturing errors, click activate, and read the rejected
+   write: document path, operation, error code. Do not infer it from the code.
+2. Fix whatever the rules refuse, then run the whole chain and shoot: active, stop, directory
+   gone, booking refused, doctor page with the stopped line and the old bookings intact,
+   activate, directory back, booking possible.
+3. Delete every row the test creates and read the baseline back. Baseline as of tonight:
+   clinics 2 (clinic-f84r64g0eq, clinic-4rot386rvs demo), clinicDirectory 1, doctorDirectory 1,
+   clinicCounters 1, opsBookings 1, alerts 4, reminders 2, users 13.
+
+Also done this evening: the InstaPay number on the subscription screen is dots only
+(`•••••••0342`), the full number is not in the page text, copy still copies it in full, and
+the reveal toggle was removed at his request (commits 3fe2a54, cc72081). The Firebase support
+ticket about email template editing was submitted from the signed-in account; the form shows
+"Request Sent" and gives no case number.
+
