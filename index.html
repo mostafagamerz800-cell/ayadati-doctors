@@ -2836,8 +2836,13 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
 
   function switchTo(cid){
     var now=Date.now();
-    return commit([ setDoc('users',UID,{clinicId:{stringValue:cid},role:{stringValue:'doctor'},updatedAt:{integerValue:String(now)}}) ])
-      .then(function(){ window.localStorage.setItem(LSK,cid); location.reload(); });
+    // The pointer rule pins users/{uid}.clinicId to a clinic whose member row names the same
+    // role, so the member row is written in the same commit. That also covers a clinic created
+    // before that rule existed, which has no member row at all.
+    return commit([
+      setDoc('clinics/'+cid+'/members',UID,{role:{stringValue:'doctor'}}),
+      setDoc('users',UID,{clinicId:{stringValue:cid},role:{stringValue:'doctor'},updatedAt:{integerValue:String(now)}})
+    ]).then(function(){ window.localStorage.setItem(LSK,cid); location.reload(); });
   }
 
   function renderBar(){
