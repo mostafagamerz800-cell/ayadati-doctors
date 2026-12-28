@@ -46,3 +46,15 @@ The rules say `allow delete: if false` for `clinics`, `clinics/*/subscriptions`,
 - The admin mark-paid screen is live: `<script id="ui-admin-subs">`, commit 14e7b38, an «الاشتراكات» button inserted after `admin-tab-accounting` in `.admin-head-actions`, and an overlay that lists every clinic with the month's state, the clinic-month code (same generator as the doctor's page) and the reference from the clinic's claim. Mark paid writes the full subscription document the rules require. A paid month can be returned to unpaid.
 - **The write path is still unproven.** Every clinic on the project is inside its free first month, so no row shows the mark-paid form; only the free-month line was rendered. Proving it needs a test clinic older than 30 days, or a test clinic whose `createdAt` is backdated in the console, marked paid and then deleted.
 - **admin@ayadatihalan.com has `email_verified: false`.** The app's own gate («حسابك في انتظار تأكيد البريد») covers the admin panel for that account, so the screen was only visible by raising its z-index in the page for the screenshot. The admin panel is effectively locked for the platform admin until that address is verified.
+
+## Mark-paid proven, 28 Dec 2026 17:32 EET
+
+The admin screen's write path is proven end to end. Test clinic `clinic-2y8ukyywdn` was created, its `createdAt` set in the console to 1792022400000 (15 Oct 2026) so the month fell outside the free window, the admin marked 2026-12 paid from «الاشتراكات», and the document came back as
+`{clinicId, period: 2026-12, amountPiastres: 24900, dueAt: 1796076000000, status: paid, paidAt, markedBy: FV49F4Ajjra8lQDsq0VvAyN0Sd62, note: QA-MARK-PAID-2026-12, code: CGS-9V5, updatedAt}`,
+with the doctor's own page showing «تم الدفع» and the receipt for CGS-9V5. The clinic and its `users` document were then deleted and the baseline read back identical to the list above.
+
+How to backdate a test clinic: the REST API refuses it (the clinic update rule pins the shape), so it has to be the console - open the document, click the pencil next to `createdAt`, type the int64, press Update.
+
+Baseline confirmed identical before and after that run: clinics `clinic-f84r64g0eq` only; users three (`KfYzmwgVxHSMNjeMMPCnI1nijQ63`, `QFiSsImOiMhPUM4iduJ96Rz8xAN2`, `f84r64g0eqVSz3bNirgAYEnt7fr1`); clinicDirectory and doctorDirectory one row each; clinicCounters `clinic-usa0xdgsg0`; opsBookings one row; alerts four, all `clinic-usa0xdgsg0`.
+
+Note on `clinic-4rot386rvs`: it still shows in the console's clinics list, greyed out, while its document reads 404. That is an orphaned path - the document was deleted without its subcollections. So the deletion was a plain document delete, not the console's Delete Data, and whatever demo subcollections it had may still be there under that path.
