@@ -4412,10 +4412,10 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
         var chain;
         if(!stopped){
           chain=del('clinicDirectory/'+c.id).then(function(){
-            return patch('clinics/'+c.id,{stopped:true,stoppedBy:st.uid,stoppedAt:Date.now(),updatedAt:Date.now()},['stopped','stoppedBy','stoppedAt','updatedAt']);
+            return patch('clinics/'+c.id,{stopped:true,status:'suspended',stoppedBy:st.uid,stoppedAt:Date.now(),updatedAt:Date.now()},['stopped','status','stoppedBy','stoppedAt','updatedAt']);
           });
         } else {
-          chain=patch('clinics/'+c.id,{stopped:false,updatedAt:Date.now()},['stopped','updatedAt']).then(function(){
+          chain=patch('clinics/'+c.id,{stopped:false,status:'active',updatedAt:Date.now()},['stopped','status','updatedAt']).then(function(){
             return put0('clinicDirectory/'+c.id,dirRow);
           });
         }
