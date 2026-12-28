@@ -4757,18 +4757,9 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
   async function open(bkId,btn){
     try{
       var s=await token();
-      var rem=await get('reminders/'+bkId);
-      var clinicId=(rem&&rem.fields&&rem.fields.clinicId||{}).stringValue;
-      if(!clinicId) return toast('لم أجد العيادة لهذا الحجز.',false);
-      var doc=await get('clinics/'+clinicId+'/bookings/'+bkId);
-      if(!doc||!doc.fields) return toast('لم أجد الحجز. حدّث الصفحة.',false);
-      var f=doc.fields;
-      var bk={clinicId:clinicId,id:bkId,
-        status:(f.status||{}).stringValue||'',
-        slotId:(f.slotId||{}).stringValue||'',
-        slotAt:Number((f.slotAt||{}).integerValue||0),
-        date:(f.date||{}).stringValue||'',
-        doctorId:(f.doctorId||{}).stringValue||''};
+      var list=await myBookings(s.uid,s.tok);
+      var bk=list.filter(function(b){return b.id===bkId;})[0];
+      if(!bk) return toast('لم أجد الحجز. حدّث الصفحة.',false);
       if(bk.status!=='confirmed') return toast('الحجز مش مؤكد، مفيش تغيير موعد.',false);
       var days=await freeSlots(bk);
       btn.disabled=true;
