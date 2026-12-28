@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
   <head>
-<script>window.__ayaBuild='2026-12-28-b2';</script>
     <meta charset="UTF-8" />
     <script>
 window.PF_ENV=(function(){
@@ -1809,7 +1808,15 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
   // on the previous build.
   var hadController = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', function () {
+    // One reload per browser session, and only when this page already had a worker. A worker
+    // that activates and then fails cannot bounce the page: the guard survives the reload in
+    // sessionStorage, so a broken deploy costs one refresh, not a loop.
     if (!hadController || window.__ayaSwReloaded) return;
+    var key = 'aya.sw.reloaded';
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, String(Date.now()));
+    } catch (e) { return; }
     window.__ayaSwReloaded = 1;
     location.reload();
   });
