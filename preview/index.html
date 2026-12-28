@@ -4557,6 +4557,7 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
     if(!onJoinPage()) return;
     if(!currentUid){ ev.preventDefault(); ev.stopPropagation(); say('سجّل الدخول الأول، وبعدها سجّل عيادتك.'); return; }
     if(formUid && currentUid!==formUid){ ev.preventDefault(); ev.stopPropagation(); say('الجلسة اتغيرت وإنت في الصفحة. حدّث الصفحة قبل ما تسجّل العيادة.'); return; }
+    if(!adminChecked){ ev.preventDefault(); ev.stopPropagation(); say('استنى لحظة، بنتأكد من الحساب. جرّب تاني بعد ثانية.'); return; }
     if(isAdmin){ ev.preventDefault(); ev.stopPropagation(); say('حساب الإدارة مش بيسجّل عيادة من هنا. ادخل بحساب الطبيب.'); return; }
   },true);
   setInterval(poll,1500);
