@@ -2996,7 +2996,22 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
     var old=document.getElementById('aya-acc-total'); if(old) old.remove();
     if(!OWNED||OWNED.length<2) return;
     if(!/^#\/accounting/.test(location.hash||'')) return;
-    var hostEl=document.querySelector('main')||document.body;
+    // The accounting screen's <main> can be a zero-height wrapper, which would render the row
+    // nowhere. Anchor to the screen's own heading and step up to a container that is actually
+    // laid out; fall back to the page body only if that fails.
+    var hostEl=null;
+    var heads=[].slice.call(document.querySelectorAll('h1,h2,h3,div,span')).filter(function(e){
+      return e.children.length===0 && /الإيراد والمصاريف والصافي/.test(e.textContent||'');
+    });
+    if(heads.length){
+      var n=heads[0];
+      for(var i=0;i<6&&n;i++){
+        var r=n.getBoundingClientRect();
+        if(r.height>100 && r.width>200){ hostEl=n; break; }
+        n=n.parentElement;
+      }
+    }
+    if(!hostEl){ hostEl=document.body; }
     if(typeof window.__ayaAccFn!=='function'){
       var warn=el('div',null,'تعذّر حساب الإجمالي: دالة المحاسبة غير متاحة في هذه النسخة.');
       warn.id='aya-acc-total';
