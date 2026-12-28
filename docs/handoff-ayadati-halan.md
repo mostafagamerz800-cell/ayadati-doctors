@@ -257,3 +257,27 @@ through, and the run did not have the time to publish it, prove it with two pati
 slots, and clean up afterwards. Shipping it untested would have been worse than leaving it for a
 run with a full budget.
 
+## 2026-12-29 (early) - reschedule attempt: built, failed, reverted
+
+Commits c564b52 (the feature) and 679df5b (clinic resolution fix) are reverted by 606e203.
+The live page has no «تغيير الموعد» button.
+
+Facts from the live test, in order:
+1. A collection-group query on `bookings` (allDescendants, patientUid == me) is refused for a
+   patient: 403 PERMISSION_DENIED, run by hand with the patient's token.
+2. `reminders/{bookingId}` IS readable by the patient (200) and carries `clinicId`, and
+   `clinics/{clinicId}/bookings/{bookingId}` is readable too. That pair is the legal way to
+   resolve one booking from the page. `alerts/{bookingId}` is 403 for the patient.
+3. After switching to that pair the picker still did not open, and the script's own catch hid
+   why. Do not ship a UI hook whose catch swallows the error.
+
+Next attempt, in this order:
+- First prove the two rule questions with REST calls, before writing UI: can a patient read
+  `clinics/{clinic}/slots/*` (needed to know what is taken), and can a patient update a
+  booking's `slotId`/`slotAt`/`date` at all? The cancel path only ever changes `status`, so the
+  booking-update rule may pin the mutable fields to status only. If so the move needs a rules
+  change, published with the backup + hash protocol.
+- Then the atomic commit: preconditions that both new slot docs do not exist, delete both old
+  ones, create both new ones, update the booking - one `documents:commit`.
+- Then the two-patient proof, then cleanup and the baseline read.
+
