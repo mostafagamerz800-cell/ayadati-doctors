@@ -281,3 +281,25 @@ Next attempt, in this order:
   ones, create both new ones, update the booking - one `documents:commit`.
 - Then the two-patient proof, then cleanup and the baseline read.
 
+## 2026-12-29 - the two rule answers for the reschedule (measured, not guessed)
+
+1. Patient reads slots: ALLOWED. `GET /clinics/{clinic}/slots` as the patient returns 200 and
+   lists the booking's slot document. A booking creates exactly ONE slot document, the
+   doctor-scoped `slots/{doctorId}__{slotId}`; the plain `slots/{slotId}` does not exist (404 on
+   a direct get). A move therefore deletes and recreates the doctor-scoped document, and touches
+   the plain one only if it happens to exist.
+2. Patient updates a booking's slotId/slotAt/date: REFUSED.
+   `PATCH /clinics/{clinic}/bookings/{id}?updateMask=slotId,slotAt,date` -> 403
+   PERMISSION_DENIED, on a booking the same patient owns and can read.
+
+Consequence: the move needs a rules change before any UI. The change should allow a signed-in
+patient to update only `slotId`, `slotAt`, `date` on a booking whose `createdBy == uid()` and
+whose `status == 'confirmed'`, leaving every other field and every other actor as they are.
+
+Blocker to publishing it: the deployed ruleset cannot be read from here. The console Rules tab
+does not expose its text (no textarea, no monaco global; both rules URLs land on the project
+overview), `firestore.rules.draft` in the repo is a stale 5.6 KB draft whose bookings rule
+contradicts tonight's 403, and the Rules REST API needs an OAuth token the console keeps. Do not
+overwrite a 90 KB ruleset blind. Unblock by either exporting the Rules tab text into the repo, or
+pulling it with the Firebase CLI in the console's Cloud Shell.
+
