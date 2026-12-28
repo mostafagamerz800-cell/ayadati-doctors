@@ -146,3 +146,36 @@ the reveal toggle was removed at his request (commits 3fe2a54, cc72081). The Fir
 ticket about email template editing was submitted from the signed-in account; the form shows
 "Request Sent" and gives no case number.
 
+## 2026-12-28 (late) - stop/activate FIXED and proven
+
+Root cause, found with the browser console and then reproduced as a REST call with the
+admin's own token:
+
+  PATCH clinics/{id} with {status, updatedAt, adminAuditId} -> 403 PERMISSION_DENIED
+  the same patch without adminAuditId -> 200
+
+The rules' `validClinic` allowlist does not include `adminAuditId`, and the app's admin
+stop/activate wrote it onto the clinic. Fix: the app no longer writes it (commit 7d2205a); the
+separate audit row is still written. The rules were not touched. If the stamp on the clinic
+document is wanted back, add 'adminAuditId' to the clinic allowlist for admins in the rules.
+
+Proven live after the fix: activate -> «ظاهرة في الدليل»; booking placed from the directory;
+stop -> «موقوفة» and the directory drops to 1 نتيجة with the clinic gone; the clinic's booking
+page no longer opens for a signed-in patient and a direct booking write as that patient is 403;
+the doctor's page shows «العيادة موقوفة - لا تظهر عيادتك للمرضى الآن. بياناتك وحجوزاتك السابقة
+محفوظة.» with حجوزات 1 and the booking intact (screenshot
+/downloads/cloud-browser-20261228-183009.png); activate again rebuilds the directory row from
+the clinic's doctors and the clinic is listed again.
+
+Baseline after cleanup, read back collection by collection: clinics 2 (clinic-f84r64g0eq,
+clinic-4rot386rvs demo), clinicDirectory 1, doctorDirectory 1, clinicCounters 1, opsBookings 1,
+alerts 4, reminders 2, users 13.
+
+Lesson worth keeping: when an admin screen says «لم يُحفظ التغيير», get the admin's ID token
+from the page's IndexedDB (firebaseLocalStorageDb -> firebaseLocalStorage ->
+value.stsTokenManager.accessToken) and replay the exact write against the REST API. That names
+the field the rules refuse in one call, with no guessing.
+
+Still open: the receipt against a paid month, the asset split with measured numbers, and the
+patient moving his own booking.
+
