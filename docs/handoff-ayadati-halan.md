@@ -72,3 +72,13 @@ Warning for whoever tests this next: the Firebase console's Add document dialog 
 A decision left open for him: a month already marked paid shows only the receipt, not the two lines. If he wants the breakdown on the receipt too, that is a small change to the paid branch.
 
 Also this run: while the admin account was signed in, the join form ran and created a clinic owned by admin@ayadatihalan.com (`clinic-fv49f4ajjr`). It, its stray `clinics/qa-b1`, and `users/FV49F4Ajjra8lQDsq0VvAyN0Sd62` were all deleted, and the baseline read back identical. Do not run the join form without first confirming which account is signed in.
+
+## Verification screen and the directory booking loop, 28 Dec 2026 17:52 EET
+
+- The admin verification screen paints a real pending clinic: «بانتظار المراجعة ١ · عيادة العمولة · رقم القيد: لم يُرسل بعد · عمولة · شهادة القيد · اعتماد · رفض». Approving it empties the queue, marks the clinic «موثّق», and the clinic appears in the public directory immediately. Shot: /downloads/cloud-browser-20261228-154424.png.
+- The directory booking loop works: a patient booking from the clinic's directory page created the booking (turn 1, 150 ج.م), the doctor's queue showed it, «وصل» set status `arrived`, and the document carries `commissionPiastres: 1000` with `commissionConfig: flat_10_egp_v2`.
+- **Nothing wrote `commissionSource`.** The rules allowed it, the statement reads it, and the booking flow never set it - so a genuine directory booking counted as zero commission. Commit 3432b41 makes the booking write `commissionSource: 'directory'` when it is created from a `#/directory` route and `'own'` otherwise.
+- Still unproven: the statement counting that booking. The test booking predates the patch and the booking update rule refuses to add `commissionSource` afterwards (403), so it could not be backfilled. Next run: create the clinic, approve it, book from the directory, mark «وصل», then open «اشتراكك» - the count should read 1 × 10.
+- Baseline read back identical after cleanup: clinics `clinic-f84r64g0eq`; users three; both directories one row; counters `clinic-usa0xdgsg0`; opsBookings one row; alerts four.
+
+Still owed from the parent's list: the two statement lines on the paid receipt, and the join-form guard (an admin session can still create a clinic through it).
