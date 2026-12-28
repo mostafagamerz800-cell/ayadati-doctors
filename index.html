@@ -2839,10 +2839,12 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
     // The pointer rule pins users/{uid}.clinicId to a clinic whose member row names the same
     // role, so the member row is written in the same commit. That also covers a clinic created
     // before that rule existed, which has no member row at all.
-    return commit([
-      setDoc('clinics/'+cid+'/members',UID,{role:{stringValue:'doctor'}}),
-      setDoc('users',UID,{clinicId:{stringValue:cid},role:{stringValue:'doctor'},updatedAt:{integerValue:String(now)}})
-    ]).then(function(){ window.localStorage.setItem(LSK,cid); location.reload(); });
+    // Two writes, in this order. Sent as one commit the pair is refused, because the pointer
+    // rule reads the member row through getAfter and a member row created in the same commit
+    // does not satisfy it; separately, each one is accepted.
+    return commit([ setDoc('clinics/'+cid+'/members',UID,{role:{stringValue:'doctor'}}) ])
+      .then(function(){ return commit([ setDoc('users',UID,{clinicId:{stringValue:cid},role:{stringValue:'doctor'},updatedAt:{integerValue:String(now)}}) ]); })
+      .then(function(){ window.localStorage.setItem(LSK,cid); location.reload(); });
   }
 
   function renderBar(){
