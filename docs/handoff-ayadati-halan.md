@@ -222,3 +222,38 @@ Numbers to beat: index.html 595,852 raw / 243,259 gzip; app.js 1,442,681 raw / 4
 app.css 17,327 raw / 4,099 gzip; first visit ~703 KB gzip; repeat visit 243 KB gzip. Options:
 dead-code removal, loading the admin and doctor apps lazily instead of in the patient entry.
 
+## 2026-12-28 (night, after the split) - reschedule: the model, read from the bundle
+
+Not implemented. What the code says, so the next run does not have to rediscover it:
+
+- Slot id format: `YYYY-MM-DDTHH:MM` in Cairo wall time (`VE()` parses `${id}:00Z` and nudges
+  it to local). Two documents represent one taken slot, both under `clinics/{clinic}/slots/`:
+  `slots/{slotId}` and `slots/{doctorId}__{slotId}`. A slot is free only when BOTH are absent.
+- Booking create (`JE` in the bundle) is a transaction that reads both slot docs plus
+  `clinicCounters/{clinic}` and `clinics/{clinic}/meta/turnCounter`, then sets the booking, the
+  counter, the turn counter, both slot docs (`{bookingId, slotAt, createdAt, doctorId, slotId}`),
+  an outcome row, alerts/{bookingId} and reminders/{bookingId}.
+- Cancel (`$E(bookingId, clinicId, 'cancelled', 'patient')`) is a transaction that deletes both
+  slot docs when their `bookingId` matches, updates the booking status, deletes
+  `reminders/{bookingId}`, writes an outcome row and a history row.
+- The page already exposes `window.__ayaCancel`, `window.__ayaConfirm` and
+  `window.__ayaPushAction`; a reschedule can follow the same shape.
+- A move is therefore: preconditions that both NEW slot docs do not exist, delete both OLD slot
+  docs, create both NEW slot docs, update the booking (`slotId`, `slotAt`, `date`, `updatedAt`),
+  and leave the reminder to be rewritten for the new time. Firestore REST `documents:commit`
+  can do all of it atomically (the commit fails whole if a precondition fails), which is the
+  clean failure the spec asks for. Doing it as two writes would allow two patients to hold one
+  slot.
+- Rules caveat: the live rules for `clinics/{c}/slots/{s}` are not readable from this repo (the
+  local copy in walks/emu is stale and has no slots block). The patient already creates and
+  deletes these documents through booking and cancel, so the same operations for a move should
+  pass, but it must be proven live, not assumed.
+- UI: the patient's «حجوزاتي» list is rendered by the inline script around the `cancelBooking`
+  wrapper; a «تغيير الموعد» button per upcoming booking opening a slot picker is the natural
+  place.
+
+Why it did not ship tonight: it is a mutation on bookings, the one thing patients and money run
+through, and the run did not have the time to publish it, prove it with two patients and two
+slots, and clean up afterwards. Shipping it untested would have been worse than leaving it for a
+run with a full budget.
+
