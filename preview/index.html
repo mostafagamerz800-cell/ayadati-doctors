@@ -4128,5 +4128,169 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
     }).catch(function(){ say('تعذّر تأكيد البريد','تحقّق من الاتصال ثم أعد المحاولة.'); });
 })();
 </script>
+<script id="ui-subscription">
+(function(){
+  if (window.__ayaSub) return; window.__ayaSub = 1;
+  var DB='ayadati-halan-site', KEY='AIzaSyD8ugMGKT2g-Z2tOBvIKHim7R-FwLaU0Xo', HOST='https://firestore.googleapis.com/v1/projects/'+DB+'/databases/(default)/documents/';
+  var ALPHA='23456789ABCDEFGHJKMNPQRSTVWXYZ', AMOUNT=24900, INSTAPAY='01111610342';
+  function fnv(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return h>>>0;}
+  function code(c,p){var a=fnv(c+'|'+p),b=fnv(p+'|'+c+'#'),v=((a^((b>>>3)>>>0))>>>0)%1073741824,o='';for(var i=0;i<6;i++){o+=ALPHA.charAt(v%32);v=Math.floor(v/32);}return o.slice(0,3)+'-'+o.slice(3);}
+  function period(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);}
+  function idb(){return new Promise(function(res,rej){var r=indexedDB.open('firebaseLocalStorageDb');r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});}
+  function session(){return idb().then(function(db){return new Promise(function(res,rej){var q=db.transaction('firebaseLocalStorage','readonly').objectStore('firebaseLocalStorage').getAll();q.onsuccess=function(){res(q.result||[]);};q.onerror=function(){rej(q.error);};});}).then(function(all){
+    for(var i=0;i<all.length;i++){var v=all[i]&&all[i].value;if(v&&v.stsTokenManager&&v.stsTokenManager.accessToken){return {token:v.stsTokenManager.accessToken,uid:v.uid,email:v.email};}}
+    throw new Error('no-session');
+  });}
+  function fs(v){ if(v==null) return {nullValue:null};
+    if(typeof v==='string') return {stringValue:v};
+    if(typeof v==='boolean') return {booleanValue:v};
+    if(typeof v==='number') return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};
+    if(Array.isArray(v)) return {arrayValue:{values:v.map(fs)}};
+    var f={};Object.keys(v).forEach(function(k){f[k]=fs(v[k]);});return {mapValue:{fields:f}};}
+  function js(v){ if(!v) return null;
+    if('stringValue' in v) return v.stringValue; if('booleanValue' in v) return v.booleanValue;
+    if('integerValue' in v) return parseInt(v.integerValue,10); if('doubleValue' in v) return v.doubleValue;
+    if('nullValue' in v) return null; if('timestampValue' in v) return Date.parse(v.timestampValue);
+    if('arrayValue' in v) return (v.arrayValue.values||[]).map(js);
+    if('mapValue' in v){var o={};var ff=v.mapValue.fields||{};Object.keys(ff).forEach(function(k){o[k]=js(ff[k]);});return o;}
+    return null;}
+  function doc(o){var f={};Object.keys(o).forEach(function(k){f[k]=fs(o[k]);});return {fields:f};}
+  function get(path,tok){return fetch(HOST+path+'?key='+KEY,{headers:{Authorization:'Bearer '+tok}}).then(function(r){return r.ok?r.json():null;});}
+  function queryClinic(uid,tok){
+    return fetch(HOST+':runQuery?key='+KEY,{method:'POST',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},
+      body:JSON.stringify({structuredQuery:{from:[{collectionId:'clinics'}],where:{fieldFilter:{field:{fieldPath:'ownerUid'},op:'EQUAL',value:{stringValue:uid}}},limit:1}})})
+      .then(function(r){return r.json();}).then(function(rows){
+        var hit=(rows||[]).filter(function(x){return x.document;})[0];
+        if(!hit) return null;
+        var f=hit.document.fields||{},o={id:hit.document.name.split('/').pop()};
+        Object.keys(f).forEach(function(k){o[k]=js(f[k]);});
+        return o;
+      });
+  }
+  function put(path,obj,tok){return fetch(HOST+path+'?key='+KEY,{method:'PATCH',headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify(doc(obj))}).then(function(r){if(!r.ok)return r.text().then(function(t){throw new Error(t);});return r.json();});}
+  var CSS='#aya-sub{position:fixed;inset:0;z-index:9000;background:var(--aya-paper,#f7f6f2);overflow:auto;font-family:Tajawal,Tahoma,Arial,sans-serif;direction:rtl;color:#16322c}'
+   +'#aya-sub .wrap{max-width:820px;margin:0 auto;padding:18px 16px 120px}'
+   +'#aya-sub .top{display:flex;align-items:center;gap:10px;margin:6px 0 18px}'
+   +'#aya-sub h1{font-size:1.35rem;margin:0;font-weight:700}'
+   +'#aya-sub .back{margin-inline-start:auto;background:#fff;border:1px solid #dcd9d0;border-radius:12px;padding:8px 14px;font:inherit;cursor:pointer;color:#16322c}'
+   +'#aya-sub .card{background:#fff;border:1px solid #e3e0d7;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 2px 14px rgba(22,59,50,.05)}'
+   +'#aya-sub .state{font-size:1.5rem;font-weight:700;line-height:1.3}'
+   +'#aya-sub .sub{color:#5b6b66;font-size:.95rem;margin-top:6px}'
+   +'#aya-sub .lbl{font-size:.85rem;color:#5b6b66;margin-bottom:6px}'
+   +'#aya-sub .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:2.1rem;letter-spacing:.16em;font-weight:700;direction:ltr;text-align:center;padding:10px 0}'
+   +'#aya-sub .num{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.6rem;letter-spacing:.08em;font-weight:700;direction:ltr;text-align:center;padding:6px 0}'
+   +'#aya-sub .row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}'
+   +'#aya-sub button.act{background:#0f6b58;color:#fff;border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}'
+   +'#aya-sub button.ghost{background:#fff;color:#0f6b58;border:1px solid #0f6b58}'
+   +'#aya-sub input{flex:1;min-width:180px;border:1px solid #dcd9d0;border-radius:12px;padding:12px 14px;font:inherit;direction:ltr;text-align:left}'
+   +'#aya-sub .ok{background:#e9f7f1;border:1px solid #bfe6d6;color:#0b5a49;border-radius:14px;padding:14px;margin-top:12px}'
+   +'#aya-sub .paid{display:flex;align-items:center;gap:10px;font-size:1.3rem;font-weight:700;color:#0b5a49}'
+   +'#aya-sub .kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed #e3e0d7;font-size:.98rem}'
+   +'#aya-sub .kv:last-child{border-bottom:0}'
+   +'#aya-sub .kv b{font-weight:600}'
+   +'#aya-sub .note{font-size:.85rem;color:#7a8781;margin-top:10px}'
+   +'#aya-sub .spinner{color:#5b6b66;padding:30px 0;text-align:center}';
+  function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+  function copy(text,btn){var done=function(){var t=btn.textContent;btn.textContent='تم النسخ';setTimeout(function(){btn.textContent=t;},1400);};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){});return;}
+    var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}document.body.removeChild(ta);}
+  function money(p){return (p/100).toLocaleString('en-EG');}
+  function arDate(ms){try{return new Date(ms).toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'});}catch(e){return new Date(ms).toLocaleDateString();}}
+  function render(host,s){
+    host.innerHTML='';
+    var wrap=el('div','wrap');
+    var top=el('div','top');
+    top.appendChild(el('h1',null,'اشتراكك'));
+    var back=el('button','back','رجوع'); back.onclick=function(){location.hash='#/clinic/home';};
+    top.appendChild(back); wrap.appendChild(top);
+    if(!s.clinic){ wrap.appendChild(el('div','card','<div class="state">مفيش عيادة مرتبطة بحسابك</div><div class="sub">سجّل عيادتك الأول وبعدها هتلاقي اشتراكك هنا.</div>')); host.appendChild(wrap); return; }
+    var p=s.period, c=s.clinic.id, cd=code(c,p), sub=s.sub||{}, claim=s.claim||{};
+    var freeUntil=s.clinic.freeUntil||0, inFree=freeUntil>Date.now();
+    var st=sub.status||'due', paid=st==='paid';
+    var state=el('div','card');
+    if(paid){
+      state.innerHTML='<div class="paid">✓ تم الدفع</div><div class="sub">إيصال رقم '+cd+'</div>';
+      var kv=el('div',null,'');
+      kv.innerHTML='<div class="kv"><span>رقم الإيصال</span><b style="direction:ltr">'+cd+'</b></div>'
+        +'<div class="kv"><span>الشهر</span><b>'+p+'</b></div>'
+        +'<div class="kv"><span>المبلغ</span><b>'+money(sub.amountPiastres||AMOUNT)+' ج.م</b></div>'
+        +'<div class="kv"><span>التاريخ</span><b>'+(sub.paidAt?arDate(sub.paidAt):'—')+'</b></div>';
+      state.appendChild(kv);
+      wrap.appendChild(state); host.appendChild(wrap); return;
+    }
+    if(inFree){ state.innerHTML='<div class="state">شهرك الأول مجاني</div><div class="sub">بينتهي في '+arDate(freeUntil)+'</div>'; }
+    else { state.innerHTML='<div class="state">اشتراك هذا الشهر '+money(AMOUNT)+' ج.م</div><div class="sub">الشهر '+p+'</div>'; }
+    wrap.appendChild(state);
+    var codeCard=el('div','card','');
+    codeCard.appendChild(el('div','lbl','كود الدفع بتاعك'));
+    codeCard.appendChild(el('div','code',cd));
+    var cr=el('div','row'); var cb=el('button','act ghost','نسخ الكود'); cb.onclick=function(){copy(cd,cb);}; cr.appendChild(cb); codeCard.appendChild(cr);
+    codeCard.appendChild(el('div','note','اكتب الكود ده في خانة الملاحظات في تحويل انستا باي'));
+    wrap.appendChild(codeCard);
+    var pay=el('div','card','');
+    pay.appendChild(el('div','lbl','حوّل على انستا باي'));
+    pay.appendChild(el('div','num',INSTAPAY));
+    var pr=el('div','row'); var pb=el('button','act ghost','نسخ الرقم'); pb.onclick=function(){copy(INSTAPAY,pb);}; pr.appendChild(pb); pay.appendChild(pr);
+    wrap.appendChild(pay);
+    var refCard=el('div','card','');
+    refCard.appendChild(el('div','lbl','رقم العملية'));
+    var row=el('div','row');
+    var inp=el('input'); inp.placeholder='اكتب رقم العملية من تطبيق البنك'; inp.value=claim.reference||''; inp.maxLength=64;
+    var save=el('button','act','حفظ'); row.appendChild(inp); row.appendChild(save); refCard.appendChild(row);
+    if(claim.reference){ refCard.appendChild(el('div','ok','وصلنا طلبك، هنأكده ونبعتلك الإيصال')); }
+    var msg=el('div',null,''); refCard.appendChild(msg);
+    save.onclick=function(){
+      var v=(inp.value||'').trim();
+      if(v.length<3){ msg.innerHTML='<div class="sub" style="color:#b42318">اكتب رقم العملية الأول</div>'; return; }
+      save.disabled=true; save.textContent='جاري الحفظ';
+      put('clinics/'+c+'/subscriptionClaims/'+p,{clinicId:c,period:p,reference:v,declaredAt:Date.now()},s.token).then(function(){
+        save.textContent='تم الحفظ'; refCard.appendChild(el('div','ok','وصلنا طلبك، هنأكده ونبعتلك الإيصال'));
+        setTimeout(function(){save.disabled=false;save.textContent='حفظ';},1200);
+      }).catch(function(e){ save.disabled=false; save.textContent='حفظ'; msg.innerHTML='<div class="sub" style="color:#b42318">مقدرناش نحفظ، جرّب تاني</div>'; });
+    };
+    wrap.appendChild(refCard);
+    host.appendChild(wrap);
+  }
+  function open(){
+    var old=document.getElementById('aya-sub'); if(old) old.remove();
+    var host=el('div',null,''); host.id='aya-sub';
+    var st=document.createElement('style'); st.id='aya-sub-css'; st.textContent=CSS;
+    host.appendChild(st);
+    var body=el('div',null,'<div class="wrap"><div class="spinner">بنجهّز صفحة الاشتراك…</div></div>'); host.appendChild(body);
+    document.body.appendChild(host);
+    session().then(function(s){
+      var p=period();
+      return queryClinic(s.uid,s.token).then(function(clinic){
+        if(!clinic) return {clinic:null,period:p,token:s.token};
+        return Promise.all([get('clinics/'+clinic.id+'/subscriptions/'+p,s.token),get('clinics/'+clinic.id+'/subscriptionClaims/'+p,s.token)]).then(function(r){
+          var sub=null,claim=null;
+          if(r[0]&&r[0].fields){sub={};Object.keys(r[0].fields).forEach(function(k){sub[k]=js(r[0].fields[k]);});}
+          if(r[1]&&r[1].fields){claim={};Object.keys(r[1].fields).forEach(function(k){claim[k]=js(r[1].fields[k]);});}
+          return {clinic:clinic,period:p,token:s.token,sub:sub,claim:claim};
+        });
+      });
+    }).then(function(state){ render(body,state); })
+      .catch(function(e){ body.innerHTML='<div class="wrap"><div class="card"><div class="state">تعذّر فتح الصفحة</div><div class="sub">جرّب تحديث الصفحة، ولو المشكلة كملت كلّمنا.</div></div></div>'; });
+  }
+  function close(){ var e=document.getElementById('aya-sub'); if(e) e.remove(); }
+  function nav(){
+    var main=document.querySelector('.aya-app-nav .aya-nav-main'); if(!main) return;
+    if(main.querySelector('[data-aya-sub]')) return;
+    var ref=main.querySelector('a,button'); if(!ref) return;
+    var a=document.createElement('a');
+    a.setAttribute('data-aya-sub','1'); a.href='#/subscription';
+    a.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2.5" y="5" width="19" height="14" rx="3"></rect><path d="M2.5 9.5h19"></path><path d="M6 15h4"></path></svg><span>اشتراكك</span>';
+    a.style.cssText='width:auto;min-width:0;height:auto;min-height:51px;color:var(--aya-muted);box-shadow:none;font:inherit;text-align:center;cursor:pointer;background:0 0;border:1px solid #0000;border-radius:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:5px 2px;font-size:clamp(.64rem,2.1vw,.76rem);font-weight:500;line-height:1.25;text-decoration:none';
+    a.addEventListener('click',function(ev){ev.preventDefault();location.hash='#/subscription';});
+    main.appendChild(a);
+  }
+  function route(){ if(location.hash.indexOf('#/subscription')===0){ open(); } else { close(); } }
+  window.addEventListener('hashchange',route);
+  new MutationObserver(function(){ nav(); }).observe(document.documentElement,{childList:true,subtree:true});
+  setInterval(nav,2500);
+  if(document.readyState!=='loading'){ nav(); route(); } else { document.addEventListener('DOMContentLoaded',function(){ nav(); route(); }); }
+})();
+</script>
+
 </body>
 </html>
