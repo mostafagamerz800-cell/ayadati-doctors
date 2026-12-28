@@ -204,3 +204,21 @@ Asset split (commit e1fc643, rollback point cee6abe):
 - Only the root index.html was split. next/index.html and preview/index.html still carry the
   inline bundle.
 
+## 2026-12-28 (later) - split verified on the screens that matter
+
+Doctor queue and subscription screen both checked live on the split build with a throwaway
+clinic, then deleted. Queue renders with its cards and «طابور اليوم»; subscription shows the
+free-month lines, the payment code, and the InstaPay number as dots with only «نسخ الرقم».
+Screenshot /downloads/cloud-browser-20261228-185652.png.
+
+Baseline verified by opening each real document (not by list scraping, which mis-reads when the
+console has not rendered): clinic-f84r64g0eq intact, its clinicDirectory row, clinicCounters and
+opsBookings for clinic-usa0xdgsg0, one doctorDirectory row, clinics = f84r64g0eq + demo
+4rot386rvs, users 13, alerts 4, reminders 2, subscriptions/subscriptionClaims empty.
+
+NEXT SPEED STEP (recorded, not started): cutting the first visit means trimming the bundle, not
+splitting it. The page gzips to ~703 KB either way because the weight is the one 1.4 MB script.
+Numbers to beat: index.html 595,852 raw / 243,259 gzip; app.js 1,442,681 raw / 455,488 gzip;
+app.css 17,327 raw / 4,099 gzip; first visit ~703 KB gzip; repeat visit 243 KB gzip. Options:
+dead-code removal, loading the admin and doctor apps lazily instead of in the patient entry.
+
