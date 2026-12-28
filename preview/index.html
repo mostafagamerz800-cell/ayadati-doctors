@@ -4219,7 +4219,12 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
     var st=sub.status||'due', paid=st==='paid';
     var state=el('div','card');
     if(paid){
-      state.innerHTML='<div class="paid">✓ تم الدفع</div><div class="sub">إيصال رقم '+cd+'</div>';
+      var booksP=s.books||[], commNP=commissionOf(booksP), commPP=commNP*1000, sysPP=(inFree?0:AMOUNT);
+      var paidTotal=(typeof sub.amountPiastres==='number'?sub.amountPiastres:(sysPP+commPP));
+      state.innerHTML='<div class="paid">✓ تم الدفع</div><div class="sub">إيصال رقم '+cd+'</div>'
+        +'<div class="kv"><span>اشتراك النظام</span><b>'+(inFree?'مجاني':money(AMOUNT)+' ج.م')+'</b></div>'
+        +'<div class="kv"><span>عمولة الدليل · '+commNP+' زيارة مؤكدة من الدليل × 10 ج.م</span><b>'+money(commPP)+' ج.م</b></div>'
+        +'<div class="kv"><span><b>الإجمالي المدفوع</b></span><b>'+money(paidTotal)+' ج.م</b></div>';
       var kv=el('div',null,'');
       kv.innerHTML='<div class="kv"><span>رقم الإيصال</span><b style="direction:ltr">'+cd+'</b></div>'
         +'<div class="kv"><span>الشهر</span><b>'+p+'</b></div>'
@@ -4482,6 +4487,65 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
   new MutationObserver(function(){ nav(); }).observe(document.documentElement,{childList:true,subtree:true});
   setInterval(nav,2000);
   if(document.readyState!=='loading') nav(); else document.addEventListener('DOMContentLoaded',nav);
+})();
+</script>
+<script id="ui-join-guard">
+(function(){
+  if (window.__ayaJoinGuard) return; window.__ayaJoinGuard = 1;
+  var DB='ayadati-halan-site', KEY='AIzaSyD8ugMGKT2g-Z2tOBvIKHim7R-FwLaU0Xo';
+  var HOST='https://firestore.googleapis.com/v1/projects/'+DB+'/databases/(default)/documents/';
+  var formUid=null, currentUid=null, token=null, adminChecked=false, isAdmin=false, msgEl=null;
+  function readAuth(){
+    return new Promise(function(res){
+      var done=false, fin=function(v){ if(!done){done=true;res(v);} };
+      setTimeout(function(){fin(null);},4000);
+      var r=indexedDB.open('firebaseLocalStorageDb');
+      r.onsuccess=function(){ var db=r.result;
+        if(!db.objectStoreNames.contains('firebaseLocalStorage')){fin(null);return;}
+        var q=db.transaction('firebaseLocalStorage','readonly').objectStore('firebaseLocalStorage').getAll();
+        q.onsuccess=function(){ var all=q.result||[];
+          for(var i=0;i<all.length;i++){ var v=all[i]&&all[i].value;
+            if(v&&v.stsTokenManager&&v.stsTokenManager.accessToken){ fin({uid:v.uid,token:v.stsTokenManager.accessToken}); return; } }
+          fin(null); };
+        q.onerror=function(){fin(null);}; };
+      r.onerror=function(){fin(null);};
+    });
+  }
+  function poll(){
+    readAuth().then(function(a){
+      if(!a){ currentUid=null; token=null; return; }
+      if(a.uid!==currentUid){ currentUid=a.uid; token=a.token; adminChecked=false; isAdmin=false; }
+      if(!adminChecked && token && currentUid){
+        adminChecked=true;
+        fetch(HOST+'admins/'+currentUid+'?key='+KEY,{headers:{Authorization:'Bearer '+token}})
+          .then(function(r){ isAdmin=r.ok; })
+          .catch(function(){ isAdmin=false; });
+      }
+    });
+  }
+  function onJoinPage(){ return String(location.hash||'').indexOf('#/join')===0; }
+  function say(text){
+    if(!msgEl){ msgEl=document.createElement('div'); msgEl.id='aya-join-guard-msg';
+      msgEl.style.cssText='position:fixed;inset-inline:0;bottom:18px;margin:0 auto;max-width:520px;z-index:99999;background:#fdecea;border:1px solid #f3c2bd;color:#8a1c12;border-radius:14px;padding:12px 16px;font-family:Tajawal,Tahoma,Arial,sans-serif;direction:rtl;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.12)';
+      document.body.appendChild(msgEl); }
+    msgEl.textContent=text;
+    clearTimeout(msgEl._t); msgEl._t=setTimeout(function(){ if(msgEl&&msgEl.parentNode) msgEl.parentNode.removeChild(msgEl); msgEl=null; },7000);
+  }
+  document.addEventListener('click',function(ev){
+    var b=ev.target&&ev.target.closest?ev.target.closest('button'):null;
+    if(!b) return;
+    if(String(b.textContent||'').trim()!=='افتح عيادتي') return;
+    if(!onJoinPage()) return;
+    if(!currentUid){ ev.preventDefault(); ev.stopPropagation(); say('سجّل الدخول الأول، وبعدها سجّل عيادتك.'); return; }
+    if(formUid && currentUid!==formUid){ ev.preventDefault(); ev.stopPropagation(); say('الجلسة اتغيرت وإنت في الصفحة. حدّث الصفحة قبل ما تسجّل العيادة.'); return; }
+    if(isAdmin){ ev.preventDefault(); ev.stopPropagation(); say('حساب الإدارة مش بيسجّل عيادة من هنا. ادخل بحساب الطبيب.'); return; }
+  },true);
+  setInterval(poll,1500);
+  setInterval(function(){
+    if(!onJoinPage()){ formUid=null; return; }
+    if(formUid===null && currentUid) formUid=currentUid;
+  },800);
+  poll();
 })();
 </script>
 </body>
