@@ -82,3 +82,13 @@ Also this run: while the admin account was signed in, the join form ran and crea
 - Baseline read back identical after cleanup: clinics `clinic-f84r64g0eq`; users three; both directories one row; counters `clinic-usa0xdgsg0`; opsBookings one row; alerts four.
 
 Still owed from the parent's list: the two statement lines on the paid receipt, and the join-form guard (an admin session can still create a clinic through it).
+
+## The commission loop is closed, 28 Dec 2026 18:00 EET
+
+Clinic created, approved from the verification screen, booked from its directory page by a signed-in verified account, marked «وصل» by the doctor, and «اشتراكك» then read:
+
+«قيمة الشهر · اشتراك النظام: مجاني · عمولة الدليل · 1 زيارة مؤكدة من الدليل × 10 ج.م: 10 ج.م · الإجمالي: 10 ج.م»
+
+The booking document confirms `status: arrived` and `commissionSource: directory` written by the app itself (commit 3432b41), so the field is now set by the booking flow and not by hand. Shot: /downloads/cloud-browser-20261228-155715.png. Everything deleted afterwards and the baseline read back identical.
+
+Note for cleanup: a test clinic with a booking leaves four top-level rows - `clinicDirectory`, `clinicCounters`, `opsBookings/<clinic>__<booking>` and `alerts/<booking>` - and only the directory row and the users document take an admin REST delete. The other three, and the clinic itself, need the console's Delete document, and the clinic's delete only takes when the dialog is given a few seconds; read the clinic back afterwards to confirm it is gone.
