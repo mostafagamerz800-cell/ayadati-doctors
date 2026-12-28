@@ -312,3 +312,11 @@ pulling it with the Firebase CLI in the console's Cloud Shell.
 - Rules: the console editor holds the patched text (91,812 chars, sha256 51a3cdca…) and its history panel lists revisions at 9:22 PM and 9:28 PM today. The behavioural proof from the previous run still failed (403 on the move with and without the new slot lock), so either the publish did not take, or the probe's write shape was refused by validBooking / the history pin rather than by the slot branch. Not settled.
 - Decisive next check: read the deployed ruleset from the Rules API with a Google OAuth token (Cloud Shell: `firebase firestore:databases:rules:get` or `gcloud auth print-access-token` + firebaserules.googleapis.com/v1/projects/ayadati-halan-site/releases), then compare its source with the editor text.
 - The app still boots, admin and doctor sessions load, reads work; nothing user-facing is broken.
+
+### Correction, same evening: the rules change IS deployed
+
+- Read the published revisions from the console's Rules history panel (clicking an entry loads that revision's source into the editor, so the panel really shows published revisions, not drafts).
+- "Today • 7:38 PM" loads 90,251 chars — the ruleset before the change. "Today • 9:28 PM" loads 91,812 chars, sha256 `51a3cdca2df20d7b9106595bb2a4734f5da45461c3209f929b4a33b164f8a77c`, and contains the patient-move branch. That is the newest published revision, so the reschedule allowance is live.
+- So the 403s came from something else: the history pin (`getAfter(historyPath(...updatedAt)).data.actor/to`) or `validBooking` on the moved document, not from the slot branch.
+- Next run: one throwaway booking, then the same commit with only the slot part and only the history part, one at a time, to name the field that refuses. Then the real in-app reschedule. Cleanup and baseline in the same run.
+- The console's own network calls go to `firebaserules.clients6.google.com` with SAPISIDHASH cookie auth, not an OAuth bearer; a plain re-fetch of those URLs returns 400/403, so the history panel is the practical way to read the deployed source.
