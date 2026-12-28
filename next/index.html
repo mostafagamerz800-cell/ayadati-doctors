@@ -4586,5 +4586,212 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
   check();
 })();
 </script>
+<script id="ui-reschedule">
+(function(){
+  if(window.__ayaReschedLoaded) return; window.__ayaReschedLoaded=1;
+  var ENV=window.PF_ENV||{}, live=ENV.live||{};
+  var PROJECT=live.project||'ayadati-halan-site', KEY=live.key||'';
+  var BASE='https://firestore.googleapis.com/v1/projects/'+PROJECT+'/databases/(default)/documents';
+
+  function token(){
+    return new Promise(function(res,rej){
+      var rq=indexedDB.open('firebaseLocalStorageDb');
+      rq.onerror=function(){rej(new Error('idb'));};
+      rq.onsuccess=function(){
+        var db=rq.result;
+        try{
+          var tx=db.transaction('firebaseLocalStorage','readonly');
+          var g=tx.objectStore('firebaseLocalStorage').getAll();
+          g.onsuccess=function(){
+            var rows=g.result||[], tok=null, uid=null;
+            for(var i=0;i<rows.length;i++){var v=rows[i]&&rows[i].value;var t=v&&v.stsTokenManager&&v.stsTokenManager.accessToken;if(t){tok=t;uid=v.uid;}}
+            if(tok) res({tok:tok,uid:uid}); else rej(new Error('no-session'));
+          };
+          g.onerror=function(){rej(new Error('idb-read'));};
+        }catch(e){rej(e);}
+      };
+    });
+  }
+  function q(body){return new Promise(function(res,rej){var x=new XMLHttpRequest();x.open('POST','https://firestore.googleapis.com/v1/projects/'+PROJECT+'/databases/(default)/documents:runQuery?key='+KEY);x.setRequestHeader('Content-Type','application/json');x.onload=function(){try{res(JSON.parse(x.responseText));}catch(e){rej(e);}};x.onerror=function(){rej(new Error('net'));};x.send(JSON.stringify(body));});}
+  function get(path){return new Promise(function(res,rej){var x=new XMLHttpRequest();x.open('GET',BASE+'/'+path+'?key='+KEY);x.onload=function(){try{res(x.status===200?JSON.parse(x.responseText):null);}catch(e){rej(e);}};x.onerror=function(){rej(new Error('net'));};x.send();});}
+
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+  function toast(txt,ok){
+    var d=el('div',null,txt);
+    d.setAttribute('style','position:fixed;left:14px;right:14px;bottom:18px;z-index:10002;margin:0 auto;max-width:430px;background:'+(ok?'#123f35':'#8a2b2b')+';color:#fff;border-radius:16px;padding:13px 16px;font:600 14px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 16px 40px rgba(16,57,49,.3)');
+    document.body.appendChild(d); setTimeout(function(){d.remove();},5200);
+  }
+  function pad(n){return String(n).padStart(2,'0');}
+  function slotIdOf(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());}
+  function timeAr(hhmm){
+    var p=hhmm.split(':'),h=+p[0],m=+p[1];
+    var ap=h<12?'ص':'م'; var h12=h%12; if(h12===0)h12=12;
+    return h12+':'+pad(m)+' '+ap;
+  }
+  function dayAr(d){
+    try{return d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});}catch(e){return d.toDateString();}
+  }
+
+  async function myBookings(uid,tok){
+    var body={structuredQuery:{from:[{collectionId:'bookings',allDescendants:true}],where:{fieldFilter:{field:{fieldPath:'patientUid'},op:'EQUAL',value:{stringValue:uid}}},limit:50}};
+    var rows=await q(body);
+    var out=[];
+    (rows||[]).forEach(function(r){
+      if(!r.document) return;
+      var name=r.document.name, f=r.document.fields||{};
+      var parts=name.split('/documents/')[1].split('/');
+      if(parts.length<4) return;
+      out.push({clinicId:parts[1], id:parts[3],
+        status:(f.status||{}).stringValue||'',
+        slotId:(f.slotId||{}).stringValue||'',
+        slotAt:Number((f.slotAt||{}).integerValue||0),
+        date:(f.date||{}).stringValue||'',
+        doctorId:(f.doctorId||{}).stringValue||'',
+        name:(f.name||{}).stringValue||''});
+    });
+    return out;
+  }
+
+  async function freeSlots(bk){
+    var dir=await get('clinicDirectory/'+bk.clinicId);
+    var openFrom='09:00', openTo='17:00', step=20;
+    if(dir&&dir.fields){
+      openFrom=(dir.fields.openFrom||{}).stringValue||openFrom;
+      openTo=(dir.fields.openTo||{}).stringValue||openTo;
+      step=Number((dir.fields.slotMinutes||{}).integerValue||step);
+    }
+    var takenBody={structuredQuery:{from:[{collectionId:'slots'}],limit:400}};
+    var res=await q({structuredQuery:{from:[{collectionId:'slots',allDescendants:false}],limit:1}}).catch(function(){return null;});
+    var taken={};
+    try{
+      var rows=await q({structuredQuery:{from:[{collectionId:'slots'}],parent:'projects/'+PROJECT+'/databases/(default)/documents/clinics/'+bk.clinicId,limit:400}});
+      (rows||[]).forEach(function(r){ if(r.document){ var id=r.document.name.split('/').pop(); taken[id]=1; } });
+    }catch(e){}
+    var out=[], now=Date.now();
+    var start=new Date(); start.setHours(0,0,0,0);
+    for(var day=0; day<8; day++){
+      var d=new Date(start.getTime()+day*86400000);
+      var [fh,fm]=openFrom.split(':').map(Number), [th,tm]=openTo.split(':').map(Number);
+      var cur=new Date(d.getTime()+fh*3600000+fm*60000);
+      var end=new Date(d.getTime()+th*3600000+tm*60000);
+      var list=[];
+      while(cur<end){
+        var sid=slotIdOf(cur), at=cur.getTime();
+        var docKey=sid, docKey2=bk.doctorId+'__'+sid;
+        if(at>now && !taken[docKey] && !taken[docKey2] && sid!==bk.slotId) list.push({id:sid,at:at,label:timeAr(pad(cur.getHours())+':'+pad(cur.getMinutes()))});
+        cur=new Date(cur.getTime()+step*60000);
+      }
+      if(list.length) out.push({day:d,label:dayAr(d),slots:list});
+      if(out.length>=3) break;
+    }
+    return out;
+  }
+
+  function commitMove(tok,bk,newSlot){
+    var root='projects/'+PROJECT+'/databases/(default)/documents/clinics/'+bk.clinicId;
+    var writes=[];
+    var now=Date.now();
+    if(bk.slotId){
+      writes.push({delete:root+'/slots/'+bk.slotId});
+      if(bk.doctorId) writes.push({delete:root+'/slots/'+bk.doctorId+'__'+bk.slotId});
+    }
+    var slotDoc={fields:{bookingId:{stringValue:bk.id},slotAt:{integerValue:String(newSlot.at)},createdAt:{integerValue:String(now)},doctorId:{stringValue:bk.doctorId},slotId:{stringValue:newSlot.id}}};
+    writes.push({update:{name:root+'/slots/'+newSlot.id,fields:slotDoc.fields},currentDocument:{exists:false}});
+    if(bk.doctorId) writes.push({update:{name:root+'/slots/'+bk.doctorId+'__'+newSlot.id,fields:slotDoc.fields},currentDocument:{exists:false}});
+    writes.push({update:{name:root+'/bookings/'+bk.id,fields:{slotId:{stringValue:newSlot.id},slotAt:{integerValue:String(newSlot.at)},date:{stringValue:newSlot.id.slice(0,10)},updatedAt:{integerValue:String(now)}}},updateMask:{fieldPaths:['slotId','slotAt','date','updatedAt']},currentDocument:{exists:true}});
+    return new Promise(function(res,rej){
+      var x=new XMLHttpRequest();
+      x.open('POST',BASE+':commit?key='+KEY);
+      x.setRequestHeader('Content-Type','application/json');
+      x.setRequestHeader('Authorization','Bearer '+tok);
+      x.onload=function(){ if(x.status===200) res(JSON.parse(x.responseText)); else rej(new Error('HTTP '+x.status+' · '+String(x.responseText).slice(0,200))); };
+      x.onerror=function(){rej(new Error('net'));};
+      x.send(JSON.stringify({writes:writes}));
+    });
+  }
+
+  function modal(bk,days,onPick){
+    var back=el('div');
+    back.setAttribute('style','position:fixed;inset:0;z-index:10001;background:rgba(16,40,34,.45);display:flex;align-items:flex-end;justify-content:center;');
+    var box=el('div');
+    box.dir='rtl';
+    box.setAttribute('style','background:#fff;border-radius:18px 18px 0 0;width:100%;max-width:520px;padding:16px 16px 22px;max-height:82vh;overflow:auto;font:600 15px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif;color:#16322c');
+    var head=el('div',null,'غيّر موعد الحجز');
+    head.setAttribute('style','font-size:1.1rem;font-weight:800;margin-bottom:4px');
+    box.appendChild(head);
+    var sub=el('div',null,'الموعد الحالي: '+(bk.slotId?bk.slotId.replace('T',' · '):'—'));
+    sub.setAttribute('style','color:#5b6b66;font-size:.9rem;margin-bottom:10px');
+    box.appendChild(sub);
+    if(!days.length){ box.appendChild(el('div',null,'لا مواعيد متاحة في الأيام القادمة.')); }
+    days.forEach(function(d){
+      var t=el('div',null,d.label);
+      t.setAttribute('style','margin:12px 0 6px;font-weight:800');
+      box.appendChild(t);
+      var wrap=el('div');
+      wrap.setAttribute('style','display:flex;flex-wrap:wrap;gap:8px');
+      d.slots.forEach(function(s){
+        var b=el('button',null,s.label);
+        b.type='button';
+        b.setAttribute('style','border:1px solid #cfd8d3;background:#fff;color:#16322c;border-radius:12px;padding:9px 13px;font:inherit;cursor:pointer');
+        b.onclick=function(){ onPick(s,b); };
+        wrap.appendChild(b);
+      });
+      box.appendChild(wrap);
+    });
+    var cancel=el('button',null,'رجوع'); cancel.type='button';
+    cancel.setAttribute('style','margin-top:16px;width:100%;border:1px solid #dcd9d0;background:#f7f6f2;border-radius:14px;padding:12px;font:inherit;cursor:pointer');
+    cancel.onclick=function(){ back.remove(); };
+    box.appendChild(cancel);
+    back.appendChild(box); document.body.appendChild(back);
+  }
+
+  async function open(bkId,btn){
+    try{
+      var s=await token();
+      var list=await myBookings(s.uid,s.tok);
+      var bk=list.filter(function(b){return b.id===bkId;})[0];
+      if(!bk) return toast('لم أجد الحجز. حدّث الصفحة.',false);
+      if(bk.status!=='confirmed') return toast('الحجز مش مؤكد، مفيش تغيير موعد.',false);
+      var days=await freeSlots(bk);
+      btn.disabled=true;
+      modal(bk,days,async function(slot,slotBtn){
+        slotBtn.disabled=true; slotBtn.textContent='جارٍ التحويل…';
+        try{
+          await commitMove(s.tok,bk,slot);
+          toast('تم تغيير الموعد إلى '+slot.label+'.',true);
+          setTimeout(function(){ location.reload(); },1200);
+        }catch(err){
+          slotBtn.disabled=false; slotBtn.textContent=slot.label;
+          toast('الموعد ده اتحجز في اللحظة الأخيرة. حجزك زي ما هو. اختر موعدًا آخر.',false);
+        }
+      });
+      btn.disabled=false;
+    }catch(e){ toast('تعذّر فتح المواعيد. جرّب تحديث الصفحة.',false); }
+  }
+
+  function decorate(){
+    if(!/^#\/patient/.test(location.hash||'')) return;
+    var cards=[].slice.call(document.querySelectorAll('article[data-booking-id]'));
+    cards.forEach(function(card){
+      if(card.dataset.ayaMove) return;
+      var id=card.getAttribute('data-booking-id'); if(!id) return;
+      card.dataset.ayaMove='1';
+      var btn=el('button',null,'تغيير الموعد'); btn.type='button';
+      btn.setAttribute('style','margin:8px 6px 0 0;border:1px solid #cfd8d3;background:#fff;color:#16322c;border-radius:12px;padding:8px 14px;font:600 14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer');
+      btn.onclick=function(){ open(id,btn); };
+      card.appendChild(btn);
+    });
+  }
+  function boot(){
+    var mo=new MutationObserver(function(){ try{decorate();}catch(e){} });
+    mo.observe(document.body,{childList:true,subtree:true});
+    window.addEventListener('hashchange',function(){ setTimeout(decorate,900); });
+    setTimeout(decorate,1500);
+  }
+  window.__ayaReschedule=open;
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+
+</script>
 </body>
 </html>
