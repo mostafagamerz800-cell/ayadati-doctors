@@ -2767,5 +2767,205 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
 })();
 
 </script>
+<script id="ui-multiclinic">
+(function(){
+  if(window.__ayaMultiLoaded) return; window.__ayaMultiLoaded=1;
+  var ENV=window.PF_ENV||{}, live=ENV.live||{};
+  var PROJECT=live.project||ENV.project||'ayadati-halan-site', KEY=live.key||ENV.key||'';
+  var BASE='https://firestore.googleapis.com/v1/projects/'+PROJECT+'/databases/(default)/documents';
+  var LSK='ayadati.clinicRequest';
+  var TOK='', UID='', OWNED=null;
+
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+  function toast(txt,ok){
+    var d=el('div',null,txt);
+    d.setAttribute('style','position:fixed;left:14px;right:14px;bottom:18px;z-index:10003;margin:0 auto;max-width:430px;background:'+(ok?'#123f35':'#8a2b2b')+';color:#fff;border-radius:16px;padding:13px 16px;font:600 14px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 16px 40px rgba(16,57,49,.3)');
+    document.body.appendChild(d); setTimeout(function(){d.remove();},6000);
+  }
+  function token(){
+    return new Promise(function(res,rej){
+      var rq=indexedDB.open('firebaseLocalStorageDb');
+      rq.onerror=function(){rej(new Error('idb'));};
+      rq.onsuccess=function(){
+        var db=rq.result;
+        try{
+          var g=db.transaction('firebaseLocalStorage','readonly').objectStore('firebaseLocalStorage').getAll();
+          g.onsuccess=function(){
+            var rows=g.result||[], tok=null, uid=null;
+            for(var i=0;i<rows.length;i++){var v=rows[i]&&rows[i].value;var t=v&&v.stsTokenManager&&v.stsTokenManager.accessToken;if(t){tok=t;uid=v.uid;}}
+            if(tok) res({tok:tok,uid:uid}); else rej(new Error('no-session'));
+          };
+          g.onerror=function(){rej(new Error('idb-read'));};
+        }catch(e){rej(e);}
+      };
+    });
+  }
+  function xhr(method,url,body){
+    return new Promise(function(res,rej){
+      var x=new XMLHttpRequest();
+      x.open(method,url);
+      x.setRequestHeader('Content-Type','application/json');
+      if(TOK) x.setRequestHeader('Authorization','Bearer '+TOK);
+      x.onload=function(){
+        var j=null; try{ j=JSON.parse(x.responseText); }catch(e){}
+        if(x.status>=200&&x.status<300) res(j||{}); else rej(new Error('HTTP '+x.status+' · '+String(x.responseText).slice(0,160)));
+      };
+      x.onerror=function(){rej(new Error('net'));};
+      x.send(body?JSON.stringify(body):undefined);
+    });
+  }
+  function query(body){ return xhr('POST','https://firestore.googleapis.com/v1/projects/'+PROJECT+'/databases/(default)/documents:runQuery?key='+KEY,body); }
+  function get(path){ return xhr('GET',BASE+'/'+path+'?key='+KEY); }
+  function commit(writes){ return xhr('POST',BASE+':commit?key='+KEY,{writes:writes}); }
+  function docPath(coll,id){ return 'projects/'+PROJECT+'/databases/(default)/documents/'+coll+'/'+id; }
+  function setDoc(coll,id,fields){ return {update:{name:docPath(coll,id),fields:fields}}; }
+
+  function ownedClinics(){
+    return query({structuredQuery:{from:[{collectionId:'clinics'}],where:{fieldFilter:{field:{fieldPath:'ownerUid'},op:'EQUAL',value:{stringValue:UID}}},limit:20}}).then(function(rows){
+      var out=[];
+      (rows||[]).forEach(function(r){
+        if(!r.document) return;
+        var f=r.document.fields||{};
+        out.push({id:r.document.name.split('/').pop(), name:(f.name||{}).stringValue||'', status:(f.status||{}).stringValue||''});
+      });
+      OWNED=out;
+      return out;
+    });
+  }
+  function activeId(){ return window.localStorage.getItem(LSK)||''; }
+
+  function switchTo(cid){
+    var now=Date.now();
+    return commit([ setDoc('users',UID,{clinicId:{stringValue:cid},role:{stringValue:'doctor'},updatedAt:{integerValue:String(now)}}) ])
+      .then(function(){ window.localStorage.setItem(LSK,cid); location.reload(); });
+  }
+
+  function renderBar(){
+    if(!OWNED||OWNED.length<2) return;
+    var old=document.getElementById('aya-multi-bar'); if(old) old.remove();
+    var bar=el('div');
+    bar.id='aya-multi-bar';
+    bar.dir='rtl';
+    bar.setAttribute('style','position:fixed;top:0;left:0;right:0;z-index:10000;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 12px;background:#0f3d33;color:#fff;font:600 13px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 6px 18px rgba(16,57,49,.25)');
+    var lab=el('span',null,'عياداتك:');
+    lab.setAttribute('style','opacity:.85');
+    bar.appendChild(lab);
+    var act=activeId();
+    OWNED.forEach(function(c){
+      var b=el('button',null,c.name||c.id);
+      b.type='button';
+      var on=(c.id===act);
+      b.setAttribute('style','border:1px solid '+(on?'#fff':'rgba(255,255,255,.45)')+';background:'+(on?'#fff':'transparent')+';color:'+(on?'#0f3d33':'#fff')+';border-radius:999px;padding:5px 12px;font:inherit;cursor:pointer');
+      if(!on) b.onclick=function(){ b.disabled=true; b.textContent='جارٍ التحويل…'; switchTo(c.id).catch(function(e){ b.disabled=false; b.textContent=c.name||c.id; toast('تعذّر التحويل بين العيادات. ['+String((e&&e.message)||e).slice(0,120)+']',false); }); };
+      bar.appendChild(b);
+    });
+    document.body.appendChild(bar);
+    document.body.style.paddingTop=Math.max(parseInt(document.body.style.paddingTop||'0',10),44)+'px';
+  }
+
+  function newClinicId(){
+    var base='clinic-'+String(UID).slice(0,10).toLowerCase();
+    return get('clinics/'+base).then(function(){
+      // the id derived from the uid is already taken: this is the second clinic
+      return 'clinic-'+Math.random().toString(36).slice(2,11);
+    }).catch(function(){ return base; });
+  }
+
+  function createClinic(form){
+    var now=Date.now();
+    return newClinicId().then(function(cid){
+      var clinicFields={
+        id:{stringValue:cid}, name:{stringValue:form.name}, doctorName:{stringValue:form.doctorName},
+        phone:{stringValue:form.phone}, status:{stringValue:'active'}, ownerUid:{stringValue:UID},
+        createdAt:{integerValue:String(now)}, updatedAt:{integerValue:String(now)},
+        slotMinutes:{integerValue:'30'}, openFrom:{stringValue:'09:00'}, openTo:{stringValue:'21:00'},
+        pricePiastres:{integerValue:String(form.price)}
+      };
+      return commit([
+        setDoc('clinics',cid,clinicFields),
+        setDoc('clinics/'+cid+'/doctors',UID,{id:{stringValue:UID},name:{stringValue:form.doctorName},openFrom:{stringValue:'09:00'},openTo:{stringValue:'21:00'},slotMinutes:{integerValue:'30'},active:{booleanValue:true},createdAt:{integerValue:String(now)},updatedAt:{integerValue:String(now)},pricePiastres:{integerValue:String(form.price)}})
+      ]).then(function(){
+        return commit([
+          setDoc('clinics/'+cid+'/members',UID,{role:{stringValue:'doctor'}}),
+          setDoc('clinicDirectory',cid,{id:{stringValue:cid},name:{stringValue:form.name},slotMinutes:{integerValue:'30'},openFrom:{stringValue:'09:00'},openTo:{stringValue:'21:00'},pricePiastres:{integerValue:String(form.price)},updatedAt:{integerValue:String(now)}}),
+          setDoc('doctorDirectory',cid+'__'+UID,{id:{stringValue:cid+'__'+UID},doctorId:{stringValue:UID},clinicId:{stringValue:cid},doctorName:{stringValue:form.doctorName},clinicName:{stringValue:form.name},openFrom:{stringValue:'09:00'},openTo:{stringValue:'21:00'},slotMinutes:{integerValue:'30'},updatedAt:{integerValue:String(now)},pricePiastres:{integerValue:String(form.price)}})
+        ]);
+      }).then(function(){
+        return commit([ setDoc('users',UID,{clinicId:{stringValue:cid},role:{stringValue:'doctor'},updatedAt:{integerValue:String(now)}}) ]);
+      }).then(function(){
+        window.localStorage.setItem(LSK,cid);
+        toast('تم إنشاء العيادة والتحويل إليها.',true);
+        setTimeout(function(){ location.reload(); },1000);
+      });
+    });
+  }
+
+  function openForm(){
+    var back=el('div');
+    back.setAttribute('style','position:fixed;inset:0;z-index:10001;background:rgba(16,40,34,.45);display:flex;align-items:flex-end;justify-content:center;');
+    var box=el('div'); box.dir='rtl';
+    box.setAttribute('style','background:#fff;border-radius:18px 18px 0 0;width:100%;max-width:520px;padding:16px 16px 22px;max-height:82vh;overflow:auto;font:600 15px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif;color:#16322c');
+    var h=el('div',null,'عيادة تانية'); h.setAttribute('style','font-size:1.1rem;font-weight:800;margin-bottom:10px'); box.appendChild(h);
+    function field(label,ph,type){
+      var w=el('label',null,label); w.setAttribute('style','display:block;margin:10px 0 4px;font-size:.9rem;color:#4b5b55');
+      var i=el('input'); i.type=type||'text'; i.placeholder=ph||'';
+      i.setAttribute('style','width:100%;box-sizing:border-box;border:1px solid #cfd8d3;border-radius:12px;padding:11px 12px;font:inherit;color:#16322c');
+      w.appendChild(i); box.appendChild(w); return i;
+    }
+    var name=field('اسم العيادة','مثال: عيادة النور');
+    var doctor=field('اسم الطبيب','بدون لقب');
+    var phone=field('رقم الموبايل','01xxxxxxxxx');
+    var price=field('سعر الكشف بالجنيه','200','number');
+    var err=el('div'); err.setAttribute('style','color:#8a2b2b;font-size:.85rem;min-height:18px;margin-top:8px'); box.appendChild(err);
+    var go=el('button',null,'إنشاء العيادة'); go.type='button';
+    go.setAttribute('style','margin-top:8px;width:100%;border:0;background:#0f3d33;color:#fff;border-radius:14px;padding:13px;font:inherit;cursor:pointer');
+    var cancel=el('button',null,'رجوع'); cancel.type='button';
+    cancel.setAttribute('style','margin-top:8px;width:100%;border:1px solid #dcd9d0;background:#f7f6f2;color:#16322c;border-radius:14px;padding:12px;font:inherit;cursor:pointer');
+    cancel.onclick=function(){ back.remove(); };
+    go.onclick=function(){
+      err.textContent='';
+      var n=name.value.trim(), d=doctor.value.trim(), p=phone.value.trim(), pr=Number(price.value||0);
+      if(!n){ err.textContent='اسم العيادة مطلوب.'; return; }
+      if(!d){ err.textContent='اسم الطبيب مطلوب.'; return; }
+      if(!/^01[0-9]{9}$/.test(p.replace(/[\s-]/g,''))){ err.textContent='رقم الموبايل لازم يكون رقم مصري صحيح.'; return; }
+      if(!(pr>0)){ err.textContent='سعر الكشف لازم يكون أكبر من صفر.'; return; }
+      go.disabled=true; go.textContent='جارٍ الإنشاء…';
+      createClinic({name:n.slice(0,100),doctorName:d.slice(0,100),phone:'+2'+p.replace(/[\s-]/g,'').replace(/^0/,'0'),price:Math.round(pr*100)}).catch(function(e){
+        go.disabled=false; go.textContent='إنشاء العيادة';
+        err.textContent='تعذّر إنشاء العيادة. ['+String((e&&e.message)||e).slice(0,160)+']';
+      });
+    };
+    box.appendChild(go); box.appendChild(cancel);
+    back.appendChild(box); document.body.appendChild(back);
+  }
+
+  function decorate(){
+    var hash=location.hash||'';
+    if(!/^#\/clinic\//.test(hash)) return;
+    if(document.getElementById('aya-add-clinic')) return;
+    var host=document.querySelector('main')||document.body;
+    var btn=el('button',null,'إضافة عيادة تانية'); btn.id='aya-add-clinic'; btn.type='button';
+    btn.setAttribute('style','margin:12px 12px 0;border:1px dashed #9fb3aa;background:#f4f8f6;color:#0f3d33;border-radius:14px;padding:11px 16px;font:600 14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer');
+    btn.onclick=openForm;
+    host.insertBefore(btn, host.firstChild);
+  }
+
+  function boot(){
+    token().then(function(s){
+      TOK=s.tok; UID=s.uid;
+      return ownedClinics();
+    }).then(function(list){
+      renderBar();
+      decorate();
+      new MutationObserver(function(){ try{ decorate(); }catch(e){} }).observe(document.body,{childList:true,subtree:true});
+      window.addEventListener('hashchange',function(){ setTimeout(function(){ renderBar(); decorate(); },700); });
+    }).catch(function(e){
+      // silent on pages where the account is not a clinic owner
+    });
+  }
+  window.__ayaMulti={owned:function(){return OWNED;}, switchTo:switchTo, create:createClinic, openForm:openForm};
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
+})();
+</script>
 </body>
 </html>
