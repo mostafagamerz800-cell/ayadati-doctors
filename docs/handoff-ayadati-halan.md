@@ -320,3 +320,20 @@ pulling it with the Firebase CLI in the console's Cloud Shell.
 - So the 403s came from something else: the history pin (`getAfter(historyPath(...updatedAt)).data.actor/to`) or `validBooking` on the moved document, not from the slot branch.
 - Next run: one throwaway booking, then the same commit with only the slot part and only the history part, one at a time, to name the field that refuses. Then the real in-app reschedule. Cleanup and baseline in the same run.
 - The console's own network calls go to `firebaserules.clients6.google.com` with SAPISIDHASH cookie auth, not an OAuth bearer; a plain re-fetch of those URLs returns 400/403, so the history panel is the practical way to read the deployed source.
+
+## 2026-12-28 ~21:50 — isolation test: the reschedule rule works, and the earlier 403s were my probe
+
+Throwaway clinic `clinic-1yvln6zp4` (owner and doctor: the QA doctor uid 2y8UKYYwdnezzEbQOg2AdxBvRxK2), one patient booking `1UsPDYtjKs2rG4u4xYiy` at slot 2026-12-30T10:00, created over the REST commit API as the QA patient.
+
+Three commits as the patient, one at a time:
+- (a) booking moved to 11:00 + new slot lock, no history entry → 403.
+- (b) booking moved to 12:00 + history entry, no new slot lock → 403.
+- (c) booking moved to 13:00 + new slot lock + history entry → 200.
+
+So the deployed rules do allow a patient to move their own booking, and each of the two companion writes is required. Read back afterwards: slotId 2026-12-30T13:00, status confirmed, turn 1, one history entry.
+
+**Why the earlier probe failed:** it rebuilt the booking document from scratch for the update instead of copying the stored one. `createdAt` came out different, and the update rule pins `request.resource.data.createdAt == resource.data.createdAt`, so every variant was refused. Any REST probe of a booking must read the document first and change only the fields it means to change.
+
+**Rules gap found:** the slot delete rule only allows removing a lock when the booking ends (`getAfter(booking).status in ['cancelled','no-show','done']`). On a move the booking stays confirmed, so the old lock cannot be deleted in the same write and stays held by that booking forever. After a patient moves, the time they gave up is dead: nobody can book it. Fixing it needs one clause: allow the delete when the same write moves the booking off that slot and the booking's patient is the caller.
+
+Cleanup done the same run, all eight documents deleted in the console: the booking, its contact card, its history entry, both slot locks, the counter, the doctor document and the clinic. Clinics list read back: clinic-4rot386rvs and clinic-f84r64g0eq only.
