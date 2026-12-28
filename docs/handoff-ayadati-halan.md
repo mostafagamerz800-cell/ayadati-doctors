@@ -92,3 +92,15 @@ Clinic created, approved from the verification screen, booked from its directory
 The booking document confirms `status: arrived` and `commissionSource: directory` written by the app itself (commit 3432b41), so the field is now set by the booking flow and not by hand. Shot: /downloads/cloud-browser-20261228-155715.png. Everything deleted afterwards and the baseline read back identical.
 
 Note for cleanup: a test clinic with a booking leaves four top-level rows - `clinicDirectory`, `clinicCounters`, `opsBookings/<clinic>__<booking>` and `alerts/<booking>` - and only the directory row and the users document take an admin REST delete. The other three, and the clinic itself, need the console's Delete document, and the clinic's delete only takes when the dialog is given a few seconds; read the clinic back afterwards to confirm it is gone.
+
+## Receipt lines, join guard, and stop/activate, 28 Dec 2026 19:43 EET
+
+- **Receipt lines** (commit 17f4f25): the paid view now shows the same three lines as the unpaid one - system, directory commission, total - above the receipt details, and the total is the amount actually recorded as paid. Not yet seen rendered with a paid month.
+- **Join guard** (17f4f25, then fff72b3 for fail-closed): a capture-phase click guard on the join form's «افتح عيادتي». It refuses when nobody is signed in, when the signed-in account is in `admins`, when the session changed after the form was drawn, and while the account check has not answered yet. Proven: signed in as the admin, clicking it shows «حساب الإدارة مش بيسجّل عيادة من هنا» and no clinic is created.
+- **Stop and activate** (08dbd58), rules published from the console at 90,251 characters, sha256 `89b3428f4b93146e217da3535a89769db8b5488480c426276d321d14ae1b8c96`, verified by reloading the page and re-hashing the editor document:
+  - `validClinic` now allows `stopped` (bool), `stoppedBy` (string), `stoppedAt` (int); only an admin may change them.
+  - `clinicOpen(c)` is false while a clinic is stopped, so no booking can be created against it.
+  - The clinic update rule refuses a stopped clinic that still has a `clinicDirectory` row, so stopping must delete the row in the same write and activating rebuilds it.
+  - The admin's «الاشتراكات» row carries «إيقاف العيادة» / «تفعيل العيادة», shows a «موقوفة» chip, deletes the directory row then writes the flag, and on activate writes the flag then rebuilds the row from the clinic document.
+  - The doctor's own pages keep working and `<script id="ui-clinic-stopped">` puts one line at the top: «عيادتك موقوفة. مش ظاهرة في الدليل ومفيش حجوزات جديدة، وبياناتك وحجوزاتك زي ما هي. كلّمنا لتفعيلها تاني.»
+  - **Not yet proven end to end**: no clinic has been stopped and activated for real. That is the first test next run: create a test clinic, approve it, stop it from «الاشتراكات», confirm the directory row is gone and a booking is refused, confirm the doctor sees the line and his data, activate it, confirm the row is back, then delete everything.
