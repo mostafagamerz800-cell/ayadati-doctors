@@ -39,3 +39,10 @@ The rules say `allow delete: if false` for `clinics`, `clinics/*/subscriptions`,
 4. The asset split for speed, measured before and after.
 5. Multi-clinic and the doctor-level «محاسبة العيادات» screen.
 6. Still owed: the Firebase support ticket text about the locked email templates. Draft it and show the parent; never submit it.
+
+## State at 17:15 EET, 28 Dec 2026
+
+- Six stale `users` documents deleted (admin delete, all 200): 2jjwDO7XrlYiW0yptJmfpFAq3YJ3, CHt8oePLNLRkgWo26l3PC76RiZx1, HOcHhhzar4YWoclQHOfaMNQBUdv1, URWOujRB0cg4oFBydqRHOo0rCWJ2, h1hj2WcMN2QbqExodTR34viuBpi1, uSa0xdgsg0UTguuwznq1WuzzrEo1. `users` now holds three: `KfYzmwgVxHSMNjeMMPCnI1nijQ63` (receptionist, still pointing at the non-existent clinic-2jjwdo7xrl - flagged, not deleted), `QFiSsImOiMhPUM4iduJ96Rz8xAN2` (patient, no clinic), `f84r64g0eqVSz3bNirgAYEnt7fr1` (doctor, clinic-f84r64g0eq).
+- The admin mark-paid screen is live: `<script id="ui-admin-subs">`, commit 14e7b38, an «الاشتراكات» button inserted after `admin-tab-accounting` in `.admin-head-actions`, and an overlay that lists every clinic with the month's state, the clinic-month code (same generator as the doctor's page) and the reference from the clinic's claim. Mark paid writes the full subscription document the rules require. A paid month can be returned to unpaid.
+- **The write path is still unproven.** Every clinic on the project is inside its free first month, so no row shows the mark-paid form; only the free-month line was rendered. Proving it needs a test clinic older than 30 days, or a test clinic whose `createdAt` is backdated in the console, marked paid and then deleted.
+- **admin@ayadatihalan.com has `email_verified: false`.** The app's own gate («حسابك في انتظار تأكيد البريد») covers the admin panel for that account, so the screen was only visible by raising its z-index in the page for the screenshot. The admin panel is effectively locked for the platform admin until that address is verified.
