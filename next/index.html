@@ -4247,10 +4247,7 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
     var maskNum=function(v){return String(v).slice(0,-4).replace(/[0-9]/g,'\u2022')+String(v).slice(-4);};
     var numEl=el('div','num',maskNum(INSTAPAY));
     numEl.setAttribute('aria-label','رقم انستا باي مخفي');
-    var revealed=false;
-    var rev=el('button','act ghost','إظهار الرقم');
-    rev.onclick=function(){ revealed=!revealed; numEl.textContent=revealed?INSTAPAY:maskNum(INSTAPAY); rev.textContent=revealed?'إخفاء الرقم':'إظهار الرقم'; };
-    var pr=el('div','row'); var pb=el('button','act ghost','نسخ الرقم'); pb.onclick=function(){copy(INSTAPAY,pb);}; pr.appendChild(rev); pr.appendChild(pb); pay.appendChild(numEl); pay.appendChild(pr);
+    var pr=el('div','row'); var pb=el('button','act ghost','نسخ الرقم'); pb.onclick=function(){copy(INSTAPAY,pb);}; pr.appendChild(pb); pay.appendChild(numEl); pay.appendChild(pr);
     wrap.appendChild(pay);
     var refCard=el('div','card','');
     refCard.appendChild(el('div','lbl','رقم العملية'));
