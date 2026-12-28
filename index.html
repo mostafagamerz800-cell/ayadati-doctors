@@ -4402,10 +4402,27 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
       var freeMonth = fu && Date.parse(st.period+'-01T00:00:00') < fu;
       var sub=c.sub||{}, claim=c.claim||{};
       var status=sub.status||(freeMonth?'free':'due');
+      var stopped=(c.stopped===true);
+      var stopBtn=el('button','act ghost',stopped?'تفعيل العيادة':'إيقاف العيادة');
+      stopBtn.onclick=function(){
+        if(!stopped && !confirm('إيقاف العيادة؟ هتختفي من الدليل، ومفيش حجوزات جديدة، وبياناتها تفضل زي ما هي.')) return;
+        stopBtn.disabled=true;
+        var put0=function(path,obj){return put(path,obj,st.token);};
+        var del=function(path){return fetch(HOST+path+'?key='+KEY,{method:'DELETE',headers:{Authorization:'Bearer '+st.token}}).then(function(r){ if(!r.ok&&r.status!==404) return r.text().then(function(t){throw new Error(t);}); });};
+        var dirRow={id:c.id,name:c.name,address:c.address||'',center:c.center||'',governorate:c.governorate||'',mapsUrl:c.mapsUrl||'',specialtyId:c.specialtyId||'',specialtyCustom:c.specialtyCustom||'',bio:c.bio||'',slotMinutes:c.slotMinutes||20,openFrom:c.openFrom||'09:00',openTo:c.openTo||'17:00',updatedAt:Date.now()};
+        var doc0={}; Object.keys(c).forEach(function(k){ if(k!=='sub'&&k!=='claim'&&k!=='books') doc0[k]=c[k]; });
+        doc0.stopped=!stopped; doc0.updatedAt=Date.now();
+        if(!stopped){ doc0.stoppedBy=st.uid; doc0.stoppedAt=Date.now(); }
+        var chain;
+        if(!stopped){ chain=del('clinicDirectory/'+c.id).then(function(){return put0('clinics/'+c.id,doc0);}); }
+        else { chain=put0('clinics/'+c.id,doc0).then(function(){return put0('clinicDirectory/'+c.id,dirRow);}); }
+        chain.then(function(){ open(); }).catch(function(e){ stopBtn.disabled=false; stopBtn.textContent=stopped?'تفعيل العيادة':'إيقاف العيادة'; var m=document.createElement('div'); m.className='msg err'; m.textContent='تعذّر تنفيذ العملية.'; card.appendChild(m); });
+      };
       var chip=el('span','chip '+(status==='paid'?'paid':(status==='free'?'free':'due')),
         status==='paid'?'مدفوع':(status==='free'?'شهر مجاني':'مستحق'));
       var line=el('div','row',''); line.appendChild(chip);
       line.appendChild(el('span','code',code(c.id,st.period)));
+      if(stopped) line.appendChild(el('span','chip due','موقوفة'));
       if(claim.reference) line.appendChild(el('span','mut','رقم العملية من العيادة: '+claim.reference));
       if(status==='paid') line.appendChild(el('span','mut','استُلم '+money(sub.amountPiastres||AMOUNT)+' ج.م في '+arDate(sub.paidAt||Date.now())));
       card.appendChild(line);
@@ -4445,6 +4462,7 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
         var form=el('div','row',''); form.appendChild(amt); form.appendChild(note); form.appendChild(go);
         card.appendChild(form); card.appendChild(msg);
       }
+      card.appendChild(stopBtn);
       wrap.appendChild(card);
     });
     host.appendChild(wrap);
@@ -4466,7 +4484,8 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
               var sub=null,claim=null;
               if(r[0]&&r[0].fields){sub={};Object.keys(r[0].fields).forEach(function(k){sub[k]=js(r[0].fields[k]);});}
               if(r[1]&&r[1].fields){claim={};Object.keys(r[1].fields).forEach(function(k){claim[k]=js(r[1].fields[k]);});}
-              return {id:c.id,name:c.name,createdAt:c.createdAt,freeUntil:c.freeUntil,sub:sub,claim:claim,books:(r[2]||[])};
+              var row={id:c.id,name:c.name,createdAt:c.createdAt,freeUntil:c.freeUntil,sub:sub,claim:claim,books:(r[2]||[]),stopped:c.stopped,address:c.address,center:c.center,governorate:c.governorate,mapsUrl:c.mapsUrl,specialtyId:c.specialtyId,specialtyCustom:c.specialtyCustom,bio:c.bio,slotMinutes:c.slotMinutes,openFrom:c.openFrom,openTo:c.openTo,status:c.status,ownerUid:c.ownerUid,phone:c.phone,doctorName:c.doctorName,pricePiastres:c.pricePiastres,monthKey:c.monthKey,monthCount:c.monthCount,verificationStatus:c.verificationStatus,verified:c.verified};
+              return row;
             });
           })).then(function(rows){ return {period:p,token:s.token,uid:s.uid,clinics:rows}; });
         });
@@ -4545,6 +4564,45 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
     if(formUid===null && currentUid) formUid=currentUid;
   },800);
   poll();
+})();
+</script>
+<script id="ui-clinic-stopped">
+(function(){
+  if (window.__ayaStopped) return; window.__ayaStopped = 1;
+  var DB='ayadati-halan-site', KEY='AIzaSyD8ugMGKT2g-Z2tOBvIKHim7R-FwLaU0Xo';
+  var HOST='https://firestore.googleapis.com/v1/projects/'+DB+'/databases/(default)/documents/';
+  var shown=false, busy=false, lastCheck=0;
+  function auth(){ return new Promise(function(res){ var done=false,f=function(v){if(!done){done=true;res(v);}};
+    setTimeout(function(){f(null);},4000);
+    var r=indexedDB.open('firebaseLocalStorageDb');
+    r.onsuccess=function(){var db=r.result; if(!db.objectStoreNames.contains('firebaseLocalStorage')){f(null);return;}
+      var q=db.transaction('firebaseLocalStorage','readonly').objectStore('firebaseLocalStorage').getAll();
+      q.onsuccess=function(){var all=q.result||[]; for(var i=0;i<all.length;i++){var v=all[i]&&all[i].value; if(v&&v.stsTokenManager&&v.stsTokenManager.accessToken){f({uid:v.uid,token:v.stsTokenManager.accessToken});return;}} f(null);};
+      q.onerror=function(){f(null);};};
+    r.onerror=function(){f(null);}; }); }
+  function clinicRoutes(){ var h=String(location.hash||''); return h.indexOf('#/dashboard')===0||h.indexOf('#/doctor')===0||h.indexOf('#/clinic')===0||h.indexOf('#/subscription')===0; }
+  function show(){ if(shown) return; shown=true;
+    var d=document.createElement('div'); d.id='aya-stopped-banner';
+    d.style.cssText='position:fixed;top:0;inset-inline:0;z-index:99998;background:#fdecea;border-bottom:1px solid #f3c2bd;color:#8a1c12;padding:10px 16px;font-family:Tajawal,Tahoma,Arial,sans-serif;direction:rtl;text-align:center;font-size:.95rem';
+    d.textContent='عيادتك موقوفة. مش ظاهرة في الدليل ومفيش حجوزات جديدة، وبياناتك وحجوزاتك زي ما هي. كلّمنا لتفعيلها تاني.';
+    document.body.appendChild(d);
+    document.body.style.paddingTop='44px'; }
+  function hide(){ if(!shown) return; shown=false; var e=document.getElementById('aya-stopped-banner'); if(e&&e.parentNode) e.parentNode.removeChild(e); document.body.style.paddingTop=''; }
+  function check(){ if(busy) return; if(Date.now()-lastCheck<4000) return; busy=true; lastCheck=Date.now();
+    if(!clinicRoutes()){ hide(); busy=false; return; }
+    auth().then(function(a){ if(!a){ busy=false; return; }
+      fetch(HOST+':runQuery?key='+KEY,{method:'POST',headers:{Authorization:'Bearer '+a.token,'Content-Type':'application/json'},
+        body:JSON.stringify({structuredQuery:{from:[{collectionId:'clinics'}],where:{fieldFilter:{field:{fieldPath:'ownerUid'},op:'EQUAL',value:{stringValue:a.uid}}},limit:1}})})
+        .then(function(r){return r.json();})
+        .then(function(rows){ var hit=(rows||[]).filter(function(x){return x.document;})[0];
+          if(hit){ var f=hit.document.fields||{}; var st=f.stopped&&f.stopped.booleanValue; if(st) show(); else hide(); }
+          busy=false; })
+        .catch(function(){ busy=false; });
+    }).catch(function(){ busy=false; });
+  }
+  window.addEventListener('hashchange',function(){ lastCheck=0; check(); });
+  setInterval(check,3000);
+  check();
 })();
 </script>
 </body>
