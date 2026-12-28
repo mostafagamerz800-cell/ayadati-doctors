@@ -2972,9 +2972,11 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
     return {from:y+'-'+pad2(m)+'-01', to:y+'-'+pad2(m)+'-'+pad2(last)};
   }
   function fetchColl(path){
+    // A subcollection query runs against the parent document's own runQuery endpoint; the
+    // parent is a path segment there, not a field inside structuredQuery.
     var parts=path.split('/');
-    var parent='projects/'+PROJECT+'/databases/(default)/documents/'+parts.slice(0,-1).join('/');
-    return query({structuredQuery:{from:[{collectionId:parts[parts.length-1]}],parent:parent,limit:500}}).then(function(rows){
+    var parentPath=parts.slice(0,-1).join('/');
+    return xhr('POST',BASE+'/'+parentPath+':runQuery?key='+KEY,{structuredQuery:{from:[{collectionId:parts[parts.length-1]}],limit:500}}).then(function(rows){
       return (rows||[]).filter(function(r){return !!r.document;}).map(function(r){
         var f=r.document.fields||{}, o={};
         Object.keys(f).forEach(function(k){
