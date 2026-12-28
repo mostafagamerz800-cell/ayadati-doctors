@@ -371,3 +371,36 @@ Proven by behaviour on a fresh throwaway clinic and booking: one commit with the
 REST note that cost two failed probes: a commit `update` without `updateMask` replaces the whole document. Always send `updateMask` with the fields being changed.
 
 **The reschedule UI is not published.** The feature commit `c564b52` and its fix conflict with the asset split (`e1fc643`), so restoring them is a manual re-apply into `assets/app-*.js`. The code as committed would also fail the rules on three counts: it deletes and creates the plain `/slots/{time}` path (that document never exists, and a plain slot id fails the rule's `<doctorId>__<time>` pattern), and it writes no history entry. Those three need fixing before anything is published.
+
+## 2026-12-28 22:50 — a dead clinic was live on the public directory; fixed both ways
+
+Found while checking the console's phantom row: the public directory showed "2 نتيجة" and rendered a card
+«عيادة التنسيق» (doctor name «اا», 200 EGP, 30 min) whose `clinics/clinic-k4882n9pl` document did not exist.
+`clinicDirectory/clinic-k4882n9pl` and `doctorDirectory/clinic-k4882n9pl__PTJM…` both existed with full card data,
+created 20:32:57Z, and `users/PTJM…` held only `{role:'doctor', clinicId:'clinic-k4882n9pl'}`. All four were test
+residue from tonight's test run; the console cleanup removed the clinic document and the subcollection rows but not
+the directory copies.
+
+Cause, in the bundle: the doctor directory (`vD`) listed `doctorDirectory` and filtered only on `doctorName`, with no
+check that the clinic exists. The clinic-card path (`fD`) already guards. And the app has no clinic delete at all, so
+any clinic removed from the console or the REST API leaves both cards behind.
+
+Fixed, in this order:
+1. **Cleanup rule, now indivisible.** Removing a clinic means `clinics/{id}`, `clinicDirectory/{id}`,
+   `doctorDirectory/{id}__*`, `clinics/{id}/members/*`, `clinics/{id}/doctors/*`, `clinics/{id}/subscriptions/*`,
+   `clinics/{id}/subscriptionClaims/*`, `clinicCounters/{id}`, and the `users/{uid}.clinicId` pointer row — in one
+   pass. A cleanup that leaves a card behind is a failed cleanup.
+2. **Read-side filter** (commit `caa0e32`, build `app-21ddb5ebc1`, bundle `assets/app-7dcb376c66.js`): `vD` now keeps
+   a card only if `clinics/{clinicId}` exists — one `get` per rendered card, not per list load, and no second check
+   anywhere else. Rules already allow reading a missing clinic (it answers not-found), so a dead clinic drops; a real
+   clinic owned by someone else answers 403 and the card is kept (fail-open on error).
+3. Deleted the orphan rows: `clinicDirectory/clinic-k4882n9pl`, `doctorDirectory/clinic-k4882n9pl__PTJM…`,
+   `users/PTJM…`. `clinics/`, `members/`, `doctors/`, `clinicCounters/` for it were already 404.
+
+Proven: with the orphan still in Firestore, the directory read "1 نتيجة" with only the real card
+(`cloud-browser-20261228-204142.png`); after the deletes, still "1 نتيجة" and the real card opens its booking page
+with price 150 and the date strip (`cloud-browser-20261228-204324.png`, `-204334.png`). No booking was written, so the
+counter is untouched.
+
+The console's phantom row for `clinic-4rot386rvs` is separate and harmless: the console list renders a row while the
+document reports "does not exist". REST says `clinics` holds one document. The app never reads that list.
