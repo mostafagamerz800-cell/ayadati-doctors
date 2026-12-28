@@ -4396,31 +4396,9 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
       var freeMonth = fu && Date.parse(st.period+'-01T00:00:00') < fu;
       var sub=c.sub||{}, claim=c.claim||{};
       var status=sub.status||(freeMonth?'free':'due');
-      var stopped=(c.stopped===true);
-      var stopBtn=el('button','act ghost',stopped?'تفعيل العيادة':'إيقاف العيادة');
-      stopBtn.onclick=function(){
-        if(!stopped && !confirm('إيقاف العيادة؟ هتختفي من الدليل، ومفيش حجوزات جديدة، وبياناتها تفضل زي ما هي.')) return;
-        stopBtn.disabled=true;
-        var put0=function(path,obj){return put(path,obj,st.token);};
-        var patch=function(path,obj,mask){
-          var url=HOST+path+'?key='+KEY+mask.map(function(f){return '&updateMask.fieldPaths='+encodeURIComponent(f);}).join('');
-          return fetch(url,{method:'PATCH',headers:{Authorization:'Bearer '+st.token,'Content-Type':'application/json'},body:JSON.stringify(doc(obj))})
-            .then(function(r){ if(!r.ok) return r.text().then(function(t){throw new Error('HTTP '+r.status+' · '+String(t).slice(0,140));}); return r.json(); });
-        };
-        var del=function(path){return fetch(HOST+path+'?key='+KEY,{method:'DELETE',headers:{Authorization:'Bearer '+st.token}}).then(function(r){ if(!r.ok&&r.status!==404) return r.text().then(function(t){throw new Error('HTTP '+r.status+' · '+String(t).slice(0,140));}); });};
-        var dirRow={id:c.id,name:c.name,address:c.address||'',center:c.center||'',governorate:c.governorate||'',mapsUrl:c.mapsUrl||'',specialtyId:c.specialtyId||'',specialtyCustom:c.specialtyCustom||'',bio:c.bio||'',slotMinutes:c.slotMinutes||20,openFrom:c.openFrom||'09:00',openTo:c.openTo||'17:00',updatedAt:Date.now()};
-        var chain;
-        if(!stopped){
-          chain=del('clinicDirectory/'+c.id).then(function(){
-            return patch('clinics/'+c.id,{stopped:true,status:'suspended',stoppedBy:st.uid,stoppedAt:Date.now(),updatedAt:Date.now()},['stopped','status','stoppedBy','stoppedAt','updatedAt']);
-          });
-        } else {
-          chain=patch('clinics/'+c.id,{stopped:false,status:'active',updatedAt:Date.now()},['stopped','status','updatedAt']).then(function(){
-            return put0('clinicDirectory/'+c.id,dirRow);
-          });
-        }
-        chain.then(function(){ open(); }).catch(function(e){ stopBtn.disabled=false; stopBtn.textContent=stopped?'تفعيل العيادة':'إيقاف العيادة'; var m=document.createElement('div'); m.className='msg err'; m.textContent='تعذّر تنفيذ العملية: '+(e&&e.message?String(e.message):'خطأ غير معروف'); card.appendChild(m); });
-      };
+      var stopped=(c.stopped===true || c.status==='suspended');
+      var stopNote=el('div','note','الإيقاف والتفعيل من لوحة «العيادات». '+(stopped?'العيادة موقوفة دلوقتي.':'العيادة ظاهرة في الدليل.'));
+      card.appendChild(stopNote);
       var chip=el('span','chip '+(status==='paid'?'paid':(status==='free'?'free':'due')),
         status==='paid'?'مدفوع':(status==='free'?'شهر مجاني':'مستحق'));
       var line=el('div','row',''); line.appendChild(chip);
