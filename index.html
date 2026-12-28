@@ -2571,8 +2571,9 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
       };
     });
   }
-  function q(body){return new Promise(function(res,rej){var x=new XMLHttpRequest();x.open('POST','https://firestore.googleapis.com/v1/projects/'+PROJECT+'/databases/(default)/documents:runQuery?key='+KEY);x.setRequestHeader('Content-Type','application/json');x.onload=function(){try{res(JSON.parse(x.responseText));}catch(e){rej(e);}};x.onerror=function(){rej(new Error('net'));};x.send(JSON.stringify(body));});}
-  function get(path){return new Promise(function(res,rej){var x=new XMLHttpRequest();x.open('GET',BASE+'/'+path+'?key='+KEY);x.onload=function(){try{res(x.status===200?JSON.parse(x.responseText):null);}catch(e){rej(e);}};x.onerror=function(){rej(new Error('net'));};x.send();});}
+  var TOK='';
+  function q(body){return new Promise(function(res,rej){var x=new XMLHttpRequest();x.open('POST','https://firestore.googleapis.com/v1/projects/'+PROJECT+'/databases/(default)/documents:runQuery?key='+KEY);x.setRequestHeader('Content-Type','application/json');if(TOK)x.setRequestHeader('Authorization','Bearer '+TOK);x.onload=function(){try{res(JSON.parse(x.responseText));}catch(e){rej(e);}};x.onerror=function(){rej(new Error('net'));};x.send(JSON.stringify(body));});}
+  function get(path){return new Promise(function(res,rej){var x=new XMLHttpRequest();x.open('GET',BASE+'/'+path+'?key='+KEY);if(TOK)x.setRequestHeader('Authorization','Bearer '+TOK);x.onload=function(){try{res(x.status===200?JSON.parse(x.responseText):null);}catch(e){rej(e);}};x.onerror=function(){rej(new Error('net'));};x.send();});}
 
   function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
   function toast(txt,ok){
@@ -2711,7 +2712,7 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
 
   async function open(bkId,btn){
     try{
-      var s=await token();
+      var s=await token(); TOK=s.tok;
       var rem=await get('reminders/'+bkId);
       var clinicId=(rem&&rem.fields&&rem.fields.clinicId||{}).stringValue;
       if(!clinicId) return toast('لم أجد العيادة لهذا الحجز.',false);
