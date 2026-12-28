@@ -337,3 +337,37 @@ So the deployed rules do allow a patient to move their own booking, and each of 
 **Rules gap found:** the slot delete rule only allows removing a lock when the booking ends (`getAfter(booking).status in ['cancelled','no-show','done']`). On a move the booking stays confirmed, so the old lock cannot be deleted in the same write and stays held by that booking forever. After a patient moves, the time they gave up is dead: nobody can book it. Fixing it needs one clause: allow the delete when the same write moves the booking off that slot and the booking's patient is the caller.
 
 Cleanup done the same run, all eight documents deleted in the console: the booking, its contact card, its history entry, both slot locks, the counter, the doctor document and the clinic. Clinics list read back: clinic-4rot386rvs and clinic-f84r64g0eq only.
+
+## 2026-12-28 ~21:55 — the slot release clause is published and proven
+
+Published revision: console history "Today • 9:45 PM", 92,474 characters, sha256 `25b7e741e5f12188ceaab02d7990f6b1a0d8d2903264de5e3f031581d0d0e88d`. Backup of both sides in `docs/rules/before-2026-12-28.rules` (91,812 chars, `51a3cdca…`) and `docs/rules/after-2026-12-28.rules`.
+
+Before:
+```
+      allow delete: if signed()
+        && getAfter(bookingPath(c, resource.data.bookingId)).data.status in ['cancelled', 'no-show', 'done']
+        && (get(bookingPath(c, resource.data.bookingId)).data.createdBy == request.auth.uid
+            || role(c, 'receptionist') || isAdmin());
+```
+After:
+```
+      allow delete: if signed()
+        && (
+          (getAfter(bookingPath(c, resource.data.bookingId)).data.status in ['cancelled', 'no-show', 'done']
+            && (get(bookingPath(c, resource.data.bookingId)).data.createdBy == request.auth.uid
+                || role(c, 'receptionist') || isAdmin()))
+          // The booking's own patient moved it to another slot in this same write, so the time
+          // he gave up goes back on the market. The lock must name a booking that is still
+          // confirmed and no longer sitting on this slot, and the caller must be that booking's
+          // patient. Nothing else releases a live lock.
+          || (get(bookingPath(c, resource.data.bookingId)).data.createdBy == request.auth.uid
+            && getAfter(bookingPath(c, resource.data.bookingId)).data.status == 'confirmed'
+            && getAfter(bookingPath(c, resource.data.bookingId)).data.slotId != resource.data.slotId)
+        );
+```
+
+Proven by behaviour on a fresh throwaway clinic and booking: one commit with the old lock delete, the new lock create, the booking update and the history entry returned 200; the old lock then read 404, the new lock 200, the booking at the new slot and still confirmed. Cleaned up afterwards; clinics list back to clinic-4rot386rvs and clinic-f84r64g0eq.
+
+REST note that cost two failed probes: a commit `update` without `updateMask` replaces the whole document. Always send `updateMask` with the fields being changed.
+
+**The reschedule UI is not published.** The feature commit `c564b52` and its fix conflict with the asset split (`e1fc643`), so restoring them is a manual re-apply into `assets/app-*.js`. The code as committed would also fail the rules on three counts: it deletes and creates the plain `/slots/{time}` path (that document never exists, and a plain slot id fails the rule's `<doctorId>__<time>` pattern), and it writes no history entry. Those three need fixing before anything is published.
