@@ -2946,6 +2946,75 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
     back.appendChild(box); document.body.appendChild(back);
   }
 
+  function pad2(n){ return (n<10?'0':'')+n; }
+  function accRange(){
+    var d=new Date(), y=d.getFullYear(), m=d.getMonth()+1;
+    var last=new Date(y,m,0).getDate();
+    return {from:y+'-'+pad2(m)+'-01', to:y+'-'+pad2(m)+'-'+pad2(last)};
+  }
+  function fetchColl(path){
+    var parts=path.split('/');
+    var parent='projects/'+PROJECT+'/databases/(default)/documents/'+parts.slice(0,-1).join('/');
+    return query({structuredQuery:{from:[{collectionId:parts[parts.length-1]}],parent:parent,limit:500}}).then(function(rows){
+      return (rows||[]).filter(function(r){return !!r.document;}).map(function(r){
+        var f=r.document.fields||{}, o={};
+        Object.keys(f).forEach(function(k){
+          var v=f[k];
+          if(v.integerValue!==undefined) o[k]=Number(v.integerValue);
+          else if(v.stringValue!==undefined) o[k]=v.stringValue;
+          else if(v.booleanValue!==undefined) o[k]=v.booleanValue;
+          else o[k]=null;
+        });
+        return o;
+      });
+    });
+  }
+  function money(p){ return (Math.round(Number(p||0))/100).toLocaleString('ar-EG')+' ج.م'; }
+
+  function accRender(){
+    var old=document.getElementById('aya-acc-total'); if(old) old.remove();
+    if(!OWNED||OWNED.length<2) return;
+    if(!/^#\/accounting/.test(location.hash||'')) return;
+    var hostEl=document.querySelector('main')||document.body;
+    if(typeof window.__ayaAccFn!=='function'){
+      var warn=el('div',null,'تعذّر حساب الإجمالي: دالة المحاسبة غير متاحة في هذه النسخة.');
+      warn.id='aya-acc-total';
+      warn.setAttribute('style','margin:12px;padding:12px;border-radius:14px;background:#fdecec;color:#8a2b2b;font:600 14px/1.7 system-ui,sans-serif');
+      hostEl.insertBefore(warn,hostEl.firstChild);
+      return;
+    }
+    var r=accRange();
+    var card=el('div'); card.id='aya-acc-total'; card.dir='rtl';
+    card.setAttribute('style','margin:12px;padding:14px;border-radius:16px;border:1px solid #cfd8d3;background:#fff;font:600 14px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif;color:#16322c');
+    var h=el('div',null,'محاسبة عياداتك · '+r.from+' إلى '+r.to);
+    h.setAttribute('style','font-weight:800;margin-bottom:8px');
+    card.appendChild(h);
+    var list=el('div',null,'جارٍ حساب الإجمالي…'); card.appendChild(list);
+    hostEl.insertBefore(card,hostEl.firstChild);
+    Promise.all(OWNED.map(function(c){
+      return Promise.all([fetchColl('clinics/'+c.id+'/bookings'), fetchColl('clinics/'+c.id+'/expenses')]).then(function(pair){
+        var sm=window.__ayaAccFn({bookings:pair[0],expenses:pair[1],from:r.from,to:r.to,doctorId:'all'});
+        return {id:c.id,name:c.name||c.id,revenue:Number(sm.revenuePiastres||0),expenses:Number(sm.expenseTotalPiastres||0),net:Number(sm.netPiastres||0)};
+      }).catch(function(e){ return {id:c.id,name:c.name||c.id,error:String((e&&e.message)||e).slice(0,90)}; });
+    })).then(function(rows){
+      list.textContent='';
+      var tr=0,te=0,tn=0,bad=0;
+      rows.forEach(function(x){
+        var line=el('div');
+        line.setAttribute('style','display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #eef2f0');
+        var n=el('span',null,x.name);
+        var v=el('span',null, x.error? ('تعذّر: '+x.error) : (money(x.revenue)+' · صافي '+money(x.net)));
+        if(x.error){ bad++; v.setAttribute('style','color:#8a2b2b'); } else { tr+=x.revenue; te+=x.expenses; tn+=x.net; }
+        line.appendChild(n); line.appendChild(v); list.appendChild(line);
+      });
+      var tot=el('div');
+      tot.setAttribute('style','display:flex;justify-content:space-between;gap:10px;padding:10px 0 2px;font-weight:800');
+      tot.appendChild(el('span',null,'الإجمالي ('+rows.length+' عيادة)'));
+      tot.appendChild(el('span',null, bad? 'ناقص '+bad+' عيادة تعذّر حسابها' : (money(tr)+' · صافي '+money(tn))));
+      list.appendChild(tot);
+    });
+  }
+
   function decorate(){
     var hash=location.hash||'';
     if(!/^#\/clinic\//.test(hash)) return;
@@ -2964,8 +3033,9 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
     }).then(function(list){
       renderBar();
       decorate();
+      accRender();
       new MutationObserver(function(){ try{ decorate(); }catch(e){} }).observe(document.body,{childList:true,subtree:true});
-      window.addEventListener('hashchange',function(){ setTimeout(function(){ renderBar(); decorate(); },700); });
+      window.addEventListener('hashchange',function(){ setTimeout(function(){ renderBar(); decorate(); accRender(); },700); });
     }).catch(function(e){
       // silent on pages where the account is not a clinic owner
     });
