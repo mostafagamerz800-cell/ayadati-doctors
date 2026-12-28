@@ -303,3 +303,12 @@ contradicts tonight's 403, and the Rules REST API needs an OAuth token the conso
 overwrite a 90 KB ruleset blind. Unblock by either exporting the Rules tab text into the repo, or
 pulling it with the Firebase CLI in the console's Cloud Shell.
 
+
+## 2026-12-28 ~21:40 — reschedule test cleaned up, baseline restored, rules still unproven
+
+- Cleanup finished: clinics/clinic-2y8ukyywdn, users/2y8UKYYwdnezzEbQOg2AdxBvRxK2, clinicCounters, clinicDirectory, doctorDirectory, opsBookings/clinic-2y8ukyywdn__FlweVEzDwuv5KgTdYP8W, alerts/FlweVEzDwuv5KgTdYP8W, reminders/FlweVEzDwuv5KgTdYP8W all deleted in the console.
+- Baseline read back through the console (owner view, which ignores rules): clinics 2 (clinic-4rot386rvs, clinic-f84r64g0eq active), clinicDirectory 1, doctorDirectory 1, clinicCounters 1, opsBookings 1, alerts 4, reminders 2, users 13, subscriptions 0, subscriptionClaims 0. No trace of the test clinic or its booking.
+- Admin REST reads (app-level admin token) see fewer docs than the console for clinics/users/reminders: the rules scope the list queries. Use the console for counting, REST only for the docs the rules allow.
+- Rules: the console editor holds the patched text (91,812 chars, sha256 51a3cdca…) and its history panel lists revisions at 9:22 PM and 9:28 PM today. The behavioural proof from the previous run still failed (403 on the move with and without the new slot lock), so either the publish did not take, or the probe's write shape was refused by validBooking / the history pin rather than by the slot branch. Not settled.
+- Decisive next check: read the deployed ruleset from the Rules API with a Google OAuth token (Cloud Shell: `firebase firestore:databases:rules:get` or `gcloud auth print-access-token` + firebaserules.googleapis.com/v1/projects/ayadati-halan-site/releases), then compare its source with the editor text.
+- The app still boots, admin and doctor sessions load, reads work; nothing user-facing is broken.
