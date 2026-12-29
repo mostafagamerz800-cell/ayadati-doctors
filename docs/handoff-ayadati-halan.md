@@ -606,3 +606,13 @@ Paused here on purpose: rows 3 to 6 wait for the doctor's decision on whether th
 Recommended: 1, scoped to a booking that has a pending reminder.
 
 **Draft, not deployed:** `/workspace/drafts/email-script-draft.gs` — the three Arabic messages (confirmation, cancellation, reminder), the `.ics` builder with a one-hour alarm, MailApp sending from the same Apps Script, and a `sendPatientMail` pass written for option 2. It needs adapting to whichever option the doctor picks, and it has never been run.
+
+## 2026-12-29 13:12 — the booking proof hit clinic approval, and the test is cleaned up
+
+**What blocked it.** The throwaway clinic was created properly (QA patient account, doctor name «تجربة البريد ٢٩», specialty, price, governorate, address, a real Maps link, phone). It lands in «عيادتك في المراجعة» — status `pending` — and the booking create rule needs `clinicOpen(c)`, which requires `status == 'active'`. Approval is the admin's, and the admin login in the vault is stale, so a patient cannot book a pending clinic and the clause cannot be exercised end to end. That is a blocker on the proof, not on the rules: the clause itself published cleanly.
+
+**Cleanup done in the same run.** The clinic document was deleted from the console with «Delete Data» on the document, which removes the nested data too (members, doctors, meta, slots). The QA account's `users/{uid}` document does not exist at all, so the test left no pointer. Public directory read signed out afterwards: «1 نتيجة», «مصطفى المعلم», no trace of the test clinic.
+
+**To finish the proof, one of these:** the doctor approves a throwaway clinic for ten minutes, or an admin session is provided. With either, the sequence is: book a slot as the verified QA patient, read the booking back and confirm `patientEmail`, then delete the booking and the clinic.
+
+**Agreed design for the sender** (parent's call, 13:06): the sender gets a scoped read of the booking a pending reminder names — no listing, so it still cannot enumerate a clinic's patients — and the reminder row is deleted once its mail has gone out so the queue does not become a history of who was reminded. The rules comment must say why it is scoped so nobody widens it to a list.
