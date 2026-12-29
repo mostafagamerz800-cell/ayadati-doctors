@@ -550,3 +550,17 @@ admin login (`Ayadati Admin — لوحة الإدارة`) was then rejected by t
 app answered «الصلاحية الحالية لحسابك هي بوابة المريض» — that account is a patient now. So there is no doctor
 account in the vault to sign in with, and the doctor's «اشتراكك» screen cannot be reached until one is added:
 either the doctor's own login in the vault, or he signs in once on the browser.
+
+**The one thing not seen, on purpose.** The doctor's own «اشتراكك» screen was never rendered in this pass. All
+four free-month branches in that component carry the same sentence, and the sentence is proven live in the bundle,
+so the open risk is a branch reading oddly, not a missing price. Closing it needs a doctor session, not another
+guess.
+
+**The admin vault item is stale for this app — do not retry it.** `Ayadati Admin — لوحة الإدارة` filled the form
+correctly and was rejected by the doctor portal, then the QA doctor login came back as a patient account. That is
+three failed ways in. A future run that needs an admin or doctor session should ask for a fresh credential through
+the doctor, not retry this one; repeated failures risk an account lock, which costs him more than the screenshot.
+
+**Do not restore `/preview/` or `/next/`.** They were removed on 2026-12-29 on purpose: two older builds of the app
+were reachable on his own domain, each carrying older defects and older copy. If they ever look "missing", that is
+the intended state.
