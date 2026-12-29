@@ -484,3 +484,27 @@ purpose: the push handlers, which belong to the live app's booking routes and no
 check: `npm run build` emits `dist/sw.js`, the screenshot is byte-identical to the pre-port build, and the server
 logs `GET /sw.js 200`. The branch is not merged and nothing is deployed; the durable clone at `/workspace/src-repo`
 is on the same branch.
+
+## 2026-12-29 12:35 — the directory filter row, measured before and after
+
+**The defect.** At 390 the four chips in `.aya-filter-row` need 516px of content inside a 364px box
+(panel padding 3px 2px 5px). The row had `overflow-x:auto` with `flex:none` children, so it scrolled, the
+fourth chip («استخدم موقعي») sat off screen, and the horizontal scrollbar was drawn along the panel's bottom
+edge. That scrollbar is the white strip that read as the filter bar overhanging the hero.
+
+**What was not the defect.** The bar's box is exactly the hero panel's box: x 12, width 366, same bottom edge.
+It never overhung sideways.
+
+**What is still wrong at 390.** The hero panel computes `padding:0` and `border-radius:0` at that width, while
+at 1440 the same panel has 16px padding and a 23px radius. That is why the white bar sits flush on the hero's
+bottom edge on a phone and inset with a green strip under it on a desktop. One rule would restore it, but it is
+the exact padding both earlier attempts broke, so it waits for the doctor's word.
+
+**The fix that shipped** (`66dacb4`, stylesheet renamed to `app-843141bbe0.css` so no browser keeps the old one):
+the row wraps, the panel keeps its padding, every label stays whole. 364 in 364 at 390, one line at 1440.
+Shrinking the chips was tried first and clips «مفتوح الآن» (needs 83, gets 73) and «استخدم موقعي» (needs 110,
+gets 98) at 390, so it was not used.
+
+**A price contradiction, found on the way.** The public landing page and the doctor's own billing screen both
+still say «الشهر الأول مجاني، ثم ١٠ ج.م عن كل زيارة تأكد حضورها» with no 249 a month anywhere, which reads as
+if there were no subscription and contradicts the pricing poster. Reported; the price is the doctor's to state.
