@@ -628,3 +628,28 @@ So the remaining path to a positive proof is a patient account with a verified a
 **Cleanup, again in the same run.** The clinic document and its nested data were deleted from the console; the public directory read afterwards shows «1 نتيجة» and «مصطفى المعلم» with no trace of the test.
 
 **Noticed while checking, not acted on:** two other accounts that were signed into the browser land on «عيادتك في المراجعة», which means they own clinics that are pending review on the live project — leftovers from earlier sessions, not from this one. They are invisible to patients (pending clinics are not listed), but they are test clinics sitting on production. Worth a cleanup pass once someone confirms they are not the doctor's.
+
+## 2026-12-29 13:33 - patient booking no longer needs a verified email
+
+Published change (Firestore rules, live project ayadati-halan-site): in `match /clinics/{c}/bookings/{id}`, the patient branch went from `allow create: if verified()` to `allow create: if signed()`.
+
+Why: the deployed ruleset required a verified email for every patient booking, so a patient who had signed up but not yet clicked the confirmation link could not book at all. The gate predates today - it is in `docs/rules/before-2026-12-28.rules` and in every backup since, and it is NOT in the app's own source `firestore.rules` (that branch has always said `signed()`). So the deployed ruleset had drifted from the app source, not the other way round.
+
+What stays the same:
+- Anonymous sign-ins are still refused, because `signed()` rejects `sign_in_provider == 'anonymous'`.
+- The `patientEmail` clause is untouched: when the field is present the caller must be the booking's creator, the token's address must be verified, and the value must equal the token's address. A client still cannot point a booking's mail at someone else.
+
+Deployed rules length 94,191 (was 94,193). The previous version is still in the console Rules history.
+
+Proof, on a throwaway clinic created and deleted in the same run:
+- verified account, booking carrying its own address: accepted, stored booking reads back `patientEmail` = that address.
+- unverified email account, no `patientEmail`: accepted, stored booking has no `patientEmail` field. This is the case that used to be locked out.
+- unverified account carrying its own address: refused.
+- verified account carrying someone else's address: refused.
+- anonymous session: refused.
+
+Two operational notes:
+- Write these batches through the REST `:commit` endpoint. `:batchWrite` returns 403 for the same documents even where the same token can write them one at a time.
+- `verificationStatus: pending` gates the public listing only, never booking. A pending clinic is fully usable and bookable by its own staff; it just does not appear in `clinicDirectory` or `doctorDirectory` until it is verified.
+
+Still unproven: the app's own booking screen writing `patientEmail`. The proof above is the rules, not the screen. That needs a real patient booking a listed clinic.
