@@ -831,3 +831,12 @@ The live bundle builds one nav (`aya-app-chrome`) from role flags: `f = doctor |
 - «المزيد» list for a patient leaks: «عياداتك» and «فريق الاستقبال» and «محاسبة العيادة» and «فواتير الأطباء» (all gated only on owner, so a patient who owns a clinic sees them), plus «واجهة العيادة» which has **no condition at all** and is shown to every signed-in user.
 - His «اشتراك» tab is most likely «فواتير الأطباء» (#/billing) from that owner block, i.e. his patient account is also the owner of the test clinic. Fix: decide the patient branch first and add the owner/staff blocks only for doctor and receptionist, and delete the unconditional «واجهة العيادة» entry.
 - Nav avatar initials are computed correctly (first letter of the first two words); the «ما» he saw is the doctor card's avatar on the directory page.
+
+## 2026-12-29 late — no-account booking, checked against the live project
+
+- The live rules do NOT require a confirmed email for a booking. `allow create` on `clinics/{c}/bookings/{id}` asks only for a signed-in user. `email_verified` appears twice, both on the clinic's public directory card/entry (a doctor listing a clinic), not on patient bookings.
+- Anonymous sign-in is already **Enabled** on the live project (Authentication → Sign-in methods), and the rules accept any signed-in user. So a booking with no account needs no change to the booking rules: the visitor gets a silent anonymous session and becomes `createdBy`.
+- Nothing new becomes readable: bookings stay readable only by their creator and the clinic's staff.
+- Still to build (client-side): remove the sign-in wall before slots, anonymous session behind the scenes, one token-keyed PII-free `tickets/{token}` document written in the booking batch for the personal link, the link page (turn only, like the clinic screen), and «احفظ ملفك» as an upgrade of the anonymous session to email/password (Firebase linkWithCredential).
+- Reminders keep working because an anonymous session has a uid, so `devices/{uid}` subscriptions are unchanged. Rating already hangs off the booking.
+- Publish order agreed: reconciliation first, phone-layout and nav fixes second, this funnel change third as its own publish with its own test.
