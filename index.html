@@ -1660,7 +1660,8 @@ window.PF_ENV=(function(){
     top.appendChild(back); wrap.appendChild(top);
     if(!s.clinic){ wrap.appendChild(el('div','card','<div class="state">مفيش عيادة مرتبطة بحسابك</div><div class="sub">سجّل عيادتك الأول وبعدها هتلاقي اشتراكك هنا.</div>')); host.appendChild(wrap); return; }
     var p=s.period, c=s.clinic.id, cd=code(c,p), sub=s.sub||{}, claim=s.claim||{};
-    var AMOUNT=Number(s.clinic.subscriptionPiastres||0), PER=Number(s.clinic.commissionPiastres||0);
+    var B=s.billing||{};
+    var AMOUNT=Number(B.subscriptionPiastres||0), PER=Number(B.commissionPiastres||0);
     window.__AYA_P={m:AMOUNT,v:PER};
     var freeUntil=(function(m){if(typeof m==='number'&&m>0)return m;var c0=s.clinic.createdAt;if(typeof c0!=='number'||!(c0>0))return 0;var d=new Date(c0+30*86400000);d.setHours(24,0,0,0);return d.getTime();})(s.clinic.freeUntil), inFree=freeUntil>Date.now();
     var st=sub.status||'due', paid=st==='paid';
@@ -1736,11 +1737,12 @@ window.PF_ENV=(function(){
       var p=period();
       return queryClinic(s.uid,s.token).then(function(clinic){
         if(!clinic) return {clinic:null,period:p,token:s.token};
-        return Promise.all([get('clinics/'+clinic.id+'/subscriptions/'+p,s.token),get('clinics/'+clinic.id+'/subscriptionClaims/'+p,s.token),monthBookings(clinic.id,p,s.token)]).then(function(r){
-          var sub=null,claim=null;
+        return Promise.all([get('clinics/'+clinic.id+'/subscriptions/'+p,s.token),get('clinics/'+clinic.id+'/subscriptionClaims/'+p,s.token),monthBookings(clinic.id,p,s.token),get('clinics/'+clinic.id+'/content/billing',s.token)]).then(function(r){
+          var sub=null,claim=null,billing=null;
           if(r[0]&&r[0].fields){sub={};Object.keys(r[0].fields).forEach(function(k){sub[k]=js(r[0].fields[k]);});}
           if(r[1]&&r[1].fields){claim={};Object.keys(r[1].fields).forEach(function(k){claim[k]=js(r[1].fields[k]);});}
-          return {clinic:clinic,period:p,token:s.token,sub:sub,claim:claim,books:(r[2]||[])};
+          if(r[3]&&r[3].fields){billing={};Object.keys(r[3].fields).forEach(function(k){billing[k]=js(r[3].fields[k]);});}
+          return {clinic:clinic,period:p,token:s.token,sub:sub,claim:claim,books:(r[2]||[]),billing:billing};
         });
       });
     }).then(function(state){ render(body,state); })
