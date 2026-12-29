@@ -664,3 +664,13 @@ body:has(.aya-rail-signout) #pf-lang-toggle{display:none!important}
 .doctor-queue .portal-section-heading [data-pf-overdue]{margin:0;padding:0;border:0;background:none;box-shadow:none;font-size:12px}
 .doctor-queue .portal-section-heading [data-pf-overdue] .portal-metric{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--polish-line,#dce3d7);border-radius:999px;padding:4px 10px;font-size:11.5px;min-width:0;background:var(--polish-surface,#fffefa)}
 
+
+/* 2026-12-29 — the directory filter row fits the panel instead of scrolling out of it.
+   At 390 the four chips need 516px inside a 364px box: the row scrolled, the fourth chip was
+   off-screen, and the horizontal scrollbar was drawn along the panel's bottom edge, which is the
+   white bar that looked like it hung off the hero. The panel keeps its padding (3px 2px 5px); the
+   chips keep their labels and take a second line when they do not fit. Shrinking them instead
+   clipped «مفتوح الآن» (needs 83px, gets 73) and «استخدم موقعي» (needs 110, gets 98) at 390. */
+.aya-directory .aya-filter-row{overflow-x:visible;flex-wrap:wrap;row-gap:5px}
+.aya-directory .aya-filter-row :is(.directory-filter,.clinic-button){flex:0 0 auto;max-width:100%;overflow:visible}
+.aya-directory .aya-filter-row .directory-filter select{min-width:0;width:auto}
