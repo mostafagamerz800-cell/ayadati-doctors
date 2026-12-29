@@ -591,3 +591,18 @@ So the port is mechanical for rows 1, 2 and 8 — infrastructure and the directo
 Proof: `tsc --noEmit` clean, build succeeds, the built app boots. The filter's own behaviour needs a live Firestore holding a stale card to prove, which the local pass cannot do — say so rather than implying it was seen working.
 
 Paused here on purpose: rows 3 to 6 wait for the doctor's decision on whether the source becomes the product.
+
+## 2026-12-29 13:06 — patient mail: rules published, app deployed, and the one design call left
+
+**Published.** Deployed rules read back at 92,913 chars, sha256 `c84e2735…` — the backup being patched. After the publish the editor reads 94,193 chars, sha256 `ca5087e6…`, with `patientEmail` in `validBooking`, the token check on the patient create, and the pin on update; no unpublished changes. Backup: `docs/rules/after-2026-12-29-email.rules`.
+
+**Deployed.** A booking carries `patientEmail` when the signed-in patient's address is verified, and leaves it off when it is not. Build `app-ba6f4b6262`, bundle `app-27f77c37c9.js`. **Not yet proven:** that a real verified booking passes the new clause. It is live, and the only affected path is that one; the proof is a throwaway clinic plus a real booking, then cleanup.
+
+**The design call the mail hits next.** The reminders queue (`clinics/{c}/reminders/{bookingId}`) is PII-free by construction — `clinicId`, `patientUid`, `slotAt`, `status`, `createdAt`, and the sender account has no read on bookings at all, which the rules spell out as deliberate. A reminder email needs the patient's name and address, so one of three things must change:
+1. let the sender read the booking that a pending reminder names (scoped read, no list) — one source of truth, but it restores the read the design removed on purpose;
+2. put name and address on the reminder row — PII in the queue the sender reads;
+3. have the app post the booking to the script at booking time and let the script keep the schedule — no Firestore PII, but the reminder depends on that one client call.
+
+Recommended: 1, scoped to a booking that has a pending reminder.
+
+**Draft, not deployed:** `/workspace/drafts/email-script-draft.gs` — the three Arabic messages (confirmation, cancellation, reminder), the `.ics` builder with a one-hour alarm, MailApp sending from the same Apps Script, and a `sendPatientMail` pass written for option 2. It needs adapting to whichever option the doctor picks, and it has never been run.
