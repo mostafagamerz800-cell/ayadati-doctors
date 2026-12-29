@@ -564,3 +564,14 @@ the doctor, not retry this one; repeated failures risk an account lock, which co
 **Do not restore `/preview/` or `/next/`.** They were removed on 2026-12-29 on purpose: two older builds of the app
 were reachable on his own domain, each carrying older defects and older copy. If they ever look "missing", that is
 the intended state.
+
+**Row 2 is ported, on the same branch** (`port/2026-12-29`, `35fbc5a`). Admin stop/activate in the source
+patched `clinics/{id}.status` and deleted the public row on stop, but never rebuilt that row on activate — so a
+clinic stopped and activated again stayed invisible in the directory for good. Now the two paths are explicit:
+stop unpublishes the clinic's doctor cards, deletes `clinicDirectory/{id}`, then writes the flag, so a stopped
+clinic cannot be booked in the gap; activate writes the flag, then rebuilds the row from the clinic document.
+The patch touches the status field only, with no audit field written onto the doctor's own document. Proven with
+`tsc --noEmit` clean, `npm run build` succeeding, and the built app booting to its own sign-in screen.
+
+Row 3 is the subscription screen: mask the InstaPay number, drop the reveal toggle, drop the duplicate
+stop/activate button (`src/components/BillingPage.tsx`).
