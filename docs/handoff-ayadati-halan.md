@@ -653,3 +653,11 @@ Two operational notes:
 - `verificationStatus: pending` gates the public listing only, never booking. A pending clinic is fully usable and bookable by its own staff; it just does not appear in `clinicDirectory` or `doctorDirectory` until it is verified.
 
 Still unproven: the app's own booking screen writing `patientEmail`. The proof above is the rules, not the screen. That needs a real patient booking a listed clinic.
+
+## 2026-12-29 13:40 - test accounts cleared; presence accounts accumulate
+
+Deleted from Firebase Auth: every Dec 27 anonymous account, the seven Dec 28 ones, the five email probe accounts and the five anonymous accounts created during today's rules tests, plus `qa-p2@` and `qa-p3@`.
+
+Not deleted, on purpose: the anonymous account the app creates for its `site-presence` Firebase app instance. The app makes one per visit, so the Auth list grows by roughly one row per visit. These are inert - no email, no clinic, no data - and deleting one mid-session could break presence for a live visitor. A periodic sweep is housekeeping, not a bug fix.
+
+Still there from before today: a handful of Dec 26 anonymous accounts and the gmail test accounts `qa-patient@`, `qa-reuse@` and `speedupmohamed08+patient@`.
