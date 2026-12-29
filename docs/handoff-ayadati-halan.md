@@ -735,3 +735,22 @@ the tier array, the marginal band maths, the monthly minimum, the tier editor an
 the statement are deleted. State bumped to `v: 2` so old localStorage tiers are discarded. Intro and
 plan card rewritten. `vite build` passes; screenshot `/workspace/posters/src-billing-flat-390-v2.png`.
 Not yet shown: the statement with a doctor in it (empty state only so far).
+
+## 2026-12-29 14:40 - live hero to three single-fact lines; billing page in the live shape
+
+LIVE: hero price block is now three lines, one fact each - «245 جنيه في الشهر.» / «أول شهر مجاني.» /
+«و10 جنيه عن كل مريض بيجيلك من الدليل.» - with matching English. Commits `1fd3381` (tail cut) and
+`0d08144` (three lines). Verified on the deployed page at 390; nothing below the hero moved.
+
+SOURCE, item 1 reshaped to the live «الاشتراك والعمولة» shape:
+- `Counts` gained `d`: the directory visits that actually happened. Only `d` carries commission.
+- The statement names the exclusions: visits that did not happen, and visits the clinic booked itself.
+- The محصّل/متأخر tiles, the collect button and the manual-collection note are gone; the month summary
+  is directory visits, commission, total.
+- The plan card is the live card: label «الاشتراك والعمولة», heading «10 ج.م عن كل زيارة تمت من حجز الدليل».
+- Layout bug found and fixed: a long statement line widened the page past the viewport at 390
+  (`min-width:0` on the cards, `overflow-wrap:anywhere` on the statement, `overflow-x:clip` on the page).
+- Proof with numbers: throwaway doctor «د. تجريبي», 22 confirmed, 3 cancelled, 2 no-show, 13 from the
+  directory -> 13 × 10 = 130, + 245 = 375. Screenshots `/workspace/posters/src-billing-numbers-390-v3.png`
+  and `src-billing-statement-390.png`. The numbers are seeded into the page's own storage on the local
+  preview build, not a live clinic.
