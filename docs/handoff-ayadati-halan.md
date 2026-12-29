@@ -772,3 +772,20 @@ Correction to the earlier delta list: the source DOES carry a commission model -
 has a flat 10 EGP per examination (`flat_10_egp_v2`, settled 15 December), with the tiered shape kept
 only as an unused config branch. So the commission mark is not missing from the source; what is missing
 is the directory booking flow stamping it. That makes parity item (b) smaller than I told main.
+
+## 2026-12-29 14:45 - commission only for directory bookings; reminders queue + rules
+
+- `addPilotBooking` takes `viaDirectory`. Commission is stamped only for a directory booking; every
+  other booking is stamped 0, once, at creation. `PublicDirectory.tsx` passes `viaDirectory: true`.
+- The booking batch now also writes `clinics/{id}/reminders/{bookingId}` with the five PII-free
+  fields: clinicId, patientUid, slotAt, status 'pending', createdAt.
+- `firestore.rules` gained a `reminders` block: patient creates their own row, the sender account
+  reads and stamps confirmSentAt/remindSentAt, the patient may set status 'cancelled'. The sender uid
+  is a placeholder (`REPLACE_WITH_MAIL_SENDER_UID`) until an account exists in the pilot project, so
+  the read is closed rather than open. The rules are NOT compiled or published anywhere yet.
+- `vite build` passes.
+
+Still owed for item 2: the end-to-end run. The source's pilot project is `calm-plate-hkm2h` (named
+database `ai-studio-remixremixayadat-...`), which is not the live project. The run needs a throwaway
+clinic and booking there through the app, then a sender pointed at that project with its own machine
+account, and the evidence is the two mails with their .ics files.
