@@ -720,3 +720,18 @@ Delta first pass, live bundle `assets/app-5c25972857.js` vs `/tmp/src-repo`:
 - verified-email lockout fix: `emailVerified` present in source; fix not yet compared - OPEN.
 - filter chips: present in source (PublicDirectory, pilot.css) - restyle not yet compared - OPEN.
 - /preview/ and /next/: not in the source's `public/` - ALREADY ABSENT.
+
+## 2026-12-29 14:35 - live hero price copy + rebuild item 1 (flat billing)
+
+LIVE (approved by the doctor through main, published): the landing hero price block now reads
+«245 جنيه في الشهر، وأول شهر مجاني.» / «و10 جنيه عن كل مريض بيجيلك من الدليل، ولو مجاش مفيش حاجة.»
+in place of the long sentence, with English translations added for both lines (the language switch
+walks text nodes). Commit `3702c42`. Verified on the deployed page: 245 appears 15 times, 249 zero,
+hero layout unchanged. The long sentence stays in the FAQ and its structured data by instruction.
+
+REBUILD ITEM 1 (source only, nothing published): `BillingPage.tsx` moved to the flat model.
+`bill(visits)` returns `{visits, commission, total}` with `MONTHLY_EGP = 245` and `PER_VISIT_EGP = 10`;
+the tier array, the marginal band maths, the monthly minimum, the tier editor and the band lines in
+the statement are deleted. State bumped to `v: 2` so old localStorage tiers are discarded. Intro and
+plan card rewritten. `vite build` passes; screenshot `/workspace/posters/src-billing-flat-390-v2.png`.
+Not yet shown: the statement with a doctor in it (empty state only so far).
