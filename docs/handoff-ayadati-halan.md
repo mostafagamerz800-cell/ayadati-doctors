@@ -814,3 +814,12 @@ account, and the evidence is the two mails with their .ics files.
 - `pushMessages` and `pushReminders` both read the clinic from the script property `PUSH_CLINIC`, which still named a retired demo clinic (`clinic-4rot386rvs`), then dropped every row from another clinic. `pushMessages` now takes the clinic from the alert row itself; `pushReminders` falls back to `clinic-f84r64g0eq`. The stale property is still there and should be removed or repointed when the properties screen allows editing.
 - `pushMessages` runs green over the pilot clinic's queue. No notification has reached a device yet: the cloud browser refuses notification permission, so no real subscription can be created from here. The first device that presses «فعّل الإشعارات» on the dashboard proves the last mile.
 - Sender: `PUSH_URL` is the Cloudflare worker `https://ayadati-push.mostafagamerz800.workers.dev/push`, authorised by the `PUSH_TOKEN` property; the client subscribes with the VAPID key baked into the bundle and stores the subscription at `devices/{uid}/tokens/{deviceId}`.
+
+## 2026-12-29 — phone-width defects he found on the directory page
+
+Measured on the live page in a phone-sized frame (352px and 390px):
+- `.sidebar-toggle` («القائمة», the three-line button) sits at x 336–376 on a 352px viewport, so part of it is off-screen, and clicking it changes nothing: no drawer, no aria-expanded, no DOM change. The control is dead on this page.
+- The gold «دليل الأطباء» kicker (`.aya-panel-kicker`) is clipped at the hero's edge; the search and filter cards overhang the hero on both sides; the wordmark crowds the bell and theme buttons.
+- The doctor card's avatar (`.dir-avatar`) renders «ما» instead of initials; the hours line has a stray character.
+- «واجهة العيادة» comes from the portal switcher in `src/components/SecurePortals.tsx:309`, drawn for every signed-in user with no role check. He is signed in as a patient and must not be offered it.
+- Order agreed with main: reconcile landing page and bundle first (nothing can be published until then), then these fixes, publish once, verify at phone width.
