@@ -575,3 +575,13 @@ The patch touches the status field only, with no audit field written onto the do
 
 Row 3 is the subscription screen: mask the InstaPay number, drop the reveal toggle, drop the duplicate
 stop/activate button (`src/components/BillingPage.tsx`).
+
+**Row 3 has nothing to port, and that is the important finding.** The map's row 3 says "mask the InstaPay number, drop the reveal toggle and the duplicate stop/activate button" with `BillingPage.tsx` as its source home. Measured against the source: there is no subscription screen there at all. No «اشتراكك», no InstaPay number beyond a `paymentMethods: ['Cash','InstaPay','Vodafone Cash']` list, no reveal toggle, no stop/activate button. The source's billing page is a per-doctor statement, a different screen.
+
+The same check on the rows after it says the map's "source home" column names where a change *would* live if the feature existed:
+- Row 4, patient reschedule: absent. `updatePilotBooking(id, {status, turn})` cannot change a slot, and there is no reschedule path anywhere in `src`. The only trace is a WhatsApp template string.
+- Row 5, multi-clinic switcher: absent. `myClinicRequest()` returns a single clinic per account, and no screen lists a doctor's clinics.
+- Row 6, accounting across the clinics a doctor owns: `BillingPage.tsx` totals per doctor, not across clinics.
+- Row 8, the directory filter that drops a doctor card whose clinic is gone: this one is real. `PublicDirectory.tsx` reads `listDirectory()` (the `clinicDirectory` collection) and already carries a `clinicId` per entry.
+
+So the port is mechanical for rows 1, 2 and 8 — infrastructure and the directory — and rows 3 through 6 are new builds inside the source app, not ports of existing code. That changes the shape of the plan: the source is an earlier, simpler app, and "switch to the ported build" would mean rebuilding several features the live bundle has had for days, then walking the live site against it.
