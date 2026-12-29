@@ -585,3 +585,9 @@ The same check on the rows after it says the map's "source home" column names wh
 - Row 8, the directory filter that drops a doctor card whose clinic is gone: this one is real. `PublicDirectory.tsx` reads `listDirectory()` (the `clinicDirectory` collection) and already carries a `clinicId` per entry.
 
 So the port is mechanical for rows 1, 2 and 8 — infrastructure and the directory — and rows 3 through 6 are new builds inside the source app, not ports of existing code. That changes the shape of the plan: the source is an earlier, simpler app, and "switch to the ported build" would mean rebuilding several features the live bundle has had for days, then walking the live site against it.
+
+**Row 8 is ported** (`port/2026-12-29`, `2cae199`). The source's public list reads the doctor cards, and a card can outlive its clinic — the clinic document is deleted, the directory row stays, and a patient opens a card that leads to a dead clinic. Each card is now checked against its own `clinics/{clinicId}` document before it is shown, one read per distinct clinic rather than one per card. A read that fails keeps the card: one bad request is not proof the clinic is gone, and hiding a real clinic is worse than showing a stale card until the next load.
+
+Proof: `tsc --noEmit` clean, build succeeds, the built app boots. The filter's own behaviour needs a live Firestore holding a stale card to prove, which the local pass cannot do — say so rather than implying it was seen working.
+
+Paused here on purpose: rows 3 to 6 wait for the doctor's decision on whether the source becomes the product.
