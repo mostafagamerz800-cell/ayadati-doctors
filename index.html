@@ -1670,7 +1670,7 @@ window.PF_ENV=(function(){
       var paidTotal=(typeof sub.amountPiastres==='number'?sub.amountPiastres:(sysPP+commPP));
       state.innerHTML='<div class="paid">✓ تم الدفع</div><div class="sub">إيصال رقم '+cd+'</div>'
         +'<div class="kv"><span>اشتراك النظام</span><b>'+(inFree?'مجاني':money(AMOUNT)+' ج.م')+'</b></div>'
-        +'<div class="kv"><span>عمولة الدليل · '+commNP+' زيارة مؤكدة من الدليل × 10 ج.م</span><b>'+money(commPP)+' ج.م</b></div>'
+        +'<div class="kv"><span>عمولة الدليل · '+commNP+' زيارة تمت من الدليل × 10 ج.م</span><b>'+money(commPP)+' ج.م</b></div>'
         +'<div class="kv"><span><b>الإجمالي المدفوع</b></span><b>'+money(paidTotal)+' ج.م</b></div>';
       var kv=el('div',null,'');
       kv.innerHTML='<div class="kv"><span>رقم الإيصال</span><b style="direction:ltr">'+cd+'</b></div>'
@@ -1687,7 +1687,7 @@ window.PF_ENV=(function(){
     var stmt=el('div','card','');
     stmt.appendChild(el('div','lbl','قيمة الشهر'));
     var l1=el('div','kv'); l1.innerHTML='<span>اشتراك النظام</span><b>'+(inFree?'مجاني':money(AMOUNT)+' ج.م')+'</b>';
-    var l2=el('div','kv'); l2.innerHTML='<span>عمولة الدليل · '+commN+' زيارة مؤكدة من الدليل × 10 ج.م</span><b>'+money(commPiastres)+' ج.م</b>';
+    var l2=el('div','kv'); l2.innerHTML='<span>عمولة الدليل · '+commN+' زيارة تمت من الدليل × 10 ج.م</span><b>'+money(commPiastres)+' ج.م</b>';
     var l3=el('div','kv'); l3.innerHTML='<span><b>الإجمالي</b></span><b>'+money(sysPiastres+commPiastres)+' ج.م</b>';
     stmt.appendChild(l1); stmt.appendChild(l2); stmt.appendChild(l3);
     stmt.appendChild(el('div','note','دفعة واحدة بالكود اللي تحت، والشهر الأول مجاني بالكامل.'));
