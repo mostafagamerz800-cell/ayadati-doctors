@@ -146,6 +146,20 @@
       .catch(function () { mark(false); });
   }
 
+  // A shop window for the look only. It is reachable only when there is no clinic
+  // token at all, so a real clinic link can never draw sample numbers.
+  if (!token && params.get('demo') === '1') {
+    render({
+      clinicName: 'عيادة د. مصطفى المعلم',
+      current: 12,
+      next: [13, 14, 15, 16],
+      note: 'عرض تجريبي للشكل فقط',
+    });
+    elState.textContent = 'عرض تجريبي';
+    elDot.className = '';
+    return;
+  }
+
   if (!token) {
     elCurrent.textContent = 'الشاشة غير مهيّأة';
     elCurrent.className = 'empty';
