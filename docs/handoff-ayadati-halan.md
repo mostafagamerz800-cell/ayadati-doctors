@@ -823,3 +823,11 @@ Measured on the live page in a phone-sized frame (352px and 390px):
 - The doctor card's avatar (`.dir-avatar`) renders «ما» instead of initials; the hours line has a stray character.
 - «واجهة العيادة» comes from the portal switcher in `src/components/SecurePortals.tsx:309`, drawn for every signed-in user with no role check. He is signed in as a patient and must not be offered it.
 - Order agreed with main: reconcile landing page and bundle first (nothing can be published until then), then these fixes, publish once, verify at phone width.
+
+## 2026-12-29 — patient shell audit (nav leaks)
+
+The live bundle builds one nav (`aya-app-chrome`) from role flags: `f = doctor || receptionist`, `a` = clinic owner, `o` = admin.
+- Main bar for a patient: الأطباء، حجوزاتي، الرسائل، الإعدادات — correct.
+- «المزيد» list for a patient leaks: «عياداتك» and «فريق الاستقبال» and «محاسبة العيادة» and «فواتير الأطباء» (all gated only on owner, so a patient who owns a clinic sees them), plus «واجهة العيادة» which has **no condition at all** and is shown to every signed-in user.
+- His «اشتراك» tab is most likely «فواتير الأطباء» (#/billing) from that owner block, i.e. his patient account is also the owner of the test clinic. Fix: decide the patient branch first and add the owner/staff blocks only for doctor and receptionist, and delete the unconditional «واجهة العيادة» entry.
+- Nav avatar initials are computed correctly (first letter of the first two words); the «ما» he saw is the doctor card's avatar on the directory page.
