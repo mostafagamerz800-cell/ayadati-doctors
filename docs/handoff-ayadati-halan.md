@@ -699,3 +699,24 @@ Still open, deliberately untouched:
 - `checkBookings` and its ten-minute trigger still point at the demo project (`ayadati-halan`, `pilot-clinic-1`, demo API key) and mail `speedupmohamed08@gmail.com`. It has never seen a live booking. Repointing or retiring it is its own change.
 - `pushReminders` failed at 1:59:19 PM («تعذّر إكمالها»); worth a look when the mail work is settled.
 - Cancelled and changed bookings are not mailed yet: the cancellation path deletes the queue row, so the sender never sees it. Needs a rule line letting patient or staff set status to cancelled/changed, plus the two branches in the sender.
+
+## 2026-12-29 14:20 - rebuild slice 1 (subscription card) + delta first pass
+
+Card built in the source (not published anywhere): `src/components/SubscriptionCard.tsx` renders the
+doctor's card on the flat model - free first month, then 245 a month, then 10 for each visit that
+attended and came through the directory - with the wording recovered from the live bundle. No tiers.
+States: free (with end date), paid, unknown-start. `.bill-free-line` bold rule added to `billing.css`.
+Preview entry `subscription-preview.html` + `src/preview-subscription.tsx` render the card alone at
+390 without a login (preview only, not a route in the app). `vite build` passes.
+Screenshots: `/workspace/posters/src-subscription-card-390.png`, `...-paid.png`.
+
+Delta first pass, live bundle `assets/app-5c25972857.js` vs `/tmp/src-repo`:
+- patient email: source has no sender, no trigger, no reminders write at all - LACKS.
+- tiered billing model (50/150 bands, monthly minimum): still in `BillingPage.tsx` - OLD FORM, must go.
+- price 245: absent from the source's copy - LACKS (only the new card has it).
+- multi-clinic: source has one global `clinicId` in `pilotBackend.ts` - older form, no switcher.
+- directory live filter: no `status === 'live'` gate found in source - LACKS (unconfirmed).
+- «تم الكشف»: present in source (SecurePortals, DashboardScreen, pilotBackend) - form not yet compared.
+- verified-email lockout fix: `emailVerified` present in source; fix not yet compared - OPEN.
+- filter chips: present in source (PublicDirectory, pilot.css) - restyle not yet compared - OPEN.
+- /preview/ and /next/: not in the source's `public/` - ALREADY ABSENT.
