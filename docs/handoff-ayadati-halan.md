@@ -789,3 +789,11 @@ Still owed for item 2: the end-to-end run. The source's pilot project is `calm-p
 database `ai-studio-remixremixayadat-...`), which is not the live project. The run needs a throwaway
 clinic and booking there through the app, then a sender pointed at that project with its own machine
 account, and the evidence is the two mails with their .ics files.
+
+## 2026-12-29 — alert mail: the send was missing; display screen next
+
+- Live `checkBookings` (project `1zitU4qLrAYXl2jyvquIKVcheFPZ8Pr5d-gYLyHQ-M3KVktUdnhmw3gNS`) did **not** send any mail. It signed in, queried `alerts` for `status == 'new'`, filtered to `CLINIC` (`clinic-f84r64g0eq`), built a list of times, wrote `LAST_TS`, and returned. No send call existed anywhere in the project.
+- Added the send to `checkBookings`: recipient read from `clinics/{CLINIC}/content/alerts` field `email`, fallback `TO`; `msMail_` with subject `حجز جديد في عيادتك` and the booking times in Cairo time. Saved in the live project.
+- Proof not yet obtained: the queue's only document belongs to `clinic-usa0xdgsg0`, which the `CLINIC` filter drops, and the alert account cannot create an `alerts` document (write refused). Console Add-document, anonymous auth from outside the site, and the Firestore REST write were all refused earlier for the same reason. No test document was created; the `alerts` collection still holds its four original documents.
+- Remaining proof path (approved, deferred): create a temporary patient account, book on `clinic-f84r64g0eq` through the app, confirm the mail reaches the clinic address, then delete the patient, the booking and the alert and read all three back.
+- Display screen (next work item, not started): a TV view per clinic at a tokenised link, showing turn numbers only (no patient names), live updates, degrading to the last known state when the connection drops, with copy-link and regenerate-token controls on the doctor's screen. Public read path must not expose patient data: publish only the turn counters to a clinic-scoped public document, written when the doctor advances the queue.
