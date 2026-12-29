@@ -661,3 +661,22 @@ Deleted from Firebase Auth: every Dec 27 anonymous account, the seven Dec 28 one
 Not deleted, on purpose: the anonymous account the app creates for its `site-presence` Firebase app instance. The app makes one per visit, so the Auth list grows by roughly one row per visit. These are inert - no email, no clinic, no data - and deleting one mid-session could break presence for a live visitor. A periodic sweep is housekeeping, not a bug fix.
 
 Still there from before today: a handful of Dec 26 anonymous accounts and the gmail test accounts `qa-patient@`, `qa-reuse@` and `speedupmohamed08+patient@`.
+
+## 2026-12-29 13:43 - sender rules published; mail sender not deployed yet
+
+Published two lines, verified by reload:
+- `allow get: if sender();` on `clinics/{c}/bookings/{id}` - get by id only, never list.
+- `allow delete: if sender();` on `/reminders/{bookingId}`.
+
+Deployed rules length 94,417 (was 94,191), sha256 `eed43432c7805d48af3b8cb5d3d8899fbe91a34671bb55c6928acc1bd26184bc`. Pre-change hash `56a80e69b6c568b129216fdf4507296a9c7fb368f4b254a9ba6b770b9beb2e1f`, length 94,191. The prior version is also in the console Rules history.
+
+Answer to the five-field question: the reminders rule does not need widening for cancelled/changed. `status` is a free string, `slotAt` is already allowed, and the sender's update rule lets it write any status. What is missing is a rule letting the *patient or staff* update the row to `cancelled` (or `changed` plus a new `slotAt`): today only the sender may update. That is one line on the same five fields, so it is not a PII decision. `docs/mail/mail-sender.gs` still handles only `pending` -> confirmation and `confirmed` -> reminder; the cancelled/changed branches are not written yet.
+
+Blocker found while trying to deploy, and it is bigger than the script:
+- The live Apps Script project (`مشروع بلا عنوان`, one file `الرمز.gs`, 32,143 chars) points at the OLD project: `PROJECT = 'ayadati-halan'`, `API_KEY = 'AIzaSyCvpYceCYfQr7JEz_mpef_Y7WWiTk1iXQ0'`, `CLINIC = 'pilot-clinic-1'`. Nothing in it points at `ayadati-halan-site`. Its ten-minute trigger runs `checkBookings` against the demo project, so it cannot see a live booking.
+- The live rules pin the sender to uid `biNK6Bi83VMqGzRDyiOt472rtx92`. That uid does not appear in the live project's Auth list, and no account with an `alerts@` address is listed either.
+- The script's existing `ALERT_PW` property is therefore likely the demo account's password, not the live sender's.
+
+So the next step is a decision, not code: either create the sender account in the live project (a new uid, so the two `sender()` lines change with it) or find that the existing alerts account belongs to the live project under a different uid. Until one of those is settled, no mail can be sent from the live project at all.
+
+The rules work and the seeded test were cleaned up in the same run: the reminder row, the throwaway clinic `clinic-qeb96bxfcg` and the test account are deleted. Public directory still holds one clinic.
