@@ -807,3 +807,10 @@ account, and the evidence is the two mails with their .ics files.
 - TV page shipped standalone at `screen.html` (noindex), reading `screens/{token}` = {clinicName, current, next[], note}. Polls every 5s, keeps the last state on failure, Arabic-Indic digits, no patient data on the path. It shows «غير متصل» until the app writes that document.
 - Still missing for the screen: the app writes `screens/{token}` on queue changes, a rule for public read of that document, and the dashboard card (open, copy, regenerate).
 - Screen look, approved by him (via Abdelrahman, «اه تمام»): one large current turn in Western digits, the clinic name in the corner, and «تمنياتنا لك بالشفاء العاجل» where the next-turn cards were. The `screens/{token}` document therefore only needs `clinicName` and `current`.
+
+## 2026-12-29 night — push notifications: two fatal bugs fixed
+
+- `pushMessages` filtered the alerts queue on `kind == 'message'`, but a booking alert carries no `kind` field, so no new booking could ever produce a notification. Filter removed.
+- `pushMessages` and `pushReminders` both read the clinic from the script property `PUSH_CLINIC`, which still named a retired demo clinic (`clinic-4rot386rvs`), then dropped every row from another clinic. `pushMessages` now takes the clinic from the alert row itself; `pushReminders` falls back to `clinic-f84r64g0eq`. The stale property is still there and should be removed or repointed when the properties screen allows editing.
+- `pushMessages` runs green over the pilot clinic's queue. No notification has reached a device yet: the cloud browser refuses notification permission, so no real subscription can be created from here. The first device that presses «فعّل الإشعارات» on the dashboard proves the last mile.
+- Sender: `PUSH_URL` is the Cloudflare worker `https://ayadati-push.mostafagamerz800.workers.dev/push`, authorised by the `PUSH_TOKEN` property; the client subscribes with the VAPID key baked into the bundle and stores the subscription at `devices/{uid}/tokens/{deviceId}`.
