@@ -308,7 +308,9 @@ window.PF_ENV=(function(){
     var key = clinics.map(function (c) { return c.id + ':' + c.label; }).join('|') + '@' + activeId;
     if (key === lastKey) return;
     lastKey = key;
-    btn.querySelector('.clinic-switch-name').textContent = activeName || 'عيادتك';
+    var activeLabel = activeName || 'عيادتك';
+    for (var ai = 0; ai < clinics.length; ai++) { if (clinics[ai].id === activeId) { activeLabel = clinics[ai].label; break; } }
+    btn.querySelector('.clinic-switch-name').textContent = activeLabel;
     while (list.firstChild) list.removeChild(list.firstChild);
     clinics.forEach(function (c) {
       var item = make('button');
