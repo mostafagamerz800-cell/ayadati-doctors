@@ -531,3 +531,22 @@ Verified live: the landing at 390 and 1440, and all three URLs now contain «249
 /next/ 8). **Not verified:** the doctor's own billing screen, which sits behind sign-in — the saved session on the
 browser config had expired, so the route fell back to the sign-in page. The sentence there is the one now live in
 the bundle; capture it next run by signing in with the admin login in the vault.
+
+## 2026-12-29 12:47 — the two old builds are gone, and why the billing screen is still unseen
+
+**Removed.** `/preview/` and `/next/` were older builds of the same app still served at 200 on the domain. Nothing
+in the deployment pointed at them: the root page linked to neither, `sitemap.xml` lists only `/` and
+`/landing.html`, no redirect or meta refresh targeted them, and `preview/sw.js` cached nothing. They were deleted
+rather than re-patched, because an old build carries old defects and old copy by definition. Both now return 404
+and the root still returns 200. What it touches: any URL someone saved or shared to `/preview/` or `/next/` now
+404s (the intent), and `preview/calculators.html`, which nothing in the app or landing linked to, went with them.
+A browser that visited `/preview/` before may keep its worker registered until it next loads the site; that worker
+caches nothing, so it cannot serve a stale app.
+
+**The billing screen is still unseen, and the reason is the account, not the fill.** The vault fill worked twice
+against the live sign-in form: it filled the email and password fields and the browser accepted the input. The
+admin login (`Ayadati Admin — لوحة الإدارة`) was then rejected by the doctor portal with the generic
+«تعذّر إكمال العملية». The QA doctor login (`Ayadati QA doctor 2026-12-25 (throwaway)`) authenticated fine and the
+app answered «الصلاحية الحالية لحسابك هي بوابة المريض» — that account is a patient now. So there is no doctor
+account in the vault to sign in with, and the doctor's «اشتراكك» screen cannot be reached until one is added:
+either the doctor's own login in the vault, or he signs in once on the browser.
