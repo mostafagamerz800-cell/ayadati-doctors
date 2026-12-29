@@ -404,3 +404,29 @@ counter is untouched.
 
 The console's phantom row for `clinic-4rot386rvs` is separate and harmless: the console list renders a row while the
 document reports "does not exist". REST says `clinics` holds one document. The app never reads that list.
+
+## 2026-12-29 05:45 — the walk-in file collision, the bar label, and a cleanup lesson
+
+**The bug that mattered.** «تم الكشف» looked dead on an arrived booking. It was not dead, it was aiming at
+the wrong file: the visit path keys the patient file by `patientUid` and falls back to `createdBy` when there
+is none. A booking the clinic adds has no patientUid and its `createdBy` is the doctor's own uid, so every
+walk-in opened the doctor's file and a saved visit was filed under the doctor. Two walk-in patients would have
+shared one medical file. Fixed in `assets/app-*.js` (build `app-d065975ebf`): a booking without a patientUid
+is keyed `clinic-<bookingId>`, one file per walk-in. No rules change needed - the file rules only require the
+document id to equal the path segment. Proven: «تم الكشف» now opens the visit sheet, a saved diagnosis landed
+in `files/clinic-<bookingId>/visits/<id>` with the booking id, and the booking moved to `done`.
+
+**Still open by design, not by bug.** A clinic-added booking has no patient identity at all, so anything keyed
+to the patient - messages, reminders, follow-up, patient history - cannot address a walk-in. The audit of every
+`createdBy` use in the bundle is in the 2026-12-29 report; the short version: three patient-side reads and the
+message-thread builder treat `createdBy` as the patient, and for a walk-in that is the doctor. Fixing it means
+giving the booking an identity at creation and teaching the readers about it.
+
+**The clinic bar.** The dropdown rows already used the branch label; the button painted the bare clinic name, so
+an owner with two branches saw his own name on the button. `index.html` now paints the active branch's label.
+Proven with a two-branch owner: «فرعان تجربة · فرع ثاني» on the button, both branches distinguishable in the list.
+
+**Lesson: the console's document view is not evidence after a delete.** A test clinic reported "This document does
+not exist" in the console while the document was alive and still listed in the owner's bar. From now on, deletions
+are verified with the app's own query (`window.__ownedClinics()`, the public directory, a signed-in read), and the
+console is only used to perform the delete.
