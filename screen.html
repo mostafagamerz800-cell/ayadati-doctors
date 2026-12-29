@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>شاشة العيادة | عيادتي حالًا</title>
+<style>
+  :root {
+    --bg: #0d2b25;
+    --card: #123a32;
+    --ink: #f4efe2;
+    --dim: #9db3ac;
+    --gold: #e9c46a;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2.2vh 3vw;
+    font-size: clamp(16px, 2.2vh, 30px);
+    color: var(--dim);
+  }
+  header b { color: var(--ink); font-weight: 600; }
+  #dot { display: inline-block; width: .7em; height: .7em; border-radius: 50%; background: #5fd08a; margin-inline-start: .5em; vertical-align: middle; }
+  #dot.off { background: #d0665f; }
+  main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; padding: 0 3vw 4vh; }
+  .label { font-size: clamp(18px, 3vh, 42px); color: var(--dim); letter-spacing: .04em; }
+  #current {
+    font-size: clamp(120px, 34vh, 460px);
+    line-height: .9;
+    font-weight: 700;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+  #current.empty { color: var(--dim); font-size: clamp(48px, 10vh, 140px); font-weight: 600; }
+  .next { display: flex; gap: 2.5vw; flex-wrap: wrap; justify-content: center; margin-top: 2vh; }
+  .next div {
+    background: var(--card);
+    border-radius: 1.2vh;
+    padding: 1.4vh 3vw;
+    font-size: clamp(28px, 7vh, 96px);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    min-width: 3.2em;
+    text-align: center;
+  }
+  .next div span { display: block; font-size: clamp(12px, 1.6vh, 20px); color: var(--dim); font-weight: 400; margin-bottom: .4vh; }
+  footer { padding: 0 3vw 2.4vh; text-align: center; color: var(--dim); font-size: clamp(12px, 1.6vh, 20px); min-height: 3vh; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <div><b id="clinic">عيادة</b></div>
+  <div id="status"><span id="state">جارٍ التحميل</span><span id="dot" class="off"></span></div>
+</header>
+<main>
+  <div class="label">الدور الحالي</div>
+  <div id="current" class="empty">—</div>
+  <div class="label" id="nextLabel">التالي</div>
+  <div class="next" id="next"></div>
+</main>
+<footer id="foot"></footer>
+
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var token = (params.get('t') || '').trim();
+  var key = 'AIzaSyD8ugMGKT2gZ2tOBvIKHim7R-FwLaU0Xo';
+  var project = 'ayadati-halan-site';
+  var url = 'https://firestore.googleapis.com/v1/projects/' + project +
+    '/databases/(default)/documents/screens/' + encodeURIComponent(token) + '?key=' + key;
+
+  var elClinic = document.getElementById('clinic');
+  var elCurrent = document.getElementById('current');
+  var elNext = document.getElementById('next');
+  var elNextLabel = document.getElementById('nextLabel');
+  var elState = document.getElementById('state');
+  var elDot = document.getElementById('dot');
+  var elFoot = document.getElementById('foot');
+  var last = null;
+
+  function arabicNumber(n) {
+    // Arabic-Indic digits, the way the clinic counts.
+    return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+  }
+
+  function render(data) {
+    if (!data) return;
+    last = data;
+    if (data.clinicName) elClinic.textContent = data.clinicName;
+    var current = data.current;
+    if (current === null || current === undefined) {
+      elCurrent.textContent = 'لا يوجد دور';
+      elCurrent.className = 'empty';
+    } else {
+      elCurrent.textContent = arabicNumber(current);
+      elCurrent.className = '';
+    }
+    var next = Array.isArray(data.next) ? data.next.filter(function (n) { return n !== null && n !== undefined; }) : [];
+    elNext.innerHTML = '';
+    elNextLabel.className = next.length ? 'label' : 'label hidden';
+    next.forEach(function (n) {
+      var d = document.createElement('div');
+      var s = document.createElement('span');
+      s.textContent = 'التالي';
+      d.appendChild(s);
+      d.appendChild(document.createTextNode(arabicNumber(n)));
+      elNext.appendChild(d);
+    });
+    elFoot.textContent = data.note || '';
+  }
+
+  function mark(ok) {
+    elDot.className = ok ? '' : 'off';
+    elState.textContent = ok ? 'مباشر' : (last ? 'آخر تحديث' : 'غير متصل');
+  }
+
+  function fetchOnce() {
+    return fetch(url, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (doc) {
+        var f = doc.fields || {};
+        var data = {
+          clinicName: f.clinicName ? f.clinicName.stringValue : '',
+          current: f.current && f.current.integerValue !== undefined ? Number(f.current.integerValue) : null,
+          next: f.next && f.next.arrayValue && f.next.arrayValue.values
+            ? f.next.arrayValue.values.map(function (v) { return Number(v.integerValue); })
+            : [],
+          note: f.note ? f.note.stringValue : '',
+        };
+        render(data);
+        mark(true);
+      })
+      .catch(function () { mark(false); });
+  }
+
+  if (!token) {
+    elCurrent.textContent = 'الشاشة غير مهيّأة';
+    elCurrent.className = 'empty';
+    elState.textContent = 'لا يوجد رمز';
+    return;
+  }
+
+  fetchOnce();
+  setInterval(fetchOnce, 5000);
+})();
+</script>
+</body>
+</html>
