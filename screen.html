@@ -44,18 +44,17 @@
     font-variant-numeric: tabular-nums;
   }
   #current.empty { color: var(--dim); font-size: clamp(48px, 10vh, 140px); font-weight: 600; }
-  .next { display: flex; gap: 2.5vw; flex-wrap: wrap; justify-content: center; margin-top: 2vh; }
-  .next div {
+  #wish {
+    margin: 3vh 0 0;
+    padding: 1.6vh 4vw;
+    border-radius: 1.4vh;
     background: var(--card);
-    border-radius: 1.2vh;
-    padding: 1.4vh 3vw;
-    font-size: clamp(28px, 7vh, 96px);
+    color: var(--ink);
+    font-size: clamp(22px, 4.4vh, 64px);
     font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    min-width: 3.2em;
+    letter-spacing: .01em;
     text-align: center;
   }
-  .next div span { display: block; font-size: clamp(12px, 1.6vh, 20px); color: var(--dim); font-weight: 400; margin-bottom: .4vh; }
   footer { padding: 0 3vw 2.4vh; text-align: center; color: var(--dim); font-size: clamp(12px, 1.6vh, 20px); min-height: 3vh; }
   .hidden { display: none; }
 </style>
@@ -68,8 +67,7 @@
 <main>
   <div class="label">الدور الحالي</div>
   <div id="current" class="empty">—</div>
-  <div class="label" id="nextLabel">التالي</div>
-  <div class="next" id="next"></div>
+  <p id="wish">تمنياتنا لك بالشفاء العاجل</p>
 </main>
 <footer id="foot"></footer>
 
@@ -84,16 +82,13 @@
 
   var elClinic = document.getElementById('clinic');
   var elCurrent = document.getElementById('current');
-  var elNext = document.getElementById('next');
-  var elNextLabel = document.getElementById('nextLabel');
   var elState = document.getElementById('state');
   var elDot = document.getElementById('dot');
   var elFoot = document.getElementById('foot');
   var last = null;
 
-  function arabicNumber(n) {
-    // Arabic-Indic digits, the way the clinic counts.
-    return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+  function turnText(n) {
+    return String(n);
   }
 
   function render(data) {
@@ -105,20 +100,9 @@
       elCurrent.textContent = 'لا يوجد دور';
       elCurrent.className = 'empty';
     } else {
-      elCurrent.textContent = arabicNumber(current);
+      elCurrent.textContent = turnText(current);
       elCurrent.className = '';
     }
-    var next = Array.isArray(data.next) ? data.next.filter(function (n) { return n !== null && n !== undefined; }) : [];
-    elNext.innerHTML = '';
-    elNextLabel.className = next.length ? 'label' : 'label hidden';
-    next.forEach(function (n) {
-      var d = document.createElement('div');
-      var s = document.createElement('span');
-      s.textContent = 'التالي';
-      d.appendChild(s);
-      d.appendChild(document.createTextNode(arabicNumber(n)));
-      elNext.appendChild(d);
-    });
     elFoot.textContent = data.note || '';
   }
 
@@ -135,9 +119,6 @@
         var data = {
           clinicName: f.clinicName ? f.clinicName.stringValue : '',
           current: f.current && f.current.integerValue !== undefined ? Number(f.current.integerValue) : null,
-          next: f.next && f.next.arrayValue && f.next.arrayValue.values
-            ? f.next.arrayValue.values.map(function (v) { return Number(v.integerValue); })
-            : [],
           note: f.note ? f.note.stringValue : '',
         };
         render(data);
@@ -152,7 +133,6 @@
     render({
       clinicName: 'عيادة د. مصطفى المعلم',
       current: 12,
-      next: [13, 14, 15, 16],
       note: 'عرض تجريبي للشكل فقط',
     });
     elState.textContent = 'عرض تجريبي';
