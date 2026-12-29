@@ -89,7 +89,7 @@ window.PF_ENV=(function(){
         window.addEventListener('error',function(event){if(isApp()&&!finished&&event.target===window)window.__clinicBoot.fail()});
       })();
     </script>
-    <script type="module" crossorigin src="/assets/app-5c25972857.js"></script>
+    <script type="module" crossorigin src="/assets/app-33c57e374b.js"></script>
     <script id="aya-portal-ar-js">
 (function(){
   function inPortal(){ try { return !!(document.querySelector('main.admin-app, .portal-layout, .aya-rail-signout')); } catch(e){ return false; } }
@@ -182,7 +182,7 @@ window.PF_ENV=(function(){
 
     <section class="marketing-directory" aria-labelledby="directory-title" data-reveal>
       <div class="directory-copy">
-        <p class="directory-eyebrow">بعد التسجيل</p>
+        <p class="directory-eyebrow">بعد التوثيق</p>
         <h2 id="directory-title">تظهر عيادتك في دليل المرضى</h2>
         <p>سجّل عيادتك، ووثّقها برقم القيد في النقابة وصورة الكارنيه، وبعد الموافقة تظهر في دليل الأطباء. يفتح المريض الدليل دون حساب، ويبحث بالاسم أو التخصص أو المنطقة، ويطّلع على التخصص والعنوان والمواعيد، ويحجز من البطاقة نفسها.</p>
         <p class="directory-note">ليس وعدًا بالمرضى. الوعد أن تظهر عيادتك في الدليل، والدليل ما زال في بدايته.</p>
@@ -768,7 +768,7 @@ window.PF_ENV=(function(){
     "يختار المريض من مواعيدك المتاحة، ولا يظهر الموعد المحجوز لغيره.":"Patients pick from the slots you have open, and a booked slot is no longer offered to anyone else.", "شاشة للاستقبال وطابور مباشر":"A screen for reception and a live queue",
     "تضيف فريق الاستقبال إلى عيادتك، ويدخل كل موظف بحسابه. يُحدَّث الوصول والدور في الطابور نفسه.":"Add your reception team to the clinic, each signing in with their own account. Arrivals and turns update on the same queue.", "الإلغاء وعدم الحضور":"Cancellations and no-shows",
     "يُتاح الموعد إذا أُلغي، أو أكّد الاستقبال الوصول، أو انقضى وقته. ويُسجَّل عدم الحضور بشكل منفصل.":"A slot is released when it is cancelled, when reception confirms the visit, or when its time has passed. A no-show is recorded separately.", "أكثر من عيادة من حساب واحد":"More than one clinic from a single account",
-    "تنتقل بين فروعك دون تسجيل خروج ودخول. لكل فرع طابوره واستقباله، وتظهر الإجماليات معًا.":"Move between your branches without signing out and back in. Each branch has its own queue and reception, and the totals appear together.", "بعد التسجيل":"After you register",
+    "تنتقل بين فروعك دون تسجيل خروج ودخول. لكل فرع طابوره واستقباله، وتظهر الإجماليات معًا.":"Move between your branches without signing out and back in. Each branch has its own queue and reception, and the totals appear together.", "بعد التوثيق":"After verification",
     "تظهر عيادتك في دليل المرضى":"Your clinic appears in the patient directory", "سجّل عيادتك، ووثّقها برقم القيد في النقابة وصورة الكارنيه، وبعد الموافقة تظهر في دليل الأطباء. يفتح المريض الدليل دون حساب، ويبحث بالاسم أو التخصص أو المنطقة، ويطّلع على التخصص والعنوان والمواعيد، ويحجز من البطاقة نفسها.":"Register your clinic and verify it with your syndicate registration number and a photo of your membership card; once approved, it appears in the doctor directory. Patients open the directory without an account, search by name, specialty or area, read the specialty, address and open times, and book from the card itself.",
     "ليس وعدًا بالمرضى. الوعد أن تظهر عيادتك في الدليل، والدليل ما زال في بدايته.":"This is not a promise of patients. The promise is that your clinic appears in the directory, and the directory is still in its early days.", "أ":"A",
     "د. أحمد سامي":"Dr. Ahmed Samy", "عيادة النور":"Al Noor Clinic",
@@ -1577,7 +1577,7 @@ window.PF_ENV=(function(){
 (function(){
   if (window.__ayaSub) return; window.__ayaSub = 1;
   var DB='ayadati-halan-site', KEY='AIzaSyD8ugMGKT2g-Z2tOBvIKHim7R-FwLaU0Xo', HOST='https://firestore.googleapis.com/v1/projects/'+DB+'/databases/(default)/documents/';
-  var ALPHA='23456789ABCDEFGHJKMNPQRSTVWXYZ', AMOUNT=24500, INSTAPAY='01111610342';
+  var ALPHA='23456789ABCDEFGHJKMNPQRSTVWXYZ', INSTAPAY='01111610342';
   function fnv(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return h>>>0;}
   function code(c,p){var a=fnv(c+'|'+p),b=fnv(p+'|'+c+'#'),v=((a^((b>>>3)>>>0))>>>0),o='';for(var i=0;i<6;i++){o+=ALPHA.charAt(v%ALPHA.length);v=Math.floor(v/ALPHA.length);}return o.slice(0,3)+'-'+o.slice(3);}
   function period(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);}
@@ -1660,15 +1660,17 @@ window.PF_ENV=(function(){
     top.appendChild(back); wrap.appendChild(top);
     if(!s.clinic){ wrap.appendChild(el('div','card','<div class="state">مفيش عيادة مرتبطة بحسابك</div><div class="sub">سجّل عيادتك الأول وبعدها هتلاقي اشتراكك هنا.</div>')); host.appendChild(wrap); return; }
     var p=s.period, c=s.clinic.id, cd=code(c,p), sub=s.sub||{}, claim=s.claim||{};
+    var AMOUNT=Number(s.clinic.subscriptionPiastres||0), PER=Number(s.clinic.commissionPiastres||0);
+    window.__AYA_P={m:AMOUNT,v:PER};
     var freeUntil=(function(m){if(typeof m==='number'&&m>0)return m;var c0=s.clinic.createdAt;if(typeof c0!=='number'||!(c0>0))return 0;var d=new Date(c0+30*86400000);d.setHours(24,0,0,0);return d.getTime();})(s.clinic.freeUntil), inFree=freeUntil>Date.now();
     var st=sub.status||'due', paid=st==='paid';
     var state=el('div','card');
     if(paid){
-      var booksP=s.books||[], commNP=commissionOf(booksP), commPP=commNP*1000, sysPP=(inFree?0:AMOUNT);
+      var booksP=s.books||[], commNP=commissionOf(booksP), commPP=commNP*PER, sysPP=(inFree?0:AMOUNT);
       var paidTotal=(typeof sub.amountPiastres==='number'?sub.amountPiastres:(sysPP+commPP));
       state.innerHTML='<div class="paid">✓ تم الدفع</div><div class="sub">إيصال رقم '+cd+'</div>'
         +'<div class="kv"><span>اشتراك النظام</span><b>'+(inFree?'مجاني':money(AMOUNT)+' ج.م')+'</b></div>'
-        +'<div class="kv"><span>عمولة الدليل · '+commNP+' زيارة تمت من الدليل × 10 ج.م</span><b>'+money(commPP)+' ج.م</b></div>'
+        +'<div class="kv"><span>عمولة الدليل · '+commNP+' زيارة تمت من الدليل × '+money(PER)+'</span><b>'+money(commPP)+' ج.م</b></div>'
         +'<div class="kv"><span><b>الإجمالي المدفوع</b></span><b>'+money(paidTotal)+' ج.م</b></div>';
       var kv=el('div',null,'');
       kv.innerHTML='<div class="kv"><span>رقم الإيصال</span><b style="direction:ltr">'+cd+'</b></div>'
@@ -1681,14 +1683,14 @@ window.PF_ENV=(function(){
     if(inFree){ state.innerHTML='<div class="state">شهرك الأول مجاني</div><div class="sub">بينتهي في '+arDate(freeUntil)+'</div>'; }
     else { state.innerHTML='<div class="state">اشتراك هذا الشهر '+money(AMOUNT)+' ج.م</div><div class="sub">الشهر '+p+'</div>'; }
     wrap.appendChild(state);
-    var books=s.books||[], commN=commissionOf(books), commPiastres=commN*1000, sysPiastres=(inFree?0:AMOUNT);
+    var books=s.books||[], commN=commissionOf(books), commPiastres=commN*PER, sysPiastres=(inFree?0:AMOUNT);
     var stmt=el('div','card','');
     stmt.appendChild(el('div','lbl','قيمة الشهر'));
     var l1=el('div','kv'); l1.innerHTML='<span>اشتراك النظام</span><b>'+(inFree?'مجاني':money(AMOUNT)+' ج.م')+'</b>';
-    var l2=el('div','kv'); l2.innerHTML='<span>عمولة الدليل · '+commN+' زيارة تمت من الدليل × 10 ج.م</span><b>'+money(commPiastres)+' ج.م</b>';
+    var l2=el('div','kv'); l2.innerHTML='<span>عمولة الدليل · '+commN+' زيارة تمت من الدليل × '+money(PER)+'</span><b>'+money(commPiastres)+' ج.م</b>';
     var l3=el('div','kv'); l3.innerHTML='<span><b>الإجمالي</b></span><b>'+money(sysPiastres+commPiastres)+' ج.م</b>';
     stmt.appendChild(l1); stmt.appendChild(l2); stmt.appendChild(l3);
-    stmt.appendChild(el('div','note','الشهر الأول مجاني، ثم 245 ج.م في الشهر، و10 ج.م عن كل زيارة تمت من حجز الدليل. لا شرائح ولا رسوم إضافية، ودليل الأطباء مجاني.'));
+    if(AMOUNT>0||PER>0){stmt.appendChild(el('div','note','الشهر الأول مجاني، ثم '+money(AMOUNT)+' في الشهر، و'+money(PER)+' عن كل زيارة تمت من حجز الدليل. لا شرائح ولا رسوم إضافية، ودليل الأطباء مجاني.'));}
     stmt.appendChild(el('div','note','دفعة واحدة بالكود اللي تحت، والشهر الأول مجاني بالكامل.'));
     wrap.appendChild(stmt);
     var codeCard=el('div','card','');
@@ -1768,7 +1770,7 @@ window.PF_ENV=(function(){
 (function(){
   if (window.__ayaSubs) return; window.__ayaSubs = 1;
   var DB='ayadati-halan-site', KEY='AIzaSyD8ugMGKT2g-Z2tOBvIKHim7R-FwLaU0Xo', HOST='https://firestore.googleapis.com/v1/projects/'+DB+'/databases/(default)/documents/';
-  var ALPHA='23456789ABCDEFGHJKMNPQRSTVWXYZ', AMOUNT=24500;
+  var ALPHA='23456789ABCDEFGHJKMNPQRSTVWXYZ';
   function fnv(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return h>>>0;}
   function code(c,p){var a=fnv(c+'|'+p),b=fnv(p+'|'+c+'#'),v=((a^((b>>>3)>>>0))>>>0),o='';for(var i=0;i<6;i++){o+=ALPHA.charAt(v%ALPHA.length);v=Math.floor(v/ALPHA.length);}return o.slice(0,3)+'-'+o.slice(3);}
   function period(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2);}
@@ -1839,7 +1841,7 @@ window.PF_ENV=(function(){
     top.appendChild(el('h1',null,'الاشتراكات'));
     var back=el('button','back','رجوع'); back.onclick=close; top.appendChild(back);
     wrap.appendChild(top);
-    wrap.appendChild(el('div','card','<div class="mut">شهر '+st.period+' · الاشتراك 245 ج.م في الشهر · أول شهر مجاني · الإيصال يظهر عند الطبيب فور التسجيل</div>'));
+    wrap.appendChild(el('div','card','<div class="mut">شهر '+st.period+' · مبالغ الاشتراك والعمولة من سجل كل عيادة · أول شهر مجاني · الإيصال يظهر عند الطبيب فور التسجيل</div>'));
     if(!st.clinics.length) wrap.appendChild(el('div','card','<div class="mut">مفيش عيادات مسجّلة.</div>'));
     st.clinics.forEach(function(c){
       var card=el('div','card','');
@@ -1860,7 +1862,8 @@ window.PF_ENV=(function(){
       line.appendChild(el('span','code',code(c.id,st.period)));
       if(stopped) line.appendChild(el('span','chip due','موقوفة'));
       if(claim.reference) line.appendChild(el('span','mut','رقم العملية من العيادة: '+claim.reference));
-      if(status==='paid') line.appendChild(el('span','mut','استُلم '+money(sub.amountPiastres||AMOUNT)+' ج.م في '+arDate(sub.paidAt||Date.now())));
+      var cAmt=Number(c.subscriptionPiastres||0), cPer=Number(c.commissionPiastres||0);
+      if(status==='paid') line.appendChild(el('span','mut','استُلم '+money(sub.amountPiastres||cAmt)+' ج.م في '+arDate(sub.paidAt||Date.now())));
       card.appendChild(line);
       if(status==='paid'){
         var undo=el('button','act ghost','إرجاع إلى غير مدفوع');
@@ -1868,7 +1871,7 @@ window.PF_ENV=(function(){
         undo.onclick=function(){
           if(!confirm('إرجاع الشهر إلى غير مدفوع؟')) return;
           undo.disabled=true;
-          put('clinics/'+c.id+'/subscriptions/'+st.period,{clinicId:c.id,period:st.period,amountPiastres:sub.amountPiastres||AMOUNT,dueAt:sub.dueAt||Date.parse(st.period+'-01T00:00:00'),status:'due',updatedAt:Date.now()},st.token)
+          put('clinics/'+c.id+'/subscriptions/'+st.period,{clinicId:c.id,period:st.period,amountPiastres:sub.amountPiastres||cAmt,dueAt:sub.dueAt||Date.parse(st.period+'-01T00:00:00'),status:'due',updatedAt:Date.now()},st.token)
             .then(function(){ open(); })
             .catch(function(e){ undo.disabled=false; msg.className='msg err'; msg.textContent='تعذّر الإرجاع.'; });
         };
@@ -1876,9 +1879,9 @@ window.PF_ENV=(function(){
       } else if(freeMonth){
         card.appendChild(el('div','mut','شهره الأول مجاني، مش محتاج دفعة.'));
       } else {
-        var commN=commissionOf(c.books||[]), total=AMOUNT+commN*1000;
-        var lines=el('div',null,'<div class="kv"><span>اشتراك النظام</span><b>'+money(AMOUNT)+' ج.م</b></div>'
-          +'<div class="kv"><span>عمولة الدليل · '+commN+' زيارة × 10 ج.م</span><b>'+money(commN*1000)+' ج.م</b></div>'
+        var commN=commissionOf(c.books||[]), total=cAmt+commN*cPer;
+        var lines=el('div',null,'<div class="kv"><span>اشتراك النظام</span><b>'+money(cAmt)+' ج.م</b></div>'
+          +'<div class="kv"><span>عمولة الدليل · '+commN+' زيارة × '+money(cPer)+'</span><b>'+money(commN*cPer)+' ج.م</b></div>'
           +'<div class="kv"><span><b>الإجمالي</b></span><b>'+money(total)+' ج.م</b></div>');
         card.appendChild(lines);
         var amt=el('input'); amt.type='text'; amt.value=money(total); amt.setAttribute('inputmode','decimal');
