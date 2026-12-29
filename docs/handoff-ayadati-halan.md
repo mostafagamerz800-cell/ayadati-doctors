@@ -754,3 +754,21 @@ SOURCE, item 1 reshaped to the live «الاشتراك والعمولة» shape:
   directory -> 13 × 10 = 130, + 245 = 375. Screenshots `/workspace/posters/src-billing-numbers-390-v3.png`
   and `src-billing-statement-390.png`. The numbers are seeded into the page's own storage on the local
   preview build, not a live clinic.
+
+## 2026-12-29 14:42 - item 2 started: patient mail sender ported into the source
+
+`apps-script/patient-mail.gs` added to the source (and copied to `/workspace/src-repo/apps-script/`).
+It is the live design, not the old draft: `ms`-prefixed helpers, `MS_ALERT_PW` property, ten-minute
+lead, queue row at `clinics/{id}/reminders/{bookingId}` kept PII-free (the sender reads the booking for
+name, email and turn), the status-only query (an AND on status + slotAt needs a composite index that
+does not exist), `.ics` on both the confirmation and the reminder, and `msSetupTrigger()` for the
+ten-minute trigger. Message text is the draft's, adjusted to «فاضل حوالي عشر دقايق» for the ten-minute lead.
+
+Not done yet, and the next step: the app-side hook. The source creates bookings in `src/lib/threads.ts`
+around line 204; the reminder row and the confirmation call belong there, and the row must match the
+five-field shape the rules allow.
+
+Correction to the earlier delta list: the source DOES carry a commission model - `src/lib/commission.ts`
+has a flat 10 EGP per examination (`flat_10_egp_v2`, settled 15 December), with the tiered shape kept
+only as an unused config branch. So the commission mark is not missing from the source; what is missing
+is the directory booking flow stamping it. That makes parity item (b) smaller than I told main.
