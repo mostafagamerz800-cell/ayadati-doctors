@@ -430,3 +430,36 @@ Proven with a two-branch owner: «فرعان تجربة · فرع ثاني» on 
 not exist" in the console while the document was alive and still listed in the owner's bar. From now on, deletions
 are verified with the app's own query (`window.__ownedClinics()`, the public directory, a signed-in read), and the
 console is only used to perform the delete.
+
+## 2026-12-29 12:15 — the rules were published from the console, and the port has a base
+
+**The rules route exists, and it was used.** The doctor never had to paste anything. The console's Rules tab
+publishes through its CodeMirror view: read the text with `document.querySelector('.cm-content')` -> `.cmView.view`
+-> `view.state.doc.toString()`, write with `view.dispatch({changes:{from:0,to:len,insert:text}})`, then press
+Publish and prove it by reloading and re-hashing. Published today: 92,913 chars, sha256
+`c84e2735f64525202b02fa0e395041c845e88d9f3996a8d9ab16b1c4cdd62b69` (backup `docs/rules/after-2026-12-29.rules`).
+That is the route for every future rules change; the doctor is not in the loop for it.
+
+**Walk-in identity is live and proven.** A booking now carries `patientUid` and `phone`; the visit file is keyed by
+`patientUid`, so two walk-ins on the same phone number stay two patients. Proven on a throwaway clinic with two
+walk-ins: one file, two bookings, then everything deleted and the baseline read back from the app.
+
+**Wording.** The doctor's subscription screen said «زيارة مؤكدة»; the commission only counts visits that actually
+happened, so it now says «زيارة تمت» in both places. Proven live.
+
+**The port.** `docs/port-map.md` lists what exists only in the minified bundle and where each piece lives in the
+source. Slice 1 is done: the source (`mostafagamerz800-cell/ayadati-clinic-app`, tip `35b7df0`) builds locally.
+`npm ci` refuses on a peer conflict with `@tailwindcss/vite`, so it needs `--legacy-peer-deps` (368 packages);
+`npm run build` then succeeds in about a second. The build is the same app as the repo's own `dist-real`:
+«العيادة» 44 in both, «طابور» 11 in both, «حجز» 40 against 36 and «مريض» 35 against 33, the gap being the 46
+commits `dist-real` sits behind the tip. A durable clone lives at `/workspace/src-repo` so an environment rebuild
+does not cost the install again.
+
+What the build also showed: the source is a much larger app than the live bundle. It carries a design-preview layer
+the live site never got (i18n text keys, a demo directory, WhatsApp Cloud API templates, a "create your clinic"
+flow). The port picks pieces from the map; it does not swap the bundle for a rebuild.
+
+**The pricing poster.** The original `/downloads/ayadati-post3-2-pricing.png` is gone (the environment rebuilt and
+`/downloads` was cleared; no copy in the repo, the files, or the observations). The replacement was rebuilt in the
+brand's own style - same mark, same deep green and cream, the site's IBM Plex Sans Arabic - at 1080x1350:
+«أول شهر مجاني» / «وبعدها ٢٤٩ ج.م في الشهر» / «١٠ ج.م زيادة عن كل زيارة تمت من حجز الدليل». Nothing was posted.
