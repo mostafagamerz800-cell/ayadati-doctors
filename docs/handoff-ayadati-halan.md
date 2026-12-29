@@ -508,3 +508,26 @@ gets 98) at 390, so it was not used.
 **A price contradiction, found on the way.** The public landing page and the doctor's own billing screen both
 still say «الشهر الأول مجاني، ثم ١٠ ج.م عن كل زيارة تأكد حضورها» with no 249 a month anywhere, which reads as
 if there were no subscription and contradicts the pricing poster. Reported; the price is the doctor's to state.
+
+## 2026-12-29 12:40 — the price now says what he chose, and the hero padding is deliberate
+
+**Known and deliberate, do not "fix" blind:** at 390 the hero panel (`.aya-filter-panel`) computes `padding:0`
+and `border-radius:0`, so the white filter bar sits flush on its bottom edge. The doctor decided on 12-29 to leave
+it: it renders as a full-bleed hero, it is not obviously broken, and two earlier attempts broke the hero padding
+trying to inset it. Desktop keeps its 16px padding and 23px radius.
+
+**The price.** The landing page and the doctor's billing screen both said «الشهر الأول مجاني، ثم ١٠ ج.م عن كل زيارة
+تأكد حضورها» with no monthly subscription, and the billing card said «لا شرائح ولا رسوم شهرية» — the opposite of the
+model. Corrected in the root app (`5e85c29`, build `app-7746483ef3`, bundle `app-e2ea94c112.js`): the landing hero,
+both structured-data copies, the FAQ card, the FAQ contract answer, the billing screen's four free-month branches,
+the billing card (now «الاشتراك والعمولة»), the admin clinic-statement intro, and the English dictionary. The two
+older builds still served on the domain, `/preview/` and `/next/`, each carried the old line thirteen times and got
+the same correction (`price copy: the same correction on the two older builds`).
+
+Canonical sentence, Western digits per his rule: «الشهر الأول مجاني، ثم 249 ج.م في الشهر، و10 ج.م عن كل زيارة تمت
+من حجز الدليل. ودليل الأطباء مجاني.»
+
+Verified live: the landing at 390 and 1440, and all three URLs now contain «249 ج.م في الشهر» (root 6, /preview/ 8,
+/next/ 8). **Not verified:** the doctor's own billing screen, which sits behind sign-in — the saved session on the
+browser config had expired, so the route fell back to the sign-in page. The sentence there is the one now live in
+the bundle; capture it next run by signing in with the admin login in the vault.
