@@ -616,3 +616,15 @@ Recommended: 1, scoped to a booking that has a pending reminder.
 **To finish the proof, one of these:** the doctor approves a throwaway clinic for ten minutes, or an admin session is provided. With either, the sequence is: book a slot as the verified QA patient, read the booking back and confirm `patientEmail`, then delete the booking and the clinic.
 
 **Agreed design for the sender** (parent's call, 13:06): the sender gets a scoped read of the booking a pending reminder names — no listing, so it still cannot enumerate a clinic's patients — and the reminder row is deleted once its mail has gone out so the queue does not become a history of who was reminded. The rules comment must say why it is scoped so nobody widens it to a list.
+
+## 2026-12-29 13:17 — why the booking proof keeps failing: no verified-email account
+
+The console can write documents, so the throwaway clinic was recreated through the app and its document read in the console: `status` is already `active` (the review flag is a separate `verificationStatus: pending`), so `clinicOpen(c)` passes. The booking rule is not what blocks it.
+
+What blocks it is the account. Every session available in the browser — the QA patient accounts, the two configs that were signed in, the throwaway clinic's owner — carries a token with **no `email` and no `email_verified` claim**: they are anonymous accounts (the visitor counter creates one). The clause requires `request.auth.token.email_verified == true` and `patientEmail == request.auth.token.email`, so no available account can exercise the allow path at all. The app itself would not even write the field for them, because it writes `patientEmail` only when the user's address is verified.
+
+So the remaining path to a positive proof is a patient account with a verified address: create one with a mailbox we can read (Agent Mail), verify it, then book — or the doctor signs in with Google once, which produces a verified token immediately.
+
+**Cleanup, again in the same run.** The clinic document and its nested data were deleted from the console; the public directory read afterwards shows «1 نتيجة» and «مصطفى المعلم» with no trace of the test.
+
+**Noticed while checking, not acted on:** two other accounts that were signed into the browser land on «عيادتك في المراجعة», which means they own clinics that are pending review on the live project — leftovers from earlier sessions, not from this one. They are invisible to patients (pending clinics are not listed), but they are test clinics sitting on production. Worth a cleanup pass once someone confirms they are not the doctor's.
