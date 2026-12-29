@@ -463,3 +463,15 @@ flow). The port picks pieces from the map; it does not swap the bundle for a reb
 `/downloads` was cleared; no copy in the repo, the files, or the observations). The replacement was rebuilt in the
 brand's own style - same mark, same deep green and cream, the site's IBM Plex Sans Arabic - at 1080x1350:
 «أول شهر مجاني» / «وبعدها ٢٤٩ ج.م في الشهر» / «١٠ ج.م زيادة عن كل زيارة تمت من حجز الدليل». Nothing was posted.
+
+**The boot check for the port (no deploy needed).** `npm run build` in the source, then serve `dist/` with
+`python3 -m http.server 8099` and screenshot `http://localhost:8099/` with the local headless Chrome
+(`google-chrome --headless=new --window-size=430,900 --virtual-time-budget=8000 --screenshot=...`). The unported
+build boots: it renders the source app's own sign-in screen, Arabic and RTL, brand mark and all. That is the check
+after every port slice, and it costs seconds.
+
+Row 1 of the map, measured against the source: the asset split is already native (Vite emits hashed chunks and a
+separate CSS file, and `index.html` is 4.8 KB), so that half needs nothing. The deploy loop is missing: the source
+has no service worker at all (`public/` holds fonts only), and its `scripts/build-pilot.mjs` builds with a hard-coded
+base of `/ayadati-halan-0.2/`. Porting row 1 therefore means the shell worker plus the one-reload-on-new-worker
+guard from `sw.js` and `index.html` here, and a base path that fits wherever the preview is served.
