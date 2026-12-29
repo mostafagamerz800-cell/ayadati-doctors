@@ -475,3 +475,12 @@ separate CSS file, and `index.html` is 4.8 KB), so that half needs nothing. The 
 has no service worker at all (`public/` holds fonts only), and its `scripts/build-pilot.mjs` builds with a hard-coded
 base of `/ayadati-halan-0.2/`. Porting row 1 therefore means the shell worker plus the one-reload-on-new-worker
 guard from `sw.js` and `index.html` here, and a base path that fits wherever the preview is served.
+
+**Row 1 is ported, on a branch.** `port/2026-12-29` in the source repo (`4993e31`) carries the shell worker
+(`public/sw.js`) and the reload guard in `index.source.html`. Included: network-first navigation with a cache
+floor, cache-first static assets with background refresh, the API deny-list, scope-relative keys so the app works at
+a root or a sub-path, and one reload when a new worker takes control, guarded in sessionStorage. Left out on
+purpose: the push handlers, which belong to the live app's booking routes and not to this row. Proven with the boot
+check: `npm run build` emits `dist/sw.js`, the screenshot is byte-identical to the pre-port build, and the server
+logs `GET /sw.js 200`. The branch is not merged and nothing is deployed; the durable clone at `/workspace/src-repo`
+is on the same branch.
