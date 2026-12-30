@@ -1219,3 +1219,9 @@ The screen reads: `clinics` where `ownerUid == uid` for the clinic, `clinics/{id
 Demo data written for the shot, then deleted: `users/0XYOncxI1bWjgTcJTILW7XptCcF3`, `clinics/clinic-queuetest` (createdAt 40 days back so the free month is over), `clinics/clinic-queuetest/content/billing` (24500 / 1000 piastres), and three bookings with `commissionSource: directory` and `status: done`. Screenshots: `/downloads/subscription-390-top.png` and `/downloads/subscription-390-pay.png`.
 
 Verified after cleanup: clinic, billing and user documents 404; a write probe refused 403; the demo ruleset back at its original 80,992 characters, restored from the console's rules-history panel (load the earlier revision into the editor, then publish). Still standing: the demo Auth account `demo.doctor.trial@ayadati-test.example`, with no data and no role.
+
+## 2026-12-31 00:53 — the live subscription figure, read not assumed
+
+Read in the Firebase console, live project, document `clinics/clinic-f84r64g0eq/content/billing`: `subscriptionPiastres` 24500 and `commissionPiastres` 1000 — 245 ج.م a month and 10 ج.م a directory visit. There is no 249 in the project; the only other price is the clinic's visit price `pricePiastres` 15000. Nothing was changed.
+
+No default exists for a new clinic. The screen computes `AMOUNT = Number(billing.subscriptionPiastres || 0)` and the served bundle, `index.html` and `clinic-tools.js` carry no subscription constant (searched for 24500, 24900, 34500). A clinic without a billing document therefore renders 0 ج.م. Writing a default at clinic creation is still open work, and it is a code change, not a data one.
