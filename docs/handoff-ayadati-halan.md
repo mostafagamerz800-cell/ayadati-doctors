@@ -1156,3 +1156,12 @@ His two notes, and what changed for each:
 - Signed out, `#/doctor` opens the doctor portal sign-in page with the email and password fields, and the address keeps `#/doctor`. Verified on the live site. What happens after signing in is not verified: that needs a doctor account.
 - The body now reads: the visit line, then «افتح الطابور من هنا:» and the URL on its own line, then one sentence saying a signed-in doctor is asked to sign in first. The HTML carries a real `<a href>` so it is tappable on a phone.
 - Proof from his mailbox: 21:12, from `noreply@ayadatihalan.com`, HTML anchor present, body correct. Test function removed, project saved clean at 47,027 characters.
+
+## 2026-12-30 — the queue on his phone, from the email link (open)
+
+- He tapped the queue link from the alert email and got a broken screen on his phone: a hamburger, a dark green panel cut off at the right edge, «تم الكشف» and «غياب» cards floating in a large empty cream field, content running off the right.
+- **It is the queue, not the sign-in screen.** «تم الكشف» and «غياب» only render on a signed-in doctor's queue, so his browser had a session and the link did what it was meant to.
+- **Verified at 390, signed out, live:** `https://ayadatihalan.com/#/doctor` renders the doctor sign-in page with no horizontal overflow at all — `documentElement.scrollWidth` 382 against a 390 viewport.
+- **Not reproducible from here:** the queue needs a doctor session and there is none. Nothing on the live root was changed for this, and the email link stays as it is until the cause is known.
+- Ruled out so far: the viewport meta is present and correct (`width=device-width, initial-scale=1.0`); the app's breakpoint is `min-width:901px`, so a phone gets the mobile layout; the service worker cache `aya-shell-2026-12-28-2` holds the same CSS (340,852 bytes) and bundle (1,409,630 bytes) the site serves, so a mixed stale shell is unlikely.
+- Next step needs one of: a temporary staff login for the clinic so the queue can be opened at 390 and the overflowing element found, or the same screen photographed inside the installed app, which tells us whether it is the shell or the layout.
