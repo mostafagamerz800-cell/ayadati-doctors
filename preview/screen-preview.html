@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- Preview copy of /screen.html for approval. Not linked from the site. -->
+<title>شاشة العيادة | عيادتي حالًا</title>
+<link rel="stylesheet" href="/preview/tajawal.css">
+<style>
+  :root {
+    --bg: #0d2b25;
+    --card: #123a32;
+    --ink: #f4efe2;
+    --dim: #9db3ac;
+    --gold: #e9c46a;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Tajawal, Tahoma, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2.2vh 3vw;
+    font-size: clamp(16px, 2.2vh, 30px);
+    color: var(--dim);
+  }
+  header b { color: var(--ink); font-weight: 600; }
+  #dot { display: inline-block; width: .7em; height: .7em; border-radius: 50%; background: #5fd08a; margin-inline-start: .5em; vertical-align: middle; }
+  #dot.off { background: #d0665f; }
+  main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; padding: 0 3vw 4vh; }
+  .label { font-size: clamp(18px, 3vh, 42px); color: var(--dim); letter-spacing: .04em; }
+  #current {
+    font-size: clamp(160px, 44vh, 620px);
+    line-height: .86;
+    font-weight: 700;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.01em;
+  }
+  #current.empty { color: var(--dim); font-size: clamp(56px, 12vh, 160px); font-weight: 500; }
+  footer { padding: 0 3vw 2.4vh; text-align: center; color: var(--dim); font-size: clamp(12px, 1.6vh, 20px); min-height: 3vh; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <div><b id="clinic">عيادة</b></div>
+  <div id="status"><span id="state">جارٍ التحميل</span><span id="dot" class="off"></span></div>
+</header>
+<main>
+  <div class="label">الدور الحالي</div>
+  <div id="current" class="empty">—</div>
+</main>
+<footer id="foot"></footer>
+
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var token = (params.get('t') || '').trim();
+  var key = 'AIzaSyD8ugMGKT2gZ2tOBvIKHim7R-FwLaU0Xo';
+  var project = 'ayadati-halan-site';
+  var url = 'https://firestore.googleapis.com/v1/projects/' + project +
+    '/databases/(default)/documents/screens/' + encodeURIComponent(token) + '?key=' + key;
+
+  var elClinic = document.getElementById('clinic');
+  var elCurrent = document.getElementById('current');
+  var elState = document.getElementById('state');
+  var elDot = document.getElementById('dot');
+  var elFoot = document.getElementById('foot');
+  var last = null;
+
+  function turnText(n) {
+    return String(n);
+  }
+
+  function render(data) {
+    if (!data) return;
+    last = data;
+    if (data.clinicName) elClinic.textContent = data.clinicName;
+    var current = data.current;
+    if (current === null || current === undefined) {
+      elCurrent.textContent = 'لا يوجد دور';
+      elCurrent.className = 'empty';
+    } else {
+      elCurrent.textContent = turnText(current);
+      elCurrent.className = '';
+    }
+    elFoot.textContent = data.note || '';
+  }
+
+  function mark(ok) {
+    elDot.className = ok ? '' : 'off';
+    elState.textContent = ok ? 'مباشر' : (last ? 'آخر تحديث' : 'غير متصل');
+  }
+
+  function fetchOnce() {
+    return fetch(url, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (doc) {
+        var f = doc.fields || {};
+        var data = {
+          clinicName: f.clinicName ? f.clinicName.stringValue : '',
+          current: f.current && f.current.integerValue !== undefined ? Number(f.current.integerValue) : null,
+          note: f.note ? f.note.stringValue : '',
+        };
+        render(data);
+        mark(true);
+      })
+      .catch(function () { mark(false); });
+  }
+
+  // A shop window for the look only. It is reachable only when there is no clinic
+  // token at all, so a real clinic link can never draw sample numbers.
+  if (!token && params.get('demo') === '1') {
+    render({
+      clinicName: 'عيادة د. مصطفى المعلم',
+      current: 12,
+      note: 'عرض تجريبي للشكل فقط',
+    });
+    elState.textContent = 'عرض تجريبي';
+    elDot.className = '';
+    return;
+  }
+
+  if (!token) {
+    elCurrent.textContent = 'الشاشة غير مهيّأة';
+    elCurrent.className = 'empty';
+    elState.textContent = 'لا يوجد رمز';
+    return;
+  }
+
+  fetchOnce();
+  setInterval(fetchOnce, 5000);
+})();
+</script>
+</body>
+</html>
