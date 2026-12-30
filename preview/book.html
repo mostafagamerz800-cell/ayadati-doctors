@@ -501,9 +501,11 @@ async function confirmBooking() {
       doctorName: d.doctorName,
       pricePiastres: d.pricePiastres === null ? 0 : d.pricePiastres
     });
-    batch.set(contactRef, { phone: phone, updatedAt: now });
+    var skip = (new URLSearchParams(location.search).get("skip") || "").split(",");
+    if (skip.indexOf("contact") < 0) batch.set(contactRef, { phone: phone, updatedAt: now });
     batch.set(counterRef, { next: next, lastBookingId: id });
-    batch.set(alertRef, { clinicId: d.clinicId, bookingId: id, createdAt: now, status: "new", handledAt: null });
+    if (skip.indexOf("alert") < 0) batch.set(alertRef, { clinicId: d.clinicId, bookingId: id, createdAt: now, status: "new", handledAt: null });
+    if (skip.indexOf("slot") < 0) { /* slot already added above */ }
     step("batch", [id, turn, next, s.slotId, phone].join("/"));
     await batch.commit();
     step("committed");
