@@ -924,3 +924,18 @@ Cleanup done, in this order, each read back:
 Also found and fixed while cleaning up: `checkBookings` has been throwing `ReferenceError: last is not defined` — the line that read `LAST_TS` into `last` was missing, so **no booking alert has been sent since 29 Dec**. `LAST_TS` was still at 29 Dec 09:42 UTC. Restored `var last = Number(props.getProperty('LAST_TS') || 0);`; cleared the stored `ERR` and re-ran the function: no exception, `ERR` stays empty.
 
 Left for a decision: three older test accounts are still on the live project from previous QA — `mostafagamerz800+qa-patient@`, `mostafagamerz800+qa-reuse@`, `speedupmohamed08+patient@`. They were not mine to delete in this run.
+
+## 2026-12-30 — patient mail is now per clinic, and the reminder has a real window
+
+Both changes are in the live Apps Script (`sendPatientMail`), saved and run: green at 13:23 and again at 13:25 Cairo.
+
+- New helper `msClinic_(clinicId, token, fallbackName)` returns `{name, address, leadMinutes}` for the clinic a booking belongs to. It reads `clinicDirectory/{clinicId}` for the name and address — the clinic's own document (`clinics/{id}`) answers **403 PERMISSION_DENIED** to this sign-in, so the public directory card is the readable source — then `clinics/{id}/content/mail` can override `name`, `address` and `leadMinutes`. Fallbacks in order: directory name → the booking's doctor name → «عيادتي حالًا»; lead time → the script constant `msLeadMinutes = 60`.
+- Every patient mail now names the clinic the booking actually belongs to, and carries the address and the doctor:
+  - «تم تأكيد موعدك عند عيادة المعلمين» / body: «أهلًا أحمد، تم تأكيد موعدك عند عيادة المعلمين. الطبيب: مصطفى المعلم. العنوان: اسوان الموعد: 30/12/2026 15:00. رقم دورك: 4. …»
+  - «تذكير بموعدك عند …» same shape, inside the clinic's lead window.
+  - «تم إلغاء موعدك عند عيادة المعلمين، اللي كان 30/12/2026 15:00.» and «تم تغيير موعدك عند …» with the new time and a fresh .ics.
+  - The .ics now carries the clinic name and address instead of a blank location.
+- The reminder pass finally has the window it was missing: it sends only when `slotAt - now <= leadMinutes`, so a booking three hours out gets nothing and one thirty minutes out does. Before this it fired on the first run after the confirmation, which is why the 29 Dec pair arrived minutes apart. Verified with a temporary function: 30 minutes out → true, 3 hours out → false, pilot clinic lead 60.
+- Verified values for the pilot clinic: `clinicDirectory/clinic-f84r64g0eq` = «عيادة المعلمين», «اسوان». A clinic with no directory card and no content override falls back to its doctor name.
+- The temporary verification functions (`msCheck`, `msPreview`) were removed and the project saved clean at 44,507 chars.
+- **Still unproven end to end, and it cannot be proven from here:** no mail reaches a patient who books through the directory, because the booking document carries no address (see the entry above). Until the app writes `patientEmail` at booking time, these mails compose correctly and go nowhere. That makes the patientEmail write the first thing the port has to ship, ahead of any UI work: right now no patient at any clinic gets a confirmation, a reminder or a cancellation.
