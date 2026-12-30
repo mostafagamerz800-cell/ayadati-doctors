@@ -901,3 +901,26 @@ What was learned by building and deploying for real (twice, both reverted):
 - **Proof blocked, and here is exactly why:** the script cannot create a `reminders` row itself. A direct Firestore create from the Apps Script token returns `403 PERMISSION_DENIED` ("Missing or insufficient permissions") — the rules only let the app write those rows. So a synthetic test row is not possible from here. The honest proof is one real booking on the pilot clinic (`clinic-f84r64g0eq`) made through the app, then cancelling it from the patient portal: booking writes the row, the confirmation pass confirms it, the reminder pass marks it `reminded`, the cancellation pass mails. That needs a signed-in patient account, which is the same open question as the earlier no-account-booking assessment.
 - Side finding worth a decision: the `reminders` collection is global, not per clinic. `msQuery_` returns rows for every clinic, and right now there are pending rows for `clinic-2y8ukyywdn` and `clinic-iu9ls87cb` (two clinics that are not the pilot) with slots around 29–30 Dec. So `sendPatientMail` mails patients at every clinic, not only the pilot. That may well be intended; it should be a decision, not an accident.
 - No test data was created: the create attempts were rejected by the rules, and the temporary proof helpers added to the script during the attempt were removed and the project saved clean (42,610 chars, no `msProof*` / `msRows` left).
+
+## 2026-12-30 — real booking through the app: the patient mail has no address to send to
+
+Ran the proof the way it should be run: a real account on the pilot clinic (`clinic-f84r64g0eq`), a real booking through the live app, then the cancellation. What it showed is a defect upstream of my change, and it is bigger than the cancel mail.
+
+- The account: `mostafagamerz800+test1@gmail.com`, created through the patient portal at 13:00 Cairo, uid `twDRZw7wRWYwQljQ5aG1yt4Icou1`.
+- The booking: doctor «مصطفى المعلم», Wed 30 Dec 15:00, turn 1, created at 13:01. Its document is `clinics/clinic-f84r64g0eq/bookings/IPttzZMMuFZditl66BGa` and its fields are: status, commissionPiastres, pricePiastres, createdBy, doctorId, slotId, date, turn, id, clinicId, updatedAt, commissionSource, doctorName, type, commissionConfig, createdAt, commissionIndex, slotAt, name, note, source, lastActor. **There is no patientEmail, no email and no phone anywhere on the booking.**
+- The app does write a reminder row at booking time — `reminders/IPttzZMMuFZditl66BGa` — but its fields are only status, createdAt, patientUid, slotAt, clinicId. **No address either, just the uid.**
+- So `msBooking_()` returns `to: null` for every booking made through the directory by a signed-in patient, and `sendPatientMail` skips it: the confirmation, the reminder and my new cancellation mail all silently do nothing for real patients. The two reminder mails proven on 29 Dec came from bookings that did carry `patientEmail`; the directory flow does not write one.
+- Evidence: after booking and after running `sendPatientMail` by hand, his Gmail has no confirmation, no reminder and no cancellation mail (searched 13:02 and 13:16, subjects «تم تأكيد موعدك» / «تذكير بموعدك» / «تم إلغاء موعدك»). `msRows` (a temporary debug function) listed the row as `pending` while the booking was already `confirmed`, which is the mail pass skipping on the missing address.
+- Fix belongs in the app, not the script: the booking write must include `patientEmail` (the rules already allow it for a signed-in patient whose email is verified — line 609 of the deployed rules), and/or the reminders row must carry the address. With that, all three mails work with no change to the mail service.
+
+Cleanup done, in this order, each read back:
+- booking document deleted (collection now reads "This collection has no documents");
+- reminder row deleted;
+- `users/{uid}` and `patientProfiles/{uid}` deleted;
+- the alerts queue row the booking created (`alerts/IPttzZMMuFZditl66BGa`) deleted — it would otherwise have mailed a stale "new booking" alert;
+- Auth user `mostafagamerz800+test1@gmail.com` deleted from Firebase Authentication;
+- temporary script helpers (`msRows`, `msProof*`, `msCleanup`, `msErr`, `msClr`) removed; the script is saved at 42,773 chars with only the cancel-mail pass added.
+
+Also found and fixed while cleaning up: `checkBookings` has been throwing `ReferenceError: last is not defined` — the line that read `LAST_TS` into `last` was missing, so **no booking alert has been sent since 29 Dec**. `LAST_TS` was still at 29 Dec 09:42 UTC. Restored `var last = Number(props.getProperty('LAST_TS') || 0);`; cleared the stored `ERR` and re-ran the function: no exception, `ERR` stays empty.
+
+Left for a decision: three older test accounts are still on the live project from previous QA — `mostafagamerz800+qa-patient@`, `mostafagamerz800+qa-reuse@`, `speedupmohamed08+patient@`. They were not mine to delete in this run.
