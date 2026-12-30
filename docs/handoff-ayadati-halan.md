@@ -840,3 +840,15 @@ The live bundle builds one nav (`aya-app-chrome`) from role flags: `f = doctor |
 - Still to build (client-side): remove the sign-in wall before slots, anonymous session behind the scenes, one token-keyed PII-free `tickets/{token}` document written in the booking batch for the personal link, the link page (turn only, like the clinic screen), and «احفظ ملفك» as an upgrade of the anonymous session to email/password (Firebase linkWithCredential).
 - Reminders keep working because an anonymous session has a uid, so `devices/{uid}` subscriptions are unchanged. Rating already hangs off the booking.
 - Publish order agreed: reconciliation first, phone-layout and nav fixes second, this funnel change third as its own publish with its own test.
+
+## 2026-12-30 — deployed rules audit: where email_verified actually sits
+
+Deployed ruleset, 1521 lines, read in the console Rules editor:
+- 37–39: `function verified() { return signed() && request.auth.token.email_verified == true; }`
+- 391, `match /clinics/{c}`: `allow create: if verified()` — opening a clinic.
+- 609, inside `match /clinics/{c}/bookings/{id}` (block starts 576): email_verified only in the conditional clause for the optional `patientEmail` field (creator + verified + patientEmail == token email). Absent that field, nothing is checked.
+- 634, same block: the second create rule, the staff walk-in — `verified() && staff(c) && source == 'clinic'`.
+- 200/206/409/427: the clinic's own `verified` flag, unrelated to accounts.
+- The patient's own booking create is 593: `allow create: if signed()`. No verification.
+
+Consequence for the no-account funnel: no rules change needed for booking create; the client must simply not write `patientEmail` on an anonymous booking (the mail sender skips bookings without it). The only new rule the funnel needs is a public-read block for the PII-free ticket document.
