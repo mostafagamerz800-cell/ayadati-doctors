@@ -1,0 +1,28 @@
+/* Preview only: the two white cards on the doctors directory, smaller with real spacing.
+   Loaded only by /preview/cards.html, never by the live root. */
+@media (max-width: 640px) {
+  .directory-controls.aya-search-row,
+  .directory-controls.aya-filter-row {
+    margin-inline: 20px;
+    border-radius: 14px;
+    padding: 8px;
+  }
+
+  .directory-controls.aya-search-row input {
+    height: 42px;
+    padding-block: 0;
+  }
+
+  .directory-controls.aya-filter-row {
+    gap: 6px;
+  }
+
+  .directory-controls.aya-filter-row .directory-filter {
+    min-height: 36px;
+    padding: 4px 8px;
+  }
+
+  .directory-controls + .directory-controls {
+    margin-top: 14px;
+  }
+}
