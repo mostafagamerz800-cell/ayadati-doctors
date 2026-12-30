@@ -453,6 +453,9 @@ async function confirmBooking() {
   el("confirmBtn").disabled = true;
   el("confirmBtn").textContent = "بنأكد الحجز…";
   say("formMsg", "");
+  var diag = [];
+  window.__bookDiag = diag;
+  function step(name, extra) { diag.push(name + (extra ? ":" + extra : "")); }
 
   var d = state.doctor, s = state.slot;
   var id = newBookingId();
@@ -468,7 +471,9 @@ async function confirmBooking() {
     // The rules make the booking take the number the counter is about to hold minus one, so a
     // booking is turn = counter.next and the counter moves to counter.next + 1. A clinic whose
     // counter does not exist yet starts at 2, which makes its first booking turn 1.
+    step("uid", state.uid);
     var counterSnap = await getDoc(counterRef);
+    step("counter", counterSnap.exists() ? String(counterSnap.data().next) : "none");
     var hasCounter = counterSnap.exists();
     var current = hasCounter ? Number(counterSnap.data().next) : 1;
     if (!isFinite(current) || current < 1) current = 1;
@@ -499,7 +504,9 @@ async function confirmBooking() {
     batch.set(contactRef, { phone: phone, updatedAt: now });
     batch.set(counterRef, { next: next, lastBookingId: id });
     batch.set(alertRef, { clinicId: d.clinicId, bookingId: id, createdAt: now, status: "new", handledAt: null });
+    step("batch", [id, turn, next, s.slotId, phone].join("/"));
     await batch.commit();
+    step("committed");
 
     el("doneTurn").textContent = String(turn);
     el("dDoctor").textContent = d.doctorName;
@@ -508,6 +515,9 @@ async function confirmBooking() {
     show("step-done");
   } catch (e) {
     var code = (e && e.code) || "";
+    var raw = (e && e.message) || String(e);
+    step("error", code + " " + raw);
+    window.__bookDiagText = diag.join(" | ");
     if (code === "permission-denied") {
       say("formMsg", "الحجز مش اتسجل. الميعاد ده ممكن يكون اتاخد، ارجع للمواعيد واختار غيره.");
     } else if (code === "unavailable" || code === "deadline-exceeded") {
@@ -515,6 +525,8 @@ async function confirmBooking() {
     } else {
       say("formMsg", "الحجز مش اتسجل. جرّب تاني، ولو فضل كده كلم العيادة.");
     }
+    var box = el("formMsg");
+    box.textContent = box.textContent + "\n[" + code + "] " + raw + "\n" + diag.join(" | ");
   } finally {
     state.busy = false;
     el("confirmBtn").disabled = false;
