@@ -989,3 +989,11 @@ Decision from main, and the working rule from here on: **the deployed bundle is 
 - `/preview/cards.html` is a copy of the live entry that additionally loads `/preview/cards-preview.css`; the root `index.html` is untouched and the preview CSS is not referenced from it.
 - At 390px, before → after: search card 358×86 → 318×68; filter card 358×89 → 318×84; gap between them 8 → 14; both cards inset 20px from the panel edges so the green shows on both sides; inner padding 12 → 6; search field ~50 → 38 tall; filter pills 37 → 30 tall. Kicker and the doctor cards below are untouched.
 - Preview URL for him: https://ayadatihalan.com/preview/cards.html#/directory — nothing goes to the root until he approves.
+
+## 2026-12-30 — why the green block looked square once the cards were inset
+
+- On the live page `.aya-filter-panel` has `border-radius: 0px`. The block only reads as rounded because the two white cards sit flush to its edges and their own 16px corners round it visually. Inset the cards and the square corners are exposed — which is exactly what he saw and rejected.
+- The preview now rounds the block itself (`.aya-filter-panel { border-radius: 20px !important }`), which is the only way to have both green on both sides and a rounded green box.
+- Preview numbers at 390px, live → preview: search card 358×86 at x=20 → 322×68 at x=38; filter card 358×89 → 322×84; gap 8 → 14; inner padding 12 → 6; search field ~50 → 38; filter pills 37 → 30; green block radius 0 → 20. Kicker identical in both (354×22 at y=116); same single base stylesheet, one extra preview file.
+- Evidence: `/downloads/directory-live-vs-preview-390.png` (live and preview side by side at the same scale).
+- Rule for next time: when a card is inset inside a container that has no radius of its own, the container has to carry the rounding, or the shape changes and he will see it.
