@@ -1077,3 +1077,19 @@ His two notes, and what changed for each:
 - Evidence: `/downloads/ui-tweaks-390.png`. Preview page: https://ayadatihalan.com/preview/app-tweaks.html#/doctor
 - To ship: add the two tags to the root `index.html` and point the button at `/controller.html` once the controller moves out of `/preview/`.
 - Parked for the funnel work (with the no-account booking plan): signup with name and phone only, no email; the booking reusing that phone; the doctor seeing the patient's name only, at least two names.
+
+## 2026-12-30 — «شاشة العيادة» on the sign-in screen: the app gives every visitor a session
+
+- His report: «انت حاطط زرار في صفحة التسجيل الدخول ليه اصلا، هو انت لسه عرفت هو دكتور ولا استقبل ولا مريض اصلا». He is right, and the cause is worse than a missing route check.
+- **The app signs every visitor in anonymously.** On a page with no account at all, `localStorage` holds `firebase:authUser:AIzaSyD8ugMGKT2g-Z2tOBvIKHim7R-FwLaU0Xo:site-presence` with `isAnonymous: true`, `providerData: []`, uid `u5yYp2A0ErPLgSxaOgcDp4pvYfv1`. That is how the directory and booking work without an account. So "there is a session in localStorage" proves nothing: the previous gate passed on a completely signed-out visitor.
+- The rules agree that an anonymous session is signed out: `signed()` is `request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous'`. A read of `users/{uid}` with that anonymous token returns **403 PERMISSION_DENIED**, which is the same "not signed in" the app uses everywhere else.
+- The gate is now, all four conditions: route is `#/doctor` or `#/dashboard` or `#/reception`; the stored Firebase user is **not** anonymous and has a provider (a real sign-in); the token is unexpired; and `users/{uid}` returns a document with a `clinicId`. Every failure path fails closed, including a network error — the previous version showed the button when the clinic lookup could not be completed, which is the second half of the bug.
+- The pass writes its decision to `data-clinic-tools` on `<html>` (`off-route`, `no-session`, `no-clinic`, `clinic`), so the state can be read from outside instead of guessed.
+- Verified at 390px, signed out, on the real preview page: `data-clinic-tools="no-session"`, `#clinic-screen-tools` absent from the DOM, on the doctor sign-in screen (password field present, «تسجيل الدخول» selected). Evidence: `/downloads/screen-button-signedout-390.png`.
+- Not proven: that the button *does* appear for a real clinic account. Same blocker as the controller chain — it needs a signed-in doctor or a temporary staff credential.
+- Deploy trap worth remembering: GitHub Pages sends `max-age=600` on assets and `sw.js` serves shell files cache-first, so a deploy does not reach an open tab for up to ten minutes, and a preview page cached in the browser hides both changes. The preview page now loads `/assets/clinic-tools.js?v=3`. Any future root publish must carry a `?v=` on that tag.
+
+## 2026-12-30 — patient messages, the full journey he expects
+
+- His addition: «مش المفروض تبعت اشعار بتقييم الكشف للمريض». After the visit is marked «تم الكشف» the patient should be asked to rate it, by message, with a link that works without an account. Today rating only exists inside the app, so a patient who is not signed in is never asked.
+- So the sequence per booking is: confirmation, reminder, rating request after the visit — plus a change or cancellation message when either happens. Four messages, all on the same channel, all needing the patient's contact on the booking (which the directory flow still never writes — see the `patientEmail` note above).
