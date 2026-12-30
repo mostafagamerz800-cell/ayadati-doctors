@@ -141,7 +141,6 @@
     <button class="back" id="backToSlots">‹ المواعيد</button>
     <div class="card">
       <div class="row"><span>الدكتور</span><span id="fDoctor"></span></div>
-      <div class="row"><span>العيادة</span><span id="fClinic"></span></div>
       <div class="row"><span>الميعاد</span><span id="fSlot"></span></div>
       <div class="row"><span>الكشف</span><span id="fPrice"></span></div>
     </div>
@@ -290,7 +289,7 @@ function renderDoctors(q) {
     card.innerHTML =
       '<div class="avatar">' + initial + '</div>' +
       '<div class="who"><div class="name">' + esc(d.doctorName) + '</div>' +
-      '<div class="meta">' + esc(specialtyName(d.specialtyId, d.specialtyCustom)) + ' · ' + esc(d.clinicName) + '</div>' +
+      '<div class="meta">' + esc(specialtyName(d.specialtyId, d.specialtyCustom)) + '</div>' +
       '<div class="meta">' + esc(d.address || GOVS[d.governorate] || "") + '</div></div>' +
       '<div class="price">' + (d.pricePiastres === null ? "" : money(d.pricePiastres)) + '</div>';
     card.addEventListener("click", function () { openDoctor(d); });
@@ -343,7 +342,7 @@ async function openDoctor(d) {
   el("docHead").innerHTML =
     '<div class="doc"><div class="avatar">' + esc((d.doctorName || "د").charAt(0)) + '</div>' +
     '<div class="who"><div class="name">' + esc(d.doctorName) + '</div>' +
-    '<div class="meta">' + esc(specialtyName(d.specialtyId, d.specialtyCustom)) + ' · ' + esc(d.clinicName) + '</div>' +
+    '<div class="meta">' + esc(specialtyName(d.specialtyId, d.specialtyCustom)) + '</div>' +
     '<div class="meta">' + esc(d.address || "") + '</div></div>' +
     '<div class="price">' + (d.pricePiastres === null ? "" : money(d.pricePiastres)) + '</div></div>';
   renderDays();
@@ -421,7 +420,6 @@ async function renderGrid() {
 function openForm() {
   var d = state.doctor, s = state.slot;
   el("fDoctor").textContent = d.doctorName;
-  el("fClinic").textContent = d.clinicName;
   el("fSlot").textContent = s.date + " — " + s.label;
   el("fPrice").textContent = d.pricePiastres === null ? "—" : money(d.pricePiastres);
   say("formMsg", "");
