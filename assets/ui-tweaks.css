@@ -1,0 +1,10 @@
+/* Small interface changes loaded after the app's own stylesheet.
+   Nothing here changes layout, type or colour of the app itself. */
+
+/* The Arabic/English switch is gone for good. He does not want language switching at all,
+   and the floating pill turned up on screens where it made no sense. */
+#pf-lang-toggle,
+[data-lang-toggle],
+.pf-lang-toggle {
+  display: none !important;
+}
