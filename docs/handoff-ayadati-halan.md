@@ -1125,3 +1125,4 @@ His two notes, and what changed for each:
 - The same doctor card's clinicName: «عيادة المعلمين» — not healed.
 - Both cards carry the same `updatedAt` (1798319503987 and 1798319504869, 26 Dec), so neither has been rewritten since then: the heal-and-republish path has not run since that date, which makes this a "has not happened yet" rather than a partial failure.
 - `clinics/f84r64g0eq.name` stays unreadable from outside the app (permission denied to a signed-out visitor), so its value is unknown rather than stale.
+- Correction to the same page, his catch: the doctor card printed the clinic name under the doctor's name. It is gone from the list card, from the doctor header on the times screen, and the «العيادة» row is gone from the form summary. The card now reads: doctor's name, specialty, area, price. The clinic name survives only inside the search text, so searching for it still finds the doctor.
