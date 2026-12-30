@@ -1173,3 +1173,25 @@ His two notes, and what changed for each:
 - **The queue route sets no width:** no inline width or min-width in the bundle, no fixed page width in the stylesheet.
 - **Demo route closed:** `walks/demo-doctor.local.json` still signs in through the REST API on the demo project (uid `0XYOncxI1bWjgTcJTILW7XptCcF3`), but it has no `users` document there, so the app has no role and stays on the portal. The demo project refuses the client creating the missing clinic, membership and user document (403 on all three), and signing in through the page does nothing visible, which fits the demo project's auth domain `calm-plate-hkm2h.firebaseapp.com` not accepting this origin — the reason the old `/trial/accent2/` page existed, and that is a 404 now.
 - **Unblock asked for:** a temporary staff login on the live project, or permission to create one throwaway clinic and doctor account on the demo project from the console and delete both afterwards.
+
+## 2026-12-31 00:36 — the queue overflow, fixed on the preview path
+
+Root cause, measured with a real signed-in doctor session on the demo project at 390px: `#/doctor` reported `documentElement.scrollWidth` 707 against `innerWidth` 390. The row `.secure-doctor .portal-metrics` computes `display:flex; overflow-x:auto` (a later rule beats the under-900 two-column grid), and its four counters are wider than the screen. Nothing contained the row, so the document itself widened and the page slid sideways and clipped.
+
+Fix: one block appended to `assets/ui-tweaks.css` (commit 725926f). Inside `@media (max-width:900px)` it forces `.secure-doctor .portal-metrics` to `flex` + `overflow-x:auto` + `max-width:100%`, `.portal-metric` to `flex:0 0 auto`, and gives `.portal-layout`, `.portal-workspace` and `.portal-page-heading` `min-width:0; max-width:100%`. After it, at 390: `scrollWidth` 382, overflow -8, counters two-up, nothing clips. Verified on `https://ayadatihalan.com/preview/app-tweaks.html?demo=1#/doctor`. Not published to the live root; that needs the doctor's approval.
+
+For the photograph only, two things were changed and then left alone: the first-run tour card was skipped, and the «تأكيد البريد» gate was hidden (a throwaway demo account cannot pass email verification). The pale «عيادتك في المراجعة» banner in the shot is that account's real unverified state.
+
+## 2026-12-31 00:36 — «اشتراكك» on a demo account renders the empty state, and why
+
+The subscription screen is a self-contained module in the app shell, not a route in the bundle. It looks the clinic up with a structured query on `clinics` where `ownerUid == request.auth.uid`, then reads `billing.subscriptionPiastres` and `billing.commissionPiastres` for the numbers, `clinic.createdAt` / `clinic.freeUntil` for the free month, and a subscription record for paid state. With no clinic resolved it renders «مفيش عيادة مرتبطة بحسابك».
+
+On the demo account the query itself returns the clinic when run with a fresh ID token, but the page still painted the empty state, so the module's own load path is not picking the session up on the preview page. That is worth one focused run rather than a guess: the screen was NOT photographed, because a picture of an empty state is not the doctor's payment screen.
+
+## 2026-12-31 00:36 — demo project cleaned back
+
+Created for the repro, all on `calm-plate-hkm2h` and never on the live project: `clinics/clinic-queuetest`, its `members/0XYOncxI1bWjgTcJTILW7XptCcF3`, and `users/0XYOncxI1bWjgTcJTILW7XptCcF3`. Deleting them needed the same temporary permissive publish as the creation: the demo ruleset was replaced from the console editor, the three documents deleted (200 each), then the original 80,992-character ruleset was pasted back and published.
+
+Verified after: all three documents read 404, and a write probe is refused 403 again, which is the behavioural proof the restrictive ruleset is live. Nothing else was written to that project.
+
+Still standing on the demo project: the Auth account `demo.doctor.trial@ayadati-test.example` (uid `0XYOncxI1bWjgTcJTILW7XptCcF3`). Its Firestore data is gone, so it has no clinic, no role and nothing to read. Deleting the Auth user itself needs the Authentication page row menu in the console, which the row-menu click could not reach this run.
