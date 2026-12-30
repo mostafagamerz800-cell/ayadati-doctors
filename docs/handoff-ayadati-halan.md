@@ -1108,3 +1108,20 @@ His two notes, and what changed for each:
 
 - He tested the app he installed on his phone and saw the old flow. That is the service worker, not a bug in the build: `sw.js` serves shell files cache-first under `aya-shell-2026-12-28-2` and only refreshes in the background, and GitHub Pages sends `max-age=600` on assets.
 - So a root publish is not enough on its own. It needs a new cache name in `sw.js` (for example `aya-shell-2026-12-31-1`), and the assets that change must be referenced with a new `?v=` so the stale cache cannot answer for them. When that lands, tell him: open the app once, close it, open it again, and if it still looks old, pull to refresh once. Say the installed app has changed only after seeing it change on a phone.
+
+## 2026-12-30 — the patient entry flow, first build (preview)
+
+- Page: https://ayadatihalan.com/preview/book.html — doctor list, the doctor's next seven days and times, name and Egyptian mobile, then the confirmation with the turn number and an optional «احفظ ملفك». Its own three-dot menu: «عيادتي حالًا للدكاترة» → `/#/doctor`, «تسجيل حساب» → `/#/`, «الآراء» shown with «قريبًا» because no reviews page exists yet.
+- It carries its own visitor identity (`initializeAuth` with `persistenceKey: "book-preview"`, then `signInAnonymously`), deliberately not the app's `site-presence` key, so a doctor signed in on his own phone can never book as himself.
+- Reads verified live as a signed-out visitor: `doctorDirectory` list, the seven days, the times, and the one slot his clinic already holds taken (`f84r64g0eqVSz3bNirgAYEnt7fr1__2026-12-30T15:00`, booking `IPttzZMMuFZditl66BGa`), and the form filling with «مصطفى المعلم», `2026-12-31 — 09:00`, «١٥٠ جنيه».
+- **The turn number was wrong in the first version and the live counter is what caught it.** His counter stands at `next: 2` with `lastBookingId: IPttzZMMuFZditl66BGa`, so a booking must take turn 2 and move the counter to 3. The first draft took `next - 1`, which would have handed the next patient turn 1, the same number as the booking he already has. The rule is `turn == getAfter(turnCounter).next - 1`, so the booking takes the counter's current value and the counter moves to that plus one; a clinic with no counter row starts at turn 1 with the row at 2.
+- **The write is not exercised.** No test booking was placed on his clinic. The batch is: slot lock, booking (with `clinicId`, `doctorId`, `pricePiastres`, status `confirmed`), `bookings/{id}/private/contact` with the phone as `+201…`, the counter, and the PII-free `alerts/{bookingId}` row. Whoever runs it first should read back the four documents and the counter.
+- Deploy note: GitHub Pages cancels a superseded build, so two pushes inside a minute leave the first one's files unserved until the second build finishes. `preview/book.html` was 404 for about six minutes for that reason, not because of a bad path.
+
+## 2026-12-30 — clinic names, read again (read-only, nothing changed)
+
+- `clinicDirectory/clinic-f84r64g0eq` name: «عيادة المعلمين» — still not healed.
+- `doctorDirectory/clinic-f84r64g0eq__f84r64g0eqVSz3bNirgAYEnt7fr1` doctorName: «مصطفى المعلم» — healed.
+- The same doctor card's clinicName: «عيادة المعلمين» — not healed.
+- Both cards carry the same `updatedAt` (1798319503987 and 1798319504869, 26 Dec), so neither has been rewritten since then: the heal-and-republish path has not run since that date, which makes this a "has not happened yet" rather than a partial failure.
+- `clinics/f84r64g0eq.name` stays unreadable from outside the app (permission denied to a signed-out visitor), so its value is unknown rather than stale.
