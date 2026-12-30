@@ -1012,3 +1012,11 @@ His two notes, and what changed for each:
 - His correction: the rectangle he meant is the specialties/rating card, not the doctor card. Green under it went 18px → **28px**, against 18px at its sides, so the block closes with weight. Green block height 327 → 337.
 - Untouched: cards 322×68 / 322×84, gap 14, kicker inset and size, doctor card and «الأطباء المسجّلون» heading still flush exactly as live.
 - Evidence: `/downloads/directory-preview-v4-390.png`. Preview: https://ayadatihalan.com/preview/cards.html#/directory
+
+## 2026-12-30 — the clinic screen has never shown real data, and the controller is ready for the rule
+
+- The `screens` collection is **not in the live Firestore rules**. I read the deployed rules in the console today: no `match /screens` block anywhere, and the file ends with `match /{document=**} { allow read, write: if false; }`. Tested directly against the live project with the public key: reading `screens/<token>` → **403 PERMISSION_DENIED**, writing → **403**. So `screen.html` has only ever rendered `?demo=1`. The version he approved was the demo.
+- Controller page built and on the preview path: `/preview/controller.html`. Signs in with the clinic account (Google or email/password), resolves the clinic from `users/{uid}.clinicId` (the same field the app uses), shows the current turn with one big «التالي» button, the screen link with copy and open, and «رابط جديد» which writes a fresh 32-char token and orphans the old one. Each press writes `screens/{token}` = `{clinicId, clinicName, current, note, updatedAt}` — no patient data.
+- Gate: needs this rules block before anything works, and it is a live security change, so it is waiting on his yes:
+  `match /screens/{token}` → `allow read: if true;`, `allow create, update: if signed() && request.resource.data.keys().hasOnly(['clinicId','clinicName','current','note','updatedAt']) && staff(request.resource.data.clinicId);`, `allow delete: if false;`
+- Once the rule lands: add it, then prove the chain on the pilot clinic — press «التالي» and watch the number change on the public link — before telling him the feature works.
