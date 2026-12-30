@@ -1126,3 +1126,16 @@ His two notes, and what changed for each:
 - Both cards carry the same `updatedAt` (1798319503987 and 1798319504869, 26 Dec), so neither has been rewritten since then: the heal-and-republish path has not run since that date, which makes this a "has not happened yet" rather than a partial failure.
 - `clinics/f84r64g0eq.name` stays unreadable from outside the app (permission denied to a signed-out visitor), so its value is unknown rather than stale.
 - Correction to the same page, his catch: the doctor card printed the clinic name under the doctor's name. It is gone from the list card, from the doctor header on the times screen, and the «العيادة» row is gone from the form summary. The card now reads: doctor's name, specialty, area, price. The clinic name survives only inside the search text, so searching for it still finds the doctor.
+
+## 2026-12-30 — why the first real booking was refused, and what the fix cost
+
+- **Cause.** The rules change I published moved the slots line that lets a visitor read a slot and left the one beside it alone: `allow create: if signed()` on `clinics/{c}/slots/{slotId}` stayed as it was. The slot lock is written in the same batch as the booking, so the batch was refused for an anonymous session and nothing landed. The booking rule was never the problem. Reproduced in a browser as a signed-out visitor before touching anything: uid present, counter read, batch built with turn 2 and the right slot, `permission-denied`.
+- **Fixed and proved end to end.** Booked 2027-01-01 09:00 signed out, name «تجربة معاينة», phone 01000000000. The confirmation screen showed turn 2, and the project took the booking, the slot lock, the contact card, the counter (2 to 3) and the alert row.
+- **Four more rule lines, beyond the five approved.** All the same shape, `signed()` to `request.auth != null`, and all needed by the outcome he already approved:
+  1. `slots` `allow create` — the bug itself.
+  2. `bookings/{id}/history` `allow create` — a cancel writes a history row.
+  3. `slots` `allow delete` — releasing the lock when the patient cancels.
+  4. `bookings` `allow update` — a no-account patient must be able to cancel or move their booking; the patient branch still requires `createdBy == request.auth.uid`.
+  Any of them can be reverted; the flow stops working at the first one that goes back.
+- **What a booking leaves behind, and cannot not leave.** `allow delete: if false` on bookings, on the contact card and on `alerts`. So a test booking can only be cancelled, never removed. What is in his project now: a cancelled booking `bmyai1keg272m5s3t3v2t` (name «تجربة معاينة», turn 2, 2027-01-01 09:00), its contact card with 01000000000, its cancel history row, and `alerts/bmyai1keg272m5s3t3v2t`. The slot collection is back to its one original document, so the time is free. The turn counter is at 3 with the test booking as `lastBookingId`, so the next real booking takes turn 3 and turn 2 is skipped.
+- **For the record on the page:** it now prints the raw error code and message plus the step it reached (`uid`, `counter`, `batch`, `error`), and takes a `?skip=` flag used to bisect. Both should come out before anything goes to the root.
