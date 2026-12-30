@@ -939,3 +939,11 @@ Both changes are in the live Apps Script (`sendPatientMail`), saved and run: gre
 - Verified values for the pilot clinic: `clinicDirectory/clinic-f84r64g0eq` = «عيادة المعلمين», «اسوان». A clinic with no directory card and no content override falls back to its doctor name.
 - The temporary verification functions (`msCheck`, `msPreview`) were removed and the project saved clean at 44,507 chars.
 - **Still unproven end to end, and it cannot be proven from here:** no mail reaches a patient who books through the directory, because the booking document carries no address (see the entry above). Until the app writes `patientEmail` at booking time, these mails compose correctly and go nowhere. That makes the patientEmail write the first thing the port has to ship, ahead of any UI work: right now no patient at any clinic gets a confirmation, a reminder or a cancellation.
+
+## 2026-12-30 — the phone fix overshot; the two directory cards are back to their original size
+
+- He said the two white cards (search and filter) on the doctors directory had grown: «البلوكين الابيض كبار اوي مكناش كده». The cause was mine: `assets/layout-fix.css` had given both cards `margin-inline: 10px` (plus a 6px top margin on the search card) to inset them from the green panel. That pulled them from 358px to 338px wide and made them read as two large floating blocks.
+- Both card rules are removed. The cards are back to exactly the build's own geometry at 390px: search 358×86 at x=20, filter 358×89 at x=20, `margin-inline: 0`, padding unchanged (`12px` and `3px 2px 5px`). Measured with the override on and off in the same page to prove the numbers, not eyeballed.
+- Kept: the gold «دليل الأطباء» kicker's space inside the panel corner (`.aya-panel-head` padding and the kicker's own rule), and the topbar gap that he did not complain about. Because the head is now taller, the cards sit 40px lower than they did before the fix; their size is untouched.
+- Deployed as commit `f0cf286`, live CSS confirmed by reading the served file back (no `margin-inline: 10px`).
+- Evidence: `/downloads/directory-cards-before-after.png` (390px before and after side by side), originals `/downloads/cloud-browser-20261230-135043.png` (before) and `/downloads/cloud-browser-20261230-135244.png` (after).
