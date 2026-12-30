@@ -852,3 +852,4 @@ Deployed ruleset, 1521 lines, read in the console Rules editor:
 - The patient's own booking create is 593: `allow create: if signed()`. No verification.
 
 Consequence for the no-account funnel: no rules change needed for booking create; the client must simply not write `patientEmail` on an anonymous booking (the mail sender skips bookings without it). The only new rule the funnel needs is a public-read block for the PII-free ticket document.
+- Correction carried into the code: `src-repo/src/lib/pilotBackend.ts`, above the booking object in `addPilotBooking`, now carries a comment recording that the deployed bundle writes `patientEmail`, that the live rules require a confirmed email whenever that field is present, and that an anonymous booking must never write it. The source tree itself has no `patientEmail` field (another sign of the drift from the deployed bundle).
