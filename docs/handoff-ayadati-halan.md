@@ -1058,3 +1058,10 @@ His two notes, and what changed for each:
 - The likely cause is the popup: on a phone Chrome blocks `signInWithPopup` more often than not. The controller now catches `auth/popup-blocked`, `auth/cancelled-popup-request` and `auth/operation-not-supported-in-this-environment` and falls through to `signInWithRedirect`, with `getRedirectResult` handled on load. It also passes `prompt: select_account`.
 - Every auth failure now prints on the page, with a plain Arabic sentence per code (popup blocked, unauthorized domain, cancelled, environment), instead of a silent no-op. That way the next failure tells us what it is instead of "it doesn't work".
 - Verified: the module loads and its handlers run — pressing «تسجيل الدخول» with empty fields shows «اكتب البريد وكلمة المرور.». The Google path itself was not exercised from here, on purpose: any attempt would send a confirmation prompt to his phone.
+
+## 2026-12-30 — controller apiKey: one missing hyphen
+
+- He hit `auth/api-key-not-valid.-please-pass-a-valid-api-key` on the controller. The live key is `AIzaSyD8ugMGKT2g-Z2tOBvIKHim7R-FwLaU0Xo` — with a hyphen between `2g` and `Z2`. The controller had it without the hyphen.
+- The config is no longer typed by hand: it is generated from `var live={...}` in the deployed `index.html` (all six fields — apiKey, authDomain, projectId, storageBucket, messagingSenderId, appId), so it cannot drift again.
+- Verified live, without touching his account: a made-up email/password on the controller returns `auth/invalid-credential` (key accepted), and the Identity Toolkit REST endpoint with the corrected key returns `INVALID_LOGIN_CREDENTIALS`. Neither returns an api-key error.
+- Root check for the "site now asks for sign-in first" report: a profile with no session for the site loads ayadatihalan.com as the marketing landing — hero, «افتح التطبيق», the live screen card, no hash, no login form. Nothing shipped today touches routing. `«افتح التطبيق»` goes to `#/`, which is the app's own entry with «تسجيل الدخول / حساب جديد» — by design, and older than today.
