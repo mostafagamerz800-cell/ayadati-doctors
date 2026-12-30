@@ -1195,3 +1195,15 @@ Created for the repro, all on `calm-plate-hkm2h` and never on the live project: 
 Verified after: all three documents read 404, and a write probe is refused 403 again, which is the behavioural proof the restrictive ruleset is live. Nothing else was written to that project.
 
 Still standing on the demo project: the Auth account `demo.doctor.trial@ayadati-test.example` (uid `0XYOncxI1bWjgTcJTILW7XptCcF3`). Its Firestore data is gone, so it has no clinic, no role and nothing to read. Deleting the Auth user itself needs the Authentication page row menu in the console, which the row-menu click could not reach this run.
+
+## 2026-12-31 00:43 — the queue fix published to the live stylesheet
+
+The doctor reported the live queue broken, and asked for the fix, so the block went to the live stylesheet: appended to `/assets/app-843141bbe0.css` (the file the live `index.html` loads; `assets/ui-tweaks.css` is only referenced by the preview page). Commit b0eb158. Served size 340,878 → 341,802 bytes, the 924-character block and nothing else.
+
+Measured on the live site at 390 with the fresh stylesheet: `.secure-doctor .portal-metrics` computes `display:flex`, `overflow-x:auto`, `max-width:100%`; the row's box is 382 wide holding 707 of content; `documentElement.scrollWidth` 382 against `innerWidth` 390, so the page no longer widens.
+
+Two caches delay what a phone sees: GitHub Pages sends `max-age:600` on the stylesheet, and `sw.js` serves shell files (CSS included) from cache and refreshes them in the background. So an open tab keeps the old layout for up to about ten minutes; the second load after a refresh gets the new copy. Worth remembering for every future CSS deploy.
+
+Read-only state at the same time, all healthy: home page 200 and renders; directory renders one doctor with price and hours; clinic card renders; `#/portals`, `#/patient`, `#/doctor`, `#/directory` all render with no JS errors or rejected promises; anonymous reads on `clinicDirectory`, `doctorDirectory` and `clinicCounters` return 200, so the rules publish is not blocking public reads.
+
+Open question raised with main: a signed-out visitor on the live clinic page gets «سجّل الدخول للحجز» instead of the booking calendar, which differs from the preview booking page that was proved end to end. Not yet investigated.
