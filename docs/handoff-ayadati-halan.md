@@ -971,3 +971,21 @@ Both changes are in the live Apps Script (`sendPatientMail`), saved and run: gre
 - Geometry at 390px: card 358 wide at x=20, 110 tall, padding 14, inner row 330 wide with an 8px gap, primary button 256×46 in `#103931` on the right (RTL), «لاحقًا» 66×46 on the left, fixed 86px above the bottom edge, no horizontal overflow.
 - **The lock icon does not work.** In the shipped bundle there is exactly one `serviceWorker.register('sw.js')`, one `pushManager.subscribe`, one `pushManager.getSubscription`, and `enable()` — which does all three — is called from one place only: the onclick of the banner's «فعّل الإشعارات» button. Granting from Chrome's site settings sets the permission to granted, which also hides the banner for good (it requires `default`), so the only control that subscribes disappears. The app's own hint for the denied case tells people to do exactly that, so it leads to a dead end. The working route is: reset the permission to "ask", clear the site's stored data (which signs out), sign in, then press the app's own button.
 - Not demonstrated on a signed-in doctor's dashboard: the only doctor sign-in path is his Google account and it wants a phone confirmation, which main ruled out. The banner is verified rendering on `#/doctor` at 390px with the geometry above.
+
+## 2026-12-30 — no upstream source exists; the deployed bundle is the codebase
+
+Searched everywhere the source could be. It is not anywhere reachable:
+
+- `mostafagamerz800-cell/ayadati-clinic-app` (private, pushed 2026-12-29): **0** `aya-` classes anywhere in the tree, including `dist-real/`, `dist-single/` and `index.source.html`. `src/App.tsx` is 3,148 lines of Tailwind.
+- `mostafagamerz800-cell/ayadati-halan-0.2` (pushed 2026-12-17): **0** `aya-` classes. `src/App.tsx` 3,139 lines of the same Tailwind family; built output is `assets/PilotApp-*.js` plus a 1.7MB `index-bT2hWy4N.css`, not the live 340KB stylesheet.
+- The deploy repo `ayadati-preview` has no `src/` at all, only the built site and docs.
+- Whole machine: `rg` for `aya-panel|aya-chat|aya-search-row` across /workspace and /home/sandbox returns three hits, all build output (`assets/app-843141bbe0.css`, `prev-build.html`, and today's preview CSS). No source file has them.
+- His AI Studio account has three apps: `d7b900d3` «Remix Remix Ayadati Halan» (Tailwind; the zip he exported is this one), `25d6312c` «MediStream OCMS», `083d41a6` «ClinixOS». Only the first is ours and it is not the live app.
+
+Decision from main, and the working rule from here on: **the deployed bundle is the codebase.** Styles change in the live stylesheet or in a deliberate override loaded after it, one thing at a time; behaviour changes are small targeted patches or new standalone pages talking to Firestore directly (the way `screen.html` does); new features are standalone pages. The 2-to-3-week reconstruction is cancelled. His Dec 25 rule still governs everything: nothing changes in how the site looks or behaves unless he asked for that exact change.
+
+## 2026-12-30 — the two directory cards, on a preview path
+
+- `/preview/cards.html` is a copy of the live entry that additionally loads `/preview/cards-preview.css`; the root `index.html` is untouched and the preview CSS is not referenced from it.
+- At 390px, before → after: search card 358×86 → 318×68; filter card 358×89 → 318×84; gap between them 8 → 14; both cards inset 20px from the panel edges so the green shows on both sides; inner padding 12 → 6; search field ~50 → 38 tall; filter pills 37 → 30 tall. Kicker and the doctor cards below are untouched.
+- Preview URL for him: https://ayadatihalan.com/preview/cards.html#/directory — nothing goes to the root until he approves.
