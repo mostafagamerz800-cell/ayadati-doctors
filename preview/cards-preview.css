@@ -10,6 +10,19 @@
     border-radius: 20px !important;
   }
 
+  /* The kicker is the same size it has always been; it only needs room away from the corner
+     it was sitting in. */
+  .aya-directory .aya-panel-head,
+  .aya-panel-head {
+    padding: 14px 14px 8px !important;
+  }
+
+  /* Green under the filter card, so the block closes the way it does above the search card. */
+  .aya-directory .aya-filter-panel,
+  .aya-filter-panel {
+    padding-bottom: 18px !important;
+  }
+
   .directory-controls.aya-search-row,
   .directory-controls.aya-filter-row {
     margin-inline: 18px;
