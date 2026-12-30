@@ -1,16 +1,18 @@
 /* Clinic tools: a discreet way into the screen controller from the pages a clinic uses,
    and the removal of the Arabic/English pill.
 
-   The button only appears for a signed-in account that belongs to a clinic, and only on
-   #/doctor, #/dashboard and #/reception. On a sign-in screen, for a patient, or anywhere else
-   it is not there at all. Loaded after the app; deleting this file and its tag puts the app
-   back exactly as it was. */
+   The button only appears for a real sign-in whose account belongs to a clinic, and only on
+   #/doctor, #/dashboard and #/reception. The app hands every visitor an anonymous session so the
+   directory and booking work without an account; the security rules treat that as signed out
+   (signed() excludes sign_in_provider == 'anonymous'), and so does this file. On a sign-in
+   screen, for a visitor, or for a patient it is not there at all.
+   Loaded after the app; deleting this file and its tag puts the app back exactly as it was. */
 (function () {
   var CONTROLLER = '/preview/controller.html';
   var PROJECT = 'ayadati-halan-site';
   var ROUTES = ['#/doctor', '#/dashboard', '#/reception'];
   var BTN_ID = 'clinic-screen-tools';
-  var clinicCache = {};   // uid -> true / false / 'unknown'
+  var cache = {};   // uid -> true / false
 
   function route() {
     var h = location.hash || '';
@@ -18,36 +20,45 @@
     return '';
   }
 
-  // The app keeps its session in Firebase's own localStorage entry. Reading it tells us whether
-  // somebody is signed in, and gives us the token to ask whether that account has a clinic.
+  // Says what the last pass decided, so the state can be checked from outside without guessing.
+  function mark(reason) {
+    try { document.documentElement.setAttribute('data-clinic-tools', reason); } catch (e) {}
+  }
+
+  // A real sign-in, not the visitor session the app creates for everyone. The stored Firebase user
+  // carries isAnonymous and providerData; either one can tell the two apart, so both are checked.
   function session() {
     try {
       for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i);
         if (!k || k.indexOf('firebase:authUser:') !== 0) continue;
         var v = JSON.parse(localStorage.getItem(k) || 'null');
-        if (!v || !v.uid) return null;
+        if (!v || !v.uid) continue;
+        if (v.isAnonymous) continue;
+        var p = v.providerData || [];
+        if (!p.length) continue;
         var sts = v.stsTokenManager || {};
-        if (sts.expirationTime && Number(sts.expirationTime) < Date.now()) return null;
-        return { uid: v.uid, token: sts.accessToken || '' };
+        if (!sts.accessToken) continue;
+        if (sts.expirationTime && Number(sts.expirationTime) < Date.now()) continue;
+        return { uid: v.uid, token: sts.accessToken };
       }
     } catch (e) {}
     return null;
   }
 
+  // Does this account belong to a clinic? Fail closed: only a document that names a clinic counts.
   function hasClinic(s, done) {
-    if (clinicCache[s.uid] === true || clinicCache[s.uid] === false) return done(clinicCache[s.uid]);
-    if (!s.token) return done(true);              // signed in, cannot ask: leave it to the route
+    if (cache[s.uid] === true || cache[s.uid] === false) return done(cache[s.uid]);
     var url = 'https://firestore.googleapis.com/v1/projects/' + PROJECT +
       '/databases/(default)/documents/users/' + encodeURIComponent(s.uid);
     fetch(url, { headers: { Authorization: 'Bearer ' + s.token } })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (doc) {
         var id = doc && doc.fields && doc.fields.clinicId && doc.fields.clinicId.stringValue;
-        clinicCache[s.uid] = id ? true : false;
+        cache[s.uid] = !!id;
         done(!!id);
       })
-      .catch(function () { clinicCache[s.uid] = 'unknown'; done(true); });
+      .catch(function () { done(false); });    // cannot prove it, so no button; retried on the next tick
   }
 
   function killLang() {
@@ -84,16 +95,19 @@
 
   function sync() {
     killLang();
-    if (!route()) { removeButton(); return; }
+    if (!route()) { removeButton(); mark('off-route'); return; }
     var s = session();
-    if (!s) { removeButton(); return; }          // signed out: never on a sign-in screen
-    hasClinic(s, function (ok) { if (ok) addButton(); else removeButton(); });
+    if (!s) { removeButton(); mark('no-session'); return; }
+    hasClinic(s, function (ok) {
+      if (ok) { addButton(); mark('clinic'); }
+      else { removeButton(); mark('no-clinic'); }
+    });
   }
 
   window.addEventListener('hashchange', function () { setTimeout(sync, 60); });
   document.addEventListener('DOMContentLoaded', function () { setTimeout(sync, 400); });
   setTimeout(sync, 1200);
-  setInterval(sync, 2500);                        // sign-in happens without a route change
+  setInterval(sync, 2500);                        // signing in and out happens without a route change
 
   var obs = new MutationObserver(function () {
     killLang();
