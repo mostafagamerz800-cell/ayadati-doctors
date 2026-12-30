@@ -853,3 +853,12 @@ Deployed ruleset, 1521 lines, read in the console Rules editor:
 
 Consequence for the no-account funnel: no rules change needed for booking create; the client must simply not write `patientEmail` on an anonymous booking (the mail sender skips bookings without it). The only new rule the funnel needs is a public-read block for the PII-free ticket document.
 - Correction carried into the code: `src-repo/src/lib/pilotBackend.ts`, above the booking object in `addPilotBooking`, now carries a comment recording that the deployed bundle writes `patientEmail`, that the live rules require a confirmed email whenever that field is present, and that an anonymous booking must never write it. The source tree itself has no `patientEmail` field (another sign of the drift from the deployed bundle).
+
+## 2026-12-30 — reconciliation: what the build actually needs, and why it still cannot ship
+
+What was learned by building and deploying for real (twice, both reverted):
+- The landing page is hand-written in the deployed repo's `index.html` (2565 lines) and is not in `src-repo` (86 lines). A build only produces a coherent page when that live `index.html` is used as the entry: strip its built `<script type="module" src="/assets/app-<hash>.js">` and replace it with `<script type="module" src="/src/main.tsx"></script>`, drop the built stylesheet link, then `node node_modules/vite/bin/vite.js build --config vite.single.config.ts`.
+- The stylesheet matters more than the bundle: the built CSS (132 KB) does NOT contain the landing page's styles, which is why the first swap rendered raw markup. Pairing the new bundle with the stylesheet already live (`assets/app-843141bbe0.css`, 340 KB) renders the landing correctly. So a publish is: new bundle + the existing stylesheet.
+- `src/main.tsx` picks the app by `import.meta.env.VITE_SECURE_PILOT === 'true'` → `PilotApp`, otherwise the legacy `App.tsx`. A build without that flag ships the legacy app, which sends a signed-out visitor to the patient portal instead of the public directory. Both bad publishes were exactly that.
+- Even with the flag, `src-repo` does NOT contain the app that is live: the live bundle has `aya-app-chrome` and its own nav (`aya-nav-main`, `aya-nav-links`), while the source builds `app-pill` / BottomNav. So the source is a different lineage from the deployed app, and the reconciliation is a port of the live app back into the source, not a rebuild.
+- Live is back on `app-33c57e374b.js` (build app-4d9f830078). The good build path is known; the missing piece is the app itself.
