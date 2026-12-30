@@ -20,7 +20,7 @@
   /* Green under the filter card, so the block closes the way it does above the search card. */
   .aya-directory .aya-filter-panel,
   .aya-filter-panel {
-    padding-bottom: 18px !important;
+    padding-bottom: 28px !important;
   }
 
   .directory-controls.aya-search-row,
