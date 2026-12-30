@@ -875,3 +875,11 @@ What was learned by building and deploying for real (twice, both reverted):
 - Still differs: not wired into PilotApp yet; lucide icon mapping is inferred and needs a visual diff; brand image path to confirm.
 - «واجهة العيادة» kept where the live shell has it (every signed-in user) on purpose, so a build diff stays honest; its fix is a separate slice after the port.
 - Next slice: wire it in, build, publish to a preview directory, diff at 390px and desktop against the live root. The live root stays on app-4d9f830078 until the build reproduces the live app.
+
+## 2026-12-30 — the source is not the app that is live (measured)
+
+- Live bundle uses 104 distinct `aya-*` class names; **87 are absent from `src-repo`** (directory, chat, booking flow, profile and doctor cards are all newer in the live app).
+- The deployed repo never contained a `src/` folder (679 commits, `git log -- 'src/**'` empty) and the bundle ships no source map. No other copy of the app source exists on this machine (`grep -rl aya-chat-thread /workspace /home/sandbox` finds only the bundle).
+- So the port is a reconstruction of ~87 UI pieces from minified code, not a two-to-three day job. Options put to main: (1) recover the original source from wherever it was built, (2) ship new work as standalone pages (screen writer, booking ticket, no-account booking) that talk to Firestore directly, (3) reconstruct from the bundle.
+- Slice 1 still stands: `AppChrome.tsx` + `app-chrome.css` are in the source and compile; a preview build renders the source's own (older) directory, which is the drift in one picture.
+- Also confirmed from his mailbox: the patient reminder emails do go out — two «تذكير بموعدك عند عيادة تجربة البريد» arrived 29 Dec 11:55 and 12:08 UTC from his own address to a mail.instinct.com test recipient.
