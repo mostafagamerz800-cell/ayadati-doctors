@@ -1093,3 +1093,18 @@ His two notes, and what changed for each:
 
 - His addition: «مش المفروض تبعت اشعار بتقييم الكشف للمريض». After the visit is marked «تم الكشف» the patient should be asked to rate it, by message, with a link that works without an account. Today rating only exists inside the app, so a patient who is not signed in is never asked.
 - So the sequence per booking is: confirmation, reminder, rating request after the visit — plus a change or cancellation message when either happens. Four messages, all on the same channel, all needing the patient's contact on the booking (which the directory flow still never writes — see the `patientEmail` note above).
+
+## 2026-12-30 — clinic display screen: the clinic's font, no wishes box, a turn that reads across the room
+
+- Preview copy, live root untouched: https://ayadatihalan.com/preview/screen-preview.html?demo=1
+- **The font was never the site's.** `screen.html` asked for `"IBM Plex Sans Arabic", "Segoe UI", Tahoma` and loaded no webfont at all, so the TV fell back to the system font. The site's own stylesheet uses **Tajawal** (14 `font-family:Tajawal` rules in `app-843141bbe0.css`, carried as base64 woff2 in that file: 400, 500 and 700, Arabic and Latin subsets). Those six faces are copied verbatim into `preview/tajawal.css` (79 KB), so the screen uses the clinic's font without pulling the 340 KB app stylesheet in. Verified in the page: `document.fonts` shows Tajawal 400 and 700 loaded and the current turn computes to `Tajawal, Tahoma, Arial, sans-serif`.
+- **The «تمنياتنا لك بالشفاء العاجل» box is gone**, markup and the `#wish` style both.
+- **The current turn is the screen's whole job**, so it went from `clamp(120px, 34vh, 460px)` to `clamp(160px, 44vh, 620px)`, weight 700, at 316.8px on a 720px-tall viewport. `line-height: .86` was pulling the glyphs up into the «الدور الحالي» label, so it is `1` now and the main gap is 3vh; the label sits clear above the number. The empty state («لا يوجد دور») went up a step with it.
+- Nothing else moved: same colours, same header, same status dot, same footer, same five-second poll, same token read.
+- Evidence: `/downloads/screen-preview-1280.png` (new) and `/downloads/screen-live-1280.png` (today's live screen, same demo data, for comparison).
+- The demo block still only renders with `?demo=1` and no token, so a real clinic link can never draw sample numbers.
+
+## 2026-12-30 — what the installed app needs before anything goes to the root
+
+- He tested the app he installed on his phone and saw the old flow. That is the service worker, not a bug in the build: `sw.js` serves shell files cache-first under `aya-shell-2026-12-28-2` and only refreshes in the background, and GitHub Pages sends `max-age=600` on assets.
+- So a root publish is not enough on its own. It needs a new cache name in `sw.js` (for example `aya-shell-2026-12-31-1`), and the assets that change must be referenced with a new `?v=` so the stale cache cannot answer for them. When that lands, tell him: open the app once, close it, open it again, and if it still looks old, pull to refresh once. Say the installed app has changed only after seeing it change on a phone.
