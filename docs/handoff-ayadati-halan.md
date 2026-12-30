@@ -1149,3 +1149,10 @@ His two notes, and what changed for each:
 - **Sender.** New `alertSend_` posts to Resend from «عيادتي حالًا <noreply@ayadatihalan.com>» with `reply_to: info@ayadatihalan.com`, reusing the same `RESEND_KEY` the invitations use; it falls back to `msMail_` (the script owner's Gmail) only when no key is set.
 - **Proof, from his own mailbox:** 21:10 from `noreply@ayadatihalan.com` — «- 2027-01-01 09:00 (Cairo time) — الدور 2 — مصطفى المعلم — تجربة معاينة». The one he forwarded at 21:04 came from his own Gmail and read «- 2026-12-30 20:59 (Cairo time)» and nothing else.
 - The temporary test function is removed and the project saved clean at 46,643 characters.
+
+## 2026-12-30 — the alert email links to the queue
+
+- The link is `https://ayadatihalan.com/#/doctor`, the doctor's queue («الطابور»). The app has no per-booking route: reading the router out of the live bundle, the routes are `#/`, `#/patient`, `#/doctor`, `#/dashboard`, `#/reception` plus the settings screens, and the only id-bearing deep links are the reception invite and the patient's own confirm/cancel. So the link opens the queue where the booking sits.
+- Signed out, `#/doctor` opens the doctor portal sign-in page with the email and password fields, and the address keeps `#/doctor`. Verified on the live site. What happens after signing in is not verified: that needs a doctor account.
+- The body now reads: the visit line, then «افتح الطابور من هنا:» and the URL on its own line, then one sentence saying a signed-in doctor is asked to sign in first. The HTML carries a real `<a href>` so it is tappable on a phone.
+- Proof from his mailbox: 21:12, from `noreply@ayadatihalan.com`, HTML anchor present, body correct. Test function removed, project saved clean at 47,027 characters.
