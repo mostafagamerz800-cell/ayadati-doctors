@@ -883,3 +883,11 @@ What was learned by building and deploying for real (twice, both reverted):
 - So the port is a reconstruction of ~87 UI pieces from minified code, not a two-to-three day job. Options put to main: (1) recover the original source from wherever it was built, (2) ship new work as standalone pages (screen writer, booking ticket, no-account booking) that talk to Firestore directly, (3) reconstruct from the bundle.
 - Slice 1 still stands: `AppChrome.tsx` + `app-chrome.css` are in the source and compile; a preview build renders the source's own (older) directory, which is the drift in one picture.
 - Also confirmed from his mailbox: the patient reminder emails do go out — two «تذكير بموعدك عند عيادة تجربة البريد» arrived 29 Dec 11:55 and 12:08 UTC from his own address to a mail.instinct.com test recipient.
+
+## 2026-12-30 — AI Studio: the app exists; extraction not yet possible from here
+
+- Signed in to aistudio.google.com as mostafagamerz800@gmail.com. My apps lists «Remix Remix Ayadati Halan - Clinic Management SaaS», id `d7b900d3-3da9-4bcf-a6c7-9461f16a89e0` (same id as the Firestore database `ai-studio-remixremixayadat-d7b900d3-…`). The app is **5 files**.
+- Its page offers: Download code, Copy code to clipboard, a GitHub / AI Studio archive option, version history with View changes and Restore to this version.
+- Extraction routes that did NOT work from the cloud browser: the «Code» button opens no editor in the page DOM (no CodeMirror/Monaco; the only iframe is hidden and empty); Copy code to clipboard returns an empty clipboard; chrome://downloads cannot be opened; the app's own /api paths return the SPA HTML; «View changes» shows no file contents (the only readable code blocks are two small chat snippets, a JSON body and an Env block).
+- Route that should work: he downloads the zip from AI Studio and sends it. Then: compare the five files against the live bundle (do the `aya-*` classes match; is the directory, the chat and the booking flow in there) before any port work resumes.
+- Nothing in AI Studio was changed: opened the app, clicked Download code and Copy code to clipboard, read pages only.
