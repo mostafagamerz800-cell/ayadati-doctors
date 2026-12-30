@@ -955,3 +955,19 @@ Both changes are in the live Apps Script (`sendPatientMail`), saved and run: gre
 - Measured at 390px in a phone-width frame: search card 358×86 at x=20 y=227, filter card 358×89 at x=20 y=321, panel head 91 tall, kicker back to its original full-width placement in the panel corner. These are the build's own numbers, i.e. the page he had before the Dec 30 fix.
 - Evidence: `/downloads/directory-390-reverted.png` (cropped to 390px), original `/downloads/cloud-browser-20261230-135636.png`.
 - **Do not touch this page again until he says in his own words what he wants changed.** Two unasked-for design changes were rejected in a row; the next move is his instruction, not another attempt.
+
+## 2026-12-30 — the AI Studio app is a different build, not the live app's source
+
+- The five-file list in the AI Studio app (server.ts, package.json, tsconfig.json, .env.example, App.tsx) is not the whole project. The editor's model list shows at least six real files: `/src/App.tsx` (3,875 lines, 195,989 chars), `/src/components/AmbientDemoTab.tsx` (1,495), `/src/components/AuthScreen.tsx` (521), `/src/context/AuthContext.tsx` (416), `/src/components/DynamicCursor.tsx` (13), `/tsconfig.json`.
+- App.tsx does contain the directory, the booking flow, the chat, the clinic screen and Firestore calls — so it looks like the same product. But it is a **Tailwind** app: 518 className strings, dominated by `text-sky-500`, `space-y-6`, `flex items-center gap-2`, `text-sky-950`. It has **zero** `aya-` class names and imports sibling components that are not in the five files.
+- The live bundle is the opposite: 157 `aya-` occurrences (`aya-chat` 27×, `aya-panel` 3×) and **zero** Tailwind markers (`text-sky-500` 0, `space-y-6` 0).
+- Conclusion: this AI Studio app is a different build of the same idea, not the source of what is live. Downloading it does not unblock the port, and its App.tsx would not compile alone because its imports are other files.
+
+## 2026-12-30 — the «فعّل الإشعارات» banner: exact trigger, and the lock-icon trap
+
+- The banner is created by script, not present in the page. `pfNotifTick()` renders it only when the URL hash starts with `#/patient`, `#/doctor` or `#/dashboard`; on every other route it removes it.
+- It renders only while the browser's notification permission is still `default`, and only while the browser's stored state under `aya.notif.prompt` says: not done, not shown within 3 days, shown fewer than 2 times. «لاحقًا» counts a dismissal; the second one sets done and it never returns.
+- Copy: doctor/dashboard «فعّل الإشعارات ليصلك كل حجز جديد», patient «فعّل الإشعارات ليصلك موعدك»; buttons «فعّل الإشعارات» and «لاحقًا».
+- Geometry at 390px: card 358 wide at x=20, 110 tall, padding 14, inner row 330 wide with an 8px gap, primary button 256×46 in `#103931` on the right (RTL), «لاحقًا» 66×46 on the left, fixed 86px above the bottom edge, no horizontal overflow.
+- **The lock icon does not work.** In the shipped bundle there is exactly one `serviceWorker.register('sw.js')`, one `pushManager.subscribe`, one `pushManager.getSubscription`, and `enable()` — which does all three — is called from one place only: the onclick of the banner's «فعّل الإشعارات» button. Granting from Chrome's site settings sets the permission to granted, which also hides the banner for good (it requires `default`), so the only control that subscribes disappears. The app's own hint for the denied case tells people to do exactly that, so it leads to a dead end. The working route is: reset the permission to "ask", clear the site's stored data (which signs out), sign in, then press the app's own button.
+- Not demonstrated on a signed-in doctor's dashboard: the only doctor sign-in path is his Google account and it wants a phone confirmation, which main ruled out. The banner is verified rendering on `#/doctor` at 390px with the geometry above.
