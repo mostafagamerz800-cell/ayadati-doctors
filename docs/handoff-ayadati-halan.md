@@ -866,3 +866,12 @@ What was learned by building and deploying for real (twice, both reverted):
 - Phone-width layout at 382px: nothing overflows (kicker 22–376, head and hero 20–378 inside a 382 viewport). What reads as clipped is padding and corner radius, so a CSS fix must be made against the exact rules with a before screenshot, not guessed.
 - 2026-12-30, shipped: `assets/layout-fix.css` (linked after the main stylesheet in `index.html`) with phone-width-only spacing: `.aya-panel-head` padding, `.aya-panel-kicker` margin, `.directory-controls` inset 10px, `.aya-app-topbar` gap and padding. Nothing overflowed before (kicker 22–376 in a 382px screen); the defect was flush-to-edge padding, not width. Verified live at 390px before and after.
 - Still bundle-only: the avatar initials («ما» instead of «م م»), the dead `.sidebar-toggle`, «واجهة العيادة» for patients, «اشتراكي» in the patient shell, and the funnel.
+
+## 2026-12-30 — port, slice 1: the chrome
+
+- New in `src-repo`: `src/components/AppChrome.tsx` (the live app shell, readable) and `src/components/app-chrome.css` (39 rules lifted verbatim from the deployed stylesheet: aya-app-chrome, topbar, brand, actions, bell, app-pill/aya-app-nav, nav-main, nav-group, rail-more, rail-user, rail-avatar, rail-signout, more-sheet).
+- Compiles: built with it imported (temporary import in main.tsx, then removed).
+- Matches: top bar, rail order, role rules, more-sheet dialog, initials, account line, sign-out.
+- Still differs: not wired into PilotApp yet; lucide icon mapping is inferred and needs a visual diff; brand image path to confirm.
+- «واجهة العيادة» kept where the live shell has it (every signed-in user) on purpose, so a build diff stays honest; its fix is a separate slice after the port.
+- Next slice: wire it in, build, publish to a preview directory, diff at 390px and desktop against the live root. The live root stays on app-4d9f830078 until the build reproduces the live app.
