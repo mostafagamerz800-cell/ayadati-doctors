@@ -5,8 +5,9 @@
    the block read as rounded. Once the cards are inset, the block has to carry that rounding
    itself or it looks like a square. */
 @media (max-width: 640px) {
+  .aya-directory .aya-filter-panel,
   .aya-filter-panel {
-    border-radius: 20px;
+    border-radius: 20px !important;
   }
 
   .directory-controls.aya-search-row,
