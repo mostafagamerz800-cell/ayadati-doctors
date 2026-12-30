@@ -24,7 +24,8 @@
     padding: 2px 8px;
   }
 
+  .aya-directory .directory-controls + .directory-controls,
   .directory-controls + .directory-controls {
-    margin-top: 14px;
+    margin-top: 14px !important;
   }
 }
