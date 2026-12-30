@@ -1,10 +1,18 @@
 /* Preview only: the two white cards on the doctors directory, smaller with real spacing.
-   Loaded only by /preview/cards.html, never by the live root. */
+   Loaded only by /preview/cards.html, never by the live root.
+   The green block behind them has square corners in the live stylesheet (border-radius: 0);
+   on the live page the cards sit flush to its edges, so their own 16px corners are what make
+   the block read as rounded. Once the cards are inset, the block has to carry that rounding
+   itself or it looks like a square. */
 @media (max-width: 640px) {
+  .aya-filter-panel {
+    border-radius: 20px;
+  }
+
   .directory-controls.aya-search-row,
   .directory-controls.aya-filter-row {
-    margin-inline: 20px;
-    border-radius: 14px;
+    margin-inline: 18px;
+    border-radius: 16px;
     padding: 6px;
   }
 
