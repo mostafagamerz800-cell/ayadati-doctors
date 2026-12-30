@@ -8,3 +8,29 @@
 .pf-lang-toggle {
   display: none !important;
 }
+
+/* The doctor queue's counters row at phone width.
+   The row is a flex line whose four counters are wider than the screen, and nothing contains it,
+   so the whole document grows past the viewport and the page ends up shifted with its right side
+   cut off. The row keeps its one-line look; it scrolls inside itself instead of widening the page. */
+@media (max-width: 900px) {
+  .secure-doctor .portal-metrics {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .secure-doctor .portal-metric {
+    flex: 0 0 auto !important;
+    min-width: 0 !important;
+  }
+  .secure-doctor .portal-layout,
+  .secure-doctor .portal-workspace,
+  .secure-doctor .portal-page-heading {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
