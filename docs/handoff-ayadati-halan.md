@@ -1225,3 +1225,15 @@ Verified after cleanup: clinic, billing and user documents 404; a write probe re
 Read in the Firebase console, live project, document `clinics/clinic-f84r64g0eq/content/billing`: `subscriptionPiastres` 24500 and `commissionPiastres` 1000 — 245 ج.م a month and 10 ج.م a directory visit. There is no 249 in the project; the only other price is the clinic's visit price `pricePiastres` 15000. Nothing was changed.
 
 No default exists for a new clinic. The screen computes `AMOUNT = Number(billing.subscriptionPiastres || 0)` and the served bundle, `index.html` and `clinic-tools.js` carry no subscription constant (searched for 24500, 24900, 34500). A clinic without a billing document therefore renders 0 ج.م. Writing a default at clinic creation is still open work, and it is a code change, not a data one.
+
+## 2026-12-31 00:58 — a new clinic gets its price, and the free month still rules
+
+Agreed: a clinic created without a billing document must not show 0. The defaults are 245 ج.م a month (24500 piastres) and 10 ج.م a directory visit (1000 piastres), written once, never over an existing document.
+
+Chosen shape: `assets/clinic-billing-defaults.js`, its own file loaded from `index.html` (script tag before `</body>`). Not a patch inside the minified bundle, for two reasons: a bundle patch is lost on the next rebuild, and a pass that runs for a signed-in owner also covers the app's own sign-up form, whose source does not exist here. It finds the clinics the doctor owns, reads `clinics/{id}/content/billing`, and writes the defaults only when the document is missing. It writes nothing on the clinic document, so the free month keeps coming from `clinic.createdAt + 30 days`.
+
+Proof on the demo project: clinic `clinic-defaults-test` created with `createdAt` = now and no billing document; the pass wrote 24500 / 1000, a second run skipped it, and «اشتراكك» then read «شهرك الأول مجاني — ينتهي في 31 يناير 2027», system fee «مجاني», commission 0, total 0, with the note «الشهر الأول مجاني، ثم 245 في الشهر، و10 عن كل زيارة». Screenshot `/downloads/free-month-390.png`. Harness for the demo run: `preview/billing-defaults-demo.html` (sets `window.__AYA_BILLING_ENV` to the demo project and takes `window.__DEMO_SESSION`).
+
+Cleanup verified: the demo clinic, its billing document and the user document all 404; the demo ruleset back to its original 80,992 characters, restored from the rules history panel; a write probe refused 403. Only the demo Auth account remains.
+
+Caveat to remember: if `index.html` is ever rebuilt from the app source, the `<script src="/assets/clinic-billing-defaults.js?v=1">` tag has to be added back. The file itself stays in the repo.
