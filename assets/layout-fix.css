@@ -15,17 +15,6 @@
     line-height: 1.5;
   }
 
-  /* The search and filter cards were flush with the panel's edges, so they looked as if
-     they spilled out of the green block. Inset them so they sit inside it. */
-  .directory-controls.aya-search-row,
-  .directory-controls.aya-filter-row {
-    margin-inline: 10px;
-  }
-
-  .directory-controls.aya-search-row {
-    margin-block-start: 6px;
-  }
-
   /* The header put the wordmark and the round buttons shoulder to shoulder. */
   .aya-app-topbar {
     gap: 10px;
