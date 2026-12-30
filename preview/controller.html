@@ -140,6 +140,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
   getAuth, onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup,
+  signInWithRedirect, getRedirectResult,
   signInWithEmailAndPassword, setPersistence, browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -255,14 +256,39 @@ onAuthStateChanged(auth, function (user) {
   }
 });
 
+function authError(e) {
+  var code = (e && e.code) || "";
+  var map = {
+    "auth/popup-blocked": "المتصفح منع نافذة الدخول. جرّب مرة أخرى، أو استخدم البريد وكلمة المرور.",
+    "auth/unauthorized-domain": "نطاق هذه الصفحة غير مسجّل في إعدادات الدخول.",
+    "auth/operation-not-supported-in-this-environment": "هذا المتصفح لا يسمح بالدخول من نافذة منبثقة.",
+    "auth/cancelled-popup-request": "تم إغلاق نافذة الدخول قبل إتمامها."
+  };
+  var text = map[code] || ("تعذّر الدخول بجوجل" + (code ? " (" + code + ")" : "") + (e && e.message ? ": " + e.message : ""));
+  say("authMsg", text, "err");
+}
+
 el("googleBtn").addEventListener("click", async function () {
   say("authMsg", "", "");
+  var provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
   try {
-    await signInWithPopup(auth, new GoogleAuthProvider());
+    await signInWithPopup(auth, provider);
   } catch (e) {
-    say("authMsg", "تعذّر الدخول بجوجل: " + (e && e.message ? e.message : e), "err");
+    var code = (e && e.code) || "";
+    // A phone blocks the popup more often than not. Fall through to a full-page redirect,
+    // which is the same path the app itself survives on mobile.
+    if (code === "auth/popup-blocked" || code === "auth/cancelled-popup-request" || code === "auth/operation-not-supported-in-this-environment") {
+      try {
+        await signInWithRedirect(auth, provider);
+        return;
+      } catch (e2) { authError(e2); return; }
+    }
+    authError(e);
   }
 });
+
+getRedirectResult(auth).catch(function (e) { authError(e); });
 
 el("emailBtn").addEventListener("click", async function () {
   say("authMsg", "", "");
