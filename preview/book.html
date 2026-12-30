@@ -467,10 +467,14 @@ async function confirmBooking() {
   var alertRef = doc(db, "alerts", id);
 
   try {
+    // The rules make the booking take the number the counter is about to hold minus one, so a
+    // booking is turn = counter.next and the counter moves to counter.next + 1. A clinic whose
+    // counter does not exist yet starts at 2, which makes its first booking turn 1.
     var counterSnap = await getDoc(counterRef);
-    var next = counterSnap.exists() ? Number(counterSnap.data().next || 2) : 2;
-    if (!isFinite(next) || next < 2) next = 2;
-    var turn = next - 1;
+    var current = counterSnap.exists() ? Number(counterSnap.data().next) : 2;
+    if (!isFinite(current) || current < 2) current = 2;
+    var turn = current;
+    var next = current + 1;
 
     var batch = writeBatch(db);
     batch.set(slotRef, { bookingId: id, slotAt: s.at, createdAt: now, doctorId: d.doctorId, slotId: s.slotId });
@@ -494,7 +498,7 @@ async function confirmBooking() {
       pricePiastres: d.pricePiastres === null ? 0 : d.pricePiastres
     });
     batch.set(contactRef, { phone: phone, updatedAt: now });
-    batch.set(counterRef, { next: next + 1, lastBookingId: id });
+    batch.set(counterRef, { next: next, lastBookingId: id });
     batch.set(alertRef, { clinicId: d.clinicId, bookingId: id, createdAt: now, status: "new", handledAt: null });
     await batch.commit();
 
