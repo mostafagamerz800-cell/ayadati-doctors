@@ -1051,3 +1051,10 @@ His two notes, and what changed for each:
 - `pfSave` refuses an empty visit («اكتب التشخيص أو الملاحظات أو الوصفة قبل الحفظ»), then writes `clinics/{c}/files/{fileId}/visits/{v}` with `{id, at, diagnosis, notes, rx, bookingId, createdAt, updatedAt, createdBy}` and creates the file document if it is missing.
 - So the clinical record is written — but only if the doctor fills something. Press «تم الكشف» and close the form and nothing is recorded and the booking does not advance.
 - Live proof still owed: press it on a test booking and read the patient file back. Needs a doctor session, same blocker as the screen chain.
+
+## 2026-12-30 — controller sign-in: popup → redirect, and the error is now visible
+
+- His report: «مش قادر ادخل بجوجل» on `/preview/controller.html`. The Firebase init was already the app's own (project `ayadati-halan-site`, authDomain `login.ayadatihalan.com`, same appId the app uses), and the page is on the same origin as the app, so `/preview/` is not the cause.
+- The likely cause is the popup: on a phone Chrome blocks `signInWithPopup` more often than not. The controller now catches `auth/popup-blocked`, `auth/cancelled-popup-request` and `auth/operation-not-supported-in-this-environment` and falls through to `signInWithRedirect`, with `getRedirectResult` handled on load. It also passes `prompt: select_account`.
+- Every auth failure now prints on the page, with a plain Arabic sentence per code (popup blocked, unauthorized domain, cancelled, environment), instead of a silent no-op. That way the next failure tells us what it is instead of "it doesn't work".
+- Verified: the module loads and its handlers run — pressing «تسجيل الدخول» with empty fields shows «اكتب البريد وكلمة المرور.». The Google path itself was not exercised from here, on purpose: any attempt would send a confirmation prompt to his phone.
