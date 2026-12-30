@@ -1065,3 +1065,15 @@ His two notes, and what changed for each:
 - The config is no longer typed by hand: it is generated from `var live={...}` in the deployed `index.html` (all six fields — apiKey, authDomain, projectId, storageBucket, messagingSenderId, appId), so it cannot drift again.
 - Verified live, without touching his account: a made-up email/password on the controller returns `auth/invalid-credential` (key accepted), and the Identity Toolkit REST endpoint with the corrected key returns `INVALID_LOGIN_CREDENTIALS`. Neither returns an api-key error.
 - Root check for the "site now asks for sign-in first" report: a profile with no session for the site loads ayadatihalan.com as the marketing landing — hero, «افتح التطبيق», the live screen card, no hash, no login form. Nothing shipped today touches routing. `«افتح التطبيق»` goes to `#/`, which is the app's own entry with «تسجيل الدخول / حساب جديد» — by design, and older than today.
+
+## 2026-12-30 — language pill hidden, screen controller reachable from clinic pages (preview only)
+
+- He asked for the Arabic/English switch to go entirely («زرار التحويل للانجليزي … يا ريت تشيله خالص»), which reverses the Dec 26 request for a language switch. His call.
+- There is exactly one control: fixed button `#pf-lang-toggle`, aria-label «Switch to English», class `aya-docked`. Two files handle it, both loaded after the app:
+  - `assets/ui-tweaks.css` — `display: none !important`, so it never paints;
+  - `assets/clinic-tools.js` — removes it from the DOM and keeps a MutationObserver, because the app re-renders and re-docks it per screen. That is why it turned up «في أماكن غريبة».
+- `assets/clinic-tools.js` also adds one discreet button «شاشة العيادة» on `#/doctor`, `#/dashboard` and `#/reception` only, opening `/preview/controller.html` in a new tab. It removes itself on any other route, so nothing appears on patient pages or the directory.
+- Verified at 390px: live `#pf-lang-toggle` is `display: flex` and visible; on `/preview/app-tweaks.html` it is absent from the DOM and the button renders 99×40 with href `/preview/controller.html`. Live root untouched.
+- Evidence: `/downloads/ui-tweaks-390.png`. Preview page: https://ayadatihalan.com/preview/app-tweaks.html#/doctor
+- To ship: add the two tags to the root `index.html` and point the button at `/controller.html` once the controller moves out of `/preview/`.
+- Parked for the funnel work (with the no-account booking plan): signup with name and phone only, no email; the booking reusing that phone; the doctor seeing the patient's name only, at least two names.
