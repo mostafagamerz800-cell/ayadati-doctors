@@ -997,3 +997,12 @@ Decision from main, and the working rule from here on: **the deployed bundle is 
 - Preview numbers at 390px, live → preview: search card 358×86 at x=20 → 322×68 at x=38; filter card 358×89 → 322×84; gap 8 → 14; inner padding 12 → 6; search field ~50 → 38; filter pills 37 → 30; green block radius 0 → 20. Kicker identical in both (354×22 at y=116); same single base stylesheet, one extra preview file.
 - Evidence: `/downloads/directory-live-vs-preview-390.png` (live and preview side by side at the same scale).
 - Rule for next time: when a card is inset inside a container that has no radius of its own, the container has to carry the rounding, or the shape changes and he will see it.
+
+## 2026-12-30 — preview pass 3: kicker inset, green closes under the filter card
+
+His two notes, and what changed for each:
+- «كلمة دليل الأطباء مش باينة اوي», then «لا أبعدها عن الحواف خليها تبان مش تكبرها» — the gold kicker keeps its exact type (12.48px, weight 700, rgb(233,201,129)) and only moves: 14px down from the panel top and 12px in from its edge. Its box went 354 → 330 wide purely from the inset.
+- «المستطيل بتاع التخصصات والتقييم لازق تحت» — the green block now has 18px of padding under the filter card, so it closes the way it does above the search card. Block height 277 → 327.
+- Cards unchanged at 322×68 and 322×84 with a 14px gap; doctor cards and heading untouched.
+- Evidence: `/downloads/directory-preview-v3-390.png` (live left, preview right, both 390px). Preview: https://ayadatihalan.com/preview/cards.html#/directory — root still untouched.
+- If the kicker still reads weakly, the next single change is its colour, not its size. Keep changes to one at a time now that he is reviewing closely.
