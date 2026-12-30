@@ -1020,3 +1020,34 @@ His two notes, and what changed for each:
 - Gate: needs this rules block before anything works, and it is a live security change, so it is waiting on his yes:
   `match /screens/{token}` → `allow read: if true;`, `allow create, update: if signed() && request.resource.data.keys().hasOnly(['clinicId','clinicName','current','note','updatedAt']) && staff(request.resource.data.clinicId);`, `allow delete: if false;`
 - Once the rule lands: add it, then prove the chain on the pilot clinic — press «التالي» and watch the number change on the public link — before telling him the feature works.
+
+## 2026-12-30 — the `screens` rule is live, and what that proves
+
+- He approved the rules addition. Inserted before the catch-all in the live rules and published: 95,479 characters, block read back from the console afterwards.
+  ```
+  match /screens/{token} {
+    allow read: if true;
+    allow create, update: if signed()
+      && request.resource.data.keys().hasOnly(['clinicId','clinicName','current','note','updatedAt'])
+      && request.resource.data.clinicId is string
+      && request.resource.data.current is int
+      && request.resource.data.current >= 0
+      && request.resource.data.updatedAt is int
+      && staff(request.resource.data.clinicId);
+    allow delete: if false;
+  }
+  ```
+- Verified against the live project with the public key, unauthenticated:
+  - `screens/<token>` read: **404** (was 403) — the read is now allowed and the document simply does not exist yet.
+  - `screens/<token>` write without a session: **403** — still closed, as designed.
+  - `clinics/clinic-f84r64g0eq/content/alerts` read: **200** — public content untouched.
+  - `clinics/clinic-f84r64g0eq` read: **403** — unchanged, still staff-only.
+- App check after the publish: the directory renders at 390px with the doctor card and the filters, so the site is fine.
+- **Not proven yet:** the chain controller → «التالي» → public screen, and «رابط جديد» orphaning the old link. Both need a signed-in clinic account, and the only doctor sign-in path is his Google account with phone confirmation. Either he signs in on the controller once, or a temporary staff credential is needed.
+
+## 2026-12-30 — «تم الكشف»: the Dec 27 note looks stale, code reads as fixed
+
+- In the shipped bundle, `pfExamOpen(id)` (the «تم الكشف» handler) does not just flip a status: it opens the patient-file visit form for that booking, and its `afterSave` writes the `examined` event and marks the booking done. Only if the booking has no `patientUid`/`createdBy` does it fall back to the status-only event.
+- `pfSave` refuses an empty visit («اكتب التشخيص أو الملاحظات أو الوصفة قبل الحفظ»), then writes `clinics/{c}/files/{fileId}/visits/{v}` with `{id, at, diagnosis, notes, rx, bookingId, createdAt, updatedAt, createdBy}` and creates the file document if it is missing.
+- So the clinical record is written — but only if the doctor fills something. Press «تم الكشف» and close the form and nothing is recorded and the booking does not advance.
+- Live proof still owed: press it on a test booking and read the patient file back. Needs a doctor session, same blocker as the screen chain.
