@@ -1006,3 +1006,9 @@ His two notes, and what changed for each:
 - Cards unchanged at 322×68 and 322×84 with a 14px gap; doctor cards and heading untouched.
 - Evidence: `/downloads/directory-preview-v3-390.png` (live left, preview right, both 390px). Preview: https://ayadatihalan.com/preview/cards.html#/directory — root still untouched.
 - If the kicker still reads weakly, the next single change is its colour, not its size. Keep changes to one at a time now that he is reviewing closely.
+
+## 2026-12-30 — preview pass 4: weight under the filter card
+
+- His correction: the rectangle he meant is the specialties/rating card, not the doctor card. Green under it went 18px → **28px**, against 18px at its sides, so the block closes with weight. Green block height 327 → 337.
+- Untouched: cards 322×68 / 322×84, gap 14, kicker inset and size, doctor card and «الأطباء المسجّلون» heading still flush exactly as live.
+- Evidence: `/downloads/directory-preview-v4-390.png`. Preview: https://ayadatihalan.com/preview/cards.html#/directory
