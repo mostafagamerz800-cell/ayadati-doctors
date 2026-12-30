@@ -947,3 +947,11 @@ Both changes are in the live Apps Script (`sendPatientMail`), saved and run: gre
 - Kept: the gold «دليل الأطباء» kicker's space inside the panel corner (`.aya-panel-head` padding and the kicker's own rule), and the topbar gap that he did not complain about. Because the head is now taller, the cards sit 40px lower than they did before the fix; their size is untouched.
 - Deployed as commit `f0cf286`, live CSS confirmed by reading the served file back (no `margin-inline: 10px`).
 - Evidence: `/downloads/directory-cards-before-after.png` (390px before and after side by side), originals `/downloads/cloud-browser-20261230-135043.png` (before) and `/downloads/cloud-browser-20261230-135244.png` (after).
+
+## 2026-12-30 — the override stylesheet is gone; the directory page is the Dec 30 pre-fix page again
+
+- Second rejection from him («مفيش فايدة بردو»), so the whole override file went, not a smaller version of it: `assets/layout-fix.css` deleted, its `<link>` removed from `index.html` and from `preview/index.html`. Commit `b583db5`, pushed.
+- Confirmed on the served site, not just in the repo: `https://ayadatihalan.com/index.html` no longer contains `layout-fix`, `https://ayadatihalan.com/assets/layout-fix.css` returns 404, and the page loads exactly one stylesheet, `/assets/app-843141bbe0.css`.
+- Measured at 390px in a phone-width frame: search card 358×86 at x=20 y=227, filter card 358×89 at x=20 y=321, panel head 91 tall, kicker back to its original full-width placement in the panel corner. These are the build's own numbers, i.e. the page he had before the Dec 30 fix.
+- Evidence: `/downloads/directory-390-reverted.png` (cropped to 390px), original `/downloads/cloud-browser-20261230-135636.png`.
+- **Do not touch this page again until he says in his own words what he wants changed.** Two unasked-for design changes were rejected in a row; the next move is his instruction, not another attempt.
