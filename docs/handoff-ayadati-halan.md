@@ -1207,3 +1207,15 @@ Two caches delay what a phone sees: GitHub Pages sends `max-age:600` on the styl
 Read-only state at the same time, all healthy: home page 200 and renders; directory renders one doctor with price and hours; clinic card renders; `#/portals`, `#/patient`, `#/doctor`, `#/directory` all render with no JS errors or rejected promises; anonymous reads on `clinicDirectory`, `doctorDirectory` and `clinicCounters` return 200, so the rules publish is not blocking public reads.
 
 Open question raised with main: a signed-out visitor on the live clinic page gets «سجّل الدخول للحجز» instead of the booking calendar, which differs from the preview booking page that was proved end to end. Not yet investigated.
+
+## 2026-12-31 00:50 — «اشتراكك» photographed, and why it stayed empty
+
+The subscription screen is a module in the app shell, and it does not use the app's session. `session()` reads the token out of the browser's `firebaseLocalStorageDb` and the module hard-codes the live project (`ayadati-halan-site`, live API key) in its own `DB`/`KEY` constants. So a demo login made it query the live database, find no clinic, and render «مفيش عيادة مرتبطة بحسابك». Nothing was broken; it was pointed at the wrong project.
+
+Harness for the screenshot: `preview/sub-demo.html`, a copy of `preview/app-tweaks.html` with the module's `DB`/`KEY` swapped to the demo project (named database) and `session()` short-circuited to `window.__DEMO_SESSION`. The rest of the module is untouched, so the rendering is the real one. It is inert without a session handed to it.
+
+The screen reads: `clinics` where `ownerUid == uid` for the clinic, `clinics/{id}/content/billing` for `subscriptionPiastres` and `commissionPiastres`, `clinics/{id}/subscriptions/{YYYY-MM}` for paid state and receipt, `clinics/{id}/subscriptionClaims/{YYYY-MM}` for the declared reference, and the month's `bookings` for the commission count (`commissionSource == 'directory'`, status arrived/in-consult/done). The InstaPay number is hard-coded in the module and masked by it.
+
+Demo data written for the shot, then deleted: `users/0XYOncxI1bWjgTcJTILW7XptCcF3`, `clinics/clinic-queuetest` (createdAt 40 days back so the free month is over), `clinics/clinic-queuetest/content/billing` (24500 / 1000 piastres), and three bookings with `commissionSource: directory` and `status: done`. Screenshots: `/downloads/subscription-390-top.png` and `/downloads/subscription-390-pay.png`.
+
+Verified after cleanup: clinic, billing and user documents 404; a write probe refused 403; the demo ruleset back at its original 80,992 characters, restored from the console's rules-history panel (load the earlier revision into the editor, then publish). Still standing: the demo Auth account `demo.doctor.trial@ayadati-test.example`, with no data and no role.
