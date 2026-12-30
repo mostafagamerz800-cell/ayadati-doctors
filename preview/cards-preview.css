@@ -5,21 +5,23 @@
   .directory-controls.aya-filter-row {
     margin-inline: 20px;
     border-radius: 14px;
-    padding: 8px;
+    padding: 6px;
   }
 
-  .directory-controls.aya-search-row input {
-    height: 42px;
+  .directory-controls.aya-search-row input,
+  .directory-controls.aya-search-row button {
+    height: 38px;
     padding-block: 0;
   }
 
   .directory-controls.aya-filter-row {
-    gap: 6px;
+    gap: 4px;
   }
 
-  .directory-controls.aya-filter-row .directory-filter {
-    min-height: 36px;
-    padding: 4px 8px;
+  .directory-controls.aya-filter-row .directory-filter,
+  .directory-controls.aya-filter-row .clinic-button.secondary {
+    min-height: 30px;
+    padding: 2px 8px;
   }
 
   .directory-controls + .directory-controls {
