@@ -227,6 +227,13 @@ button.primary:disabled{opacity:.6}
         el('j-verify').classList.add('hidden');
         el('j-review-mail').textContent = d.email;
         el('j-review').classList.remove('hidden');
+        // The clinic exists; now open the app for him. The page's own sign-in is REST-only and
+        // leaves no session for the app, so sign in through the app's own auth and go to his route.
+        if (window.__ayaAppSignIn) {
+          window.__ayaAppSignIn(d.email, pw).then(function () {
+            window.location.href = '/#/doctor';
+          }).catch(function () {});
+        }
       })
       .catch(function (e) { say(e.message, el('j-verify-msg')); })
       .then(function () { el('j-checked').disabled = false; el('j-checked').textContent = 'تحققت من بريدي'; });
@@ -269,6 +276,25 @@ button.primary:disabled{opacity:.6}
       });
   }
 })();
+</script>
+<script type="module">
+/* Sign the new doctor into the app's own auth, so the session exists for the app to read.
+   The rest of this page talks to the REST API and leaves no session behind. */
+import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, signInWithEmailAndPassword, setPersistence, browserLocalPersistence } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+window.__ayaAppSignIn = async function (email, password) {
+  try {
+    var app = getApps()[0] || initializeApp({
+      apiKey: 'AIzaSyD8ugMGKT2g-Z2tOBvIKHim7R-FwLaU0Xo',
+      authDomain: 'ayadati-halan-site.firebaseapp.com',
+      projectId: 'ayadati-halan-site'
+    });
+    var auth = getAuth(app);
+    await setPersistence(auth, browserLocalPersistence);
+    await signInWithEmailAndPassword(auth, email, password);
+    return true;
+  } catch (e) { return false; }
+};
 </script>
 </body>
 </html>
