@@ -87,7 +87,7 @@ window.PF_ENV=(function(){
 <script src="/assets/boot-guard.js?v=4" defer></script>
 <script src="/assets/ux-fixes.js?v=2" defer></script>
 <script src="/assets/visitor-directory.js?v=14" defer></script>
-<script type="module" crossorigin data-aya-app="1" src="/assets/app-33c57e374b.js?v=9"></script>
+<script type="module" crossorigin data-aya-app="1" src="/assets/app-33c57e374b.js?v=10"></script>
     
 
 
@@ -181,22 +181,7 @@ window.PF_ENV=(function(){
         <p>سجّل عيادتك، ووثّقها برقم القيد في النقابة وصورة الكارنيه، وبعد الموافقة تظهر في دليل الأطباء. يفتح المريض الدليل دون حساب، ويبحث بالاسم أو التخصص أو المنطقة، ويطّلع على التخصص والعنوان والمواعيد، ويحجز من البطاقة نفسها.</p>
         <p class="directory-note">ليس وعدًا بالمرضى. الوعد أن تظهر عيادتك في الدليل، والدليل ما زال في بدايته.</p>
       </div>
-      <div class="directory-preview" aria-hidden="true">
-        <div class="dir-frame">
-          <div class="dir-frame-head"><span>دليل الأطباء</span><span class="dir-frame-chip">اعثر على طبيبك</span></div>
-          <div class="dir-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg><span>اسم الطبيب أو المنطقة</span></div>
-          <article class="dir-card">
-            <div class="dir-card-top"><span class="dir-avatar">أ</span><div><span class="dir-spec">باطنة</span><b>د. أحمد سامي</b><small>عيادة النور</small></div></div>
-            <div class="dir-facts">
-              <p class="dir-rating">لا يوجد تقييم بعد</p>
-              <p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg><span>المهندسين، الجيزة</span></p>
-              <p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v6h4"/><circle cx="12" cy="12" r="10"/></svg><span><span class="ltr" dir="ltr">٩:٠٠ - ٥:٠٠</span> · الكشف ٢٠ دقيقة</span></p>
-            </div>
-            <div class="dir-cta"><span>احجز مع الطبيب</span><span aria-hidden="true">←</span></div>
-          </article>
-        </div>
-      </div>
-    </section>
+      </section>
 
     <section class="marketing-trust" aria-labelledby="trust-title">
       <div class="trust-head" data-reveal>
@@ -354,7 +339,7 @@ window.PF_ENV=(function(){
     show();
     var old = document.querySelectorAll('script[data-aya-app]');
     for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
-    var src = (window.__ayaAppSrc || '/assets/app-33c57e374b.js?v=9');
+    var src = (window.__ayaAppSrc || '/assets/app-33c57e374b.js?v=10');
     var s = document.createElement('script');
     s.src = src + (retried > 1 ? '&retry=' + retried : '');
     s.type = 'module';
