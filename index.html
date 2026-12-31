@@ -1480,6 +1480,41 @@ window.PF_ENV=(function(){
   function read(){try{return localStorage.getItem(KEY)==='1'}catch(e){return false}}
   function apply(open){root.setAttribute('data-sidebar', open?'open':'closed'); var b=document.getElementById('sidebar-toggle'); if(b) b.setAttribute('data-on','1');}
   apply(read());
+
+  // On a phone the rail is the bottom pill, so collapsing it means nothing. There the same button
+  // opens a short menu with the four doors a visitor or a doctor looks for.
+  function link(href,label){
+    return '<a href="'+href+'" style="display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:50px;padding:0 14px;margin:6px 0;border:1px solid #e4e7dd;border-radius:14px;color:#123f35;text-decoration:none;font:600 15px/1.5 Tajawal,system-ui,sans-serif">'
+      +'<span>'+label+'</span><span aria-hidden="true" style="color:#ae8735">‹</span></a>';
+  }
+  function closeSheet(){var s=document.getElementById('aya-top-menu'); if(s) s.remove();}
+  function openSheet(){
+    if(document.getElementById('aya-top-menu')){closeSheet();return;}
+    var signedIn=!!document.querySelector('.aya-rail-signout');
+    var box=document.createElement('div');
+    box.id='aya-top-menu';
+    box.setAttribute('style','position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;background:#10221f73');
+    box.innerHTML='<div role="dialog" aria-label="القائمة" style="width:100%;max-height:88svh;overflow:auto;background:#fffefa;border-radius:22px 22px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));direction:rtl">'
+      +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">'
+      +'<strong style="font-size:16px;color:#123f35">القائمة</strong>'
+      +'<button id="aya-top-menu-x" type="button" aria-label="إغلاق" style="width:40px;height:40px;border:0;border-radius:13px;background:#eef3ec;color:#123f35;font:400 20px/1 system-ui">×</button></div>'
+      + link('/landing.html','عيادتي حالًا للدكاترة')
+      + link('#/join','تسجيل حساب')
+      + link('#/feedback','الآراء')
+      + (signedIn?'<button id="aya-top-menu-out" type="button" style="width:100%;min-height:50px;margin-top:8px;border:0;border-radius:14px;background:#123f35;color:#fff;font:600 15px/1.5 Tajawal,system-ui,sans-serif">تسجيل الخروج</button>':'')
+      +'</div>';
+    document.body.appendChild(box);
+    box.addEventListener('click',function(e){ if(e.target===box) closeSheet(); });
+    document.getElementById('aya-top-menu-x').addEventListener('click',closeSheet);
+    var out=document.getElementById('aya-top-menu-out');
+    if(out) out.addEventListener('click',function(){
+      closeSheet();
+      var btn=document.querySelector('.aya-rail-signout');
+      if(btn) btn.click(); else location.hash='#/portals';
+    });
+    box.querySelectorAll('a').forEach(function(a){ a.addEventListener('click',closeSheet); });
+  }
+
   function tick(){
     var btn=document.getElementById('sidebar-toggle');
     if(!btn){
@@ -1487,6 +1522,7 @@ window.PF_ENV=(function(){
       btn.id='sidebar-toggle'; btn.type='button'; btn.className='sidebar-toggle';
       btn.setAttribute('aria-label','القائمة'); btn.innerHTML='&#9776;';
       btn.addEventListener('click',function(){
+        if(window.innerWidth<901){ openSheet(); return; }
         var open=root.getAttribute('data-sidebar')==='open';
         try{localStorage.setItem(KEY, open?'0':'1')}catch(e){}
         root.setAttribute('data-sidebar', open?'closed':'open');
@@ -2563,6 +2599,7 @@ window.PF_ENV=(function(){
 })();
 </script>
 <script src="/assets/clinic-billing-defaults.js?v=1" defer></script>
-<script src="/assets/book-no-account.js?v=6" defer></script>
+<script src="/assets/book-no-account.js?v=6" defer>
+<script src="/assets/clinic-verified.js?v=1" defer></script>
 </body>
 </html>
