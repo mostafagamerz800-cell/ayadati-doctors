@@ -6,7 +6,7 @@
    Firestore, Google APIs, the invite endpoint or any other API is ever cached or served
    from a cache: a doctor must never see yesterday's queue because of us. */
 
-const SHELL_CACHE = 'aya-shell-2026-12-31-1854';
+const SHELL_CACHE = 'aya-shell-2027-01-01-0021';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -101,7 +101,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Code with a name that changes when the code changes: the content hash in the filename
-  // (app-33c57e374b.js) or the ?v= we bump by hand. Those are immutable, so they are served
+  // (app-43b705b385.js) or the ?v= we bump by hand. Those are immutable, so they are served
   // from the cache at once and fetched only when they are not in it yet. A deploy always
   // brings a new name, so nothing can be a deploy behind.
   const isImmutable = /^\/assets\/.*(-[0-9a-f]{8,}\.(js|css)|\.[a-z]+\?v=\d+)$/i.test(url.pathname + url.search);
