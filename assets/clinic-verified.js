@@ -35,6 +35,18 @@
     return p;
   }
 
+
+  // The site tells a doctor his name will read «د. فلان». Cards and the clinic page print the
+  // stored name as it is, so the honorific is added here, and only where it is missing and the
+  // name is a person's rather than a clinic's.
+  function honorific(el) {
+    if (!el) return;
+    var t = String(el.textContent || '').trim();
+    if (!t || /^د\.?\s/.test(t)) return;
+    if (/عيادة|مركز|مستشفى|معمل|صيدلية/.test(t)) return;
+    el.textContent = 'د. ' + t;
+  }
+
   function clinicPage(id) {
     doc(id).then(function (f) {
       var host = document.querySelector('.aya-profile-top');
@@ -48,6 +60,7 @@
         var h1 = host.querySelector('h1');
         if (h1) h1.insertAdjacentElement('afterend', syndicate(reg, true));
       }
+      honorific(host.querySelector('h1'));
     });
   }
 
@@ -61,6 +74,7 @@
         if (!id) return;
         doc(id).then(function (f) {
           if (!f) return;
+          honorific(card.querySelector('h2'));
           var cat = card.querySelector('.aya-card-category');
           if (isVerified(f) && cat && !cat.querySelector('.aya-verified-badge')) cat.appendChild(badge());
           var reg = regNumber(f);
