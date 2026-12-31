@@ -56,14 +56,19 @@
     margin-inline-start:auto;border:0;background:#f2f4ef;color:var(--dim);
     width:34px;height:34px;border-radius:50%;font:inherit;font-size:1.1rem;line-height:1;cursor:pointer
   }
-  .stars{display:flex;gap:6px;justify-content:center;margin:14px 0 4px;direction:ltr}
+  .stars{display:flex;gap:9px;justify-content:center;margin:16px 0 2px;direction:ltr}
   .star{
-    border:0;background:none;font-size:2.15rem;line-height:1;cursor:pointer;color:#c9c3b0;
-    padding:2px 4px;transition:color .12s ease,transform .12s ease
+    border:0;background:none;padding:0;cursor:pointer;line-height:0;
+    width:38px;height:38px;display:grid;place-items:center;
+    transition:transform .16s cubic-bezier(.2,.8,.3,1.2)
   }
-  .star.on{color:var(--gold)}
-  .star:active{transform:scale(.92)}
-  .star-lbl{text-align:center;color:var(--dim);font-size:.84rem;min-height:1.4em}
+  .star svg{width:34px;height:34px;display:block;overflow:visible}
+  .star .sh{fill:none;stroke:#d3ccb9;stroke-width:1.5;stroke-linejoin:round}
+  .star.on .sh{fill:url(#goldFill);stroke:#b98d28;stroke-width:1.1;
+    filter:drop-shadow(0 2px 5px rgba(201,154,46,.32))}
+  .star:active{transform:scale(.9)}
+  .star:focus-visible{outline:2px solid #103931;outline-offset:3px;border-radius:50%}
+  .star-lbl{text-align:center;color:var(--dim);font-size:.86rem;font-weight:600;min-height:1.5em;letter-spacing:.01em}
   .note{
     width:100%;margin-top:12px;border:1px solid var(--line);border-radius:14px;background:#fbfcf9;
     padding:12px 14px;font:inherit;font-size:.95rem;color:var(--ink);resize:none;min-height:74px
@@ -77,9 +82,6 @@
   .btn-later{
     border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;padding:13px 18px;font:inherit;cursor:pointer
   }
-  .thanks{text-align:center;padding:10px 0 4px}
-  .thanks .big{font-size:1.6rem;color:var(--gold);letter-spacing:2px}
-  .thanks p{margin:8px 0 0;color:var(--dim);font-size:.92rem}
   .foot{max-width:520px;margin:26px auto 0;padding:0 14px;color:var(--dim);font-size:.78rem;text-align:center}
 </style>
 </head>
@@ -127,10 +129,6 @@
       </div>
     </div>
 
-    <div class="thanks" id="thanks" hidden>
-      <div class="big" id="thanksStars">★★★★★</div>
-      <p>شكرًا، وصلنا تقييمك.</p>
-    </div>
   </div>
 </div>
 
@@ -145,19 +143,37 @@
   var done = document.getElementById('done');
   var close = document.getElementById('close');
   var form = document.getElementById('form');
-  var thanks = document.getElementById('thanks');
   var trigger = document.getElementById('trigger');
   var picked = 0;
 
   var words = {1:'ضعيف', 2:'مقبول', 3:'كويس', 4:'حلو', 5:'ممتاز'};
+
+  var STAR_PATH = 'M12 2.6l2.85 5.9 6.45.9-4.7 4.55 1.15 6.45L12 17.3l-5.75 3.1 1.15-6.45L2.7 9.4l6.45-.9z';
+  var SVGNS = 'http://www.w3.org/2000/svg';
+  var defs = document.createElementNS(SVGNS, 'svg');
+  defs.setAttribute('width', '0');
+  defs.setAttribute('height', '0');
+  defs.setAttribute('aria-hidden', 'true');
+  defs.style.cssText = 'position:absolute';
+  defs.innerHTML = '<defs><linearGradient id="goldFill" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#f3d894"/><stop offset=".55" stop-color="#e2b757"/><stop offset="1" stop-color="#c4922a"/>' +
+    '</linearGradient></defs>';
+  document.body.appendChild(defs);
 
   for (var i = 1; i <= 5; i++) {
     (function(n){
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'star';
-      b.textContent = '★';
       b.setAttribute('aria-label', n + ' من 5');
+      var svg = document.createElementNS(SVGNS, 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('aria-hidden', 'true');
+      var path = document.createElementNS(SVGNS, 'path');
+      path.setAttribute('class', 'sh');
+      path.setAttribute('d', STAR_PATH);
+      svg.appendChild(path);
+      b.appendChild(svg);
       b.onclick = function(){ setStars(n); };
       starsBox.appendChild(b);
     })(i);
@@ -179,7 +195,6 @@
     var app = document.querySelector('.app');
     if (app) app.style.paddingTop = '352px';
     form.hidden = false;
-    thanks.hidden = true;
     back.classList.add('open');
     trigger.disabled = true;
   }
@@ -194,8 +209,7 @@
     trigger.disabled = false;
     setTimeout(function(){
       form.hidden = false;
-      thanks.hidden = true;
-      picked = 0;
+        picked = 0;
       note.value = '';
       done.disabled = true;
       starLbl.textContent = 'اختار عدد النجوم';
@@ -208,10 +222,7 @@
   close.onclick = closePanel;
   done.onclick = function(){
     if (!picked) return;
-    document.getElementById('thanksStars').textContent = '★★★★★'.slice(0, picked) + '☆☆☆☆☆'.slice(0, 5 - picked);
-    form.hidden = true;
-    thanks.hidden = false;
-    setTimeout(closePanel, 1600);
+    closePanel();
   };
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && back.classList.contains('open')) closePanel(); });
 
