@@ -1268,3 +1268,16 @@ Left in place on purpose: `clinics/clinic-f84r64g0eq/patients/twDRZw7wRWYwQljQ5a
 What the clinic's queue holds now: no booking today, no waiting patient; the only booking record is the older cancelled «تجربة معاينة» (2027-01-01 09:00, turn 2).
 
 Console navigation notes for next time, learned the hard way: a deep link of the form `.../data/~2Fclinics~2F<clinic>~2F<sub>~2F<doc>` does open the document; a subcollection opens by clicking its label in the middle column, not by its URL. Deleting is the document's own `actions for <id>` button → «Delete document» → «Start delete». The inline field editor accepts a value set through the native `HTMLInputElement` setter plus an `input` event, then «Update».
+
+## 2026-12-31 02:38 — the live clinic cleared of every test trace
+
+On his instruction, the rest of the test data came out of `clinic-f84r64g0eq`, all through the console:
+- booking `bmyai1keg272m5s3t3v2t` («تجربة معاينة», 2027-01-01 09:00, turn 2, cancelled), with its nested history;
+- slot lock `slots/f84r64g0eqVSz3bNirgAYEnt7fr1__2026-12-30T15:00`;
+- alert row `alerts/bmyai1keg272m5s3t3v2t`.
+
+`clinics/clinic-f84r64g0eq/meta/turnCounter` now holds a single field, `next: 2`; `lastBookingId` was deleted. That is the state before any of the testing started.
+
+Read back after the change: the clinic document's subcollection list shows content, doctors, members, meta and patients only — `bookings` and `slots` no longer appear, which in Firestore means both collections are empty. The patient card `patients/twDRZw7wRWYwQljQ5aG1yt4Icou1` still appears in the list but opening it reports «This document does not exist», so it is a stale list entry, not a document.
+
+Untouched on purpose, and worth a decision later: the clinic's own document still carries the address «اسوان» and the bio «راجد جدع ومية مية» from the original setup.
