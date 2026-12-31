@@ -1360,3 +1360,12 @@ the fade; the signed-in detector was flipping true repeatedly on the directory a
 - Verified on the QA clinic `clinic-yrt8l4qcuc` end to end: doctor card (price, address, directions link, visit length, cancel line) -> slot -> confirm -> done screen with turn number and the tracking block -> ☰ menu order. One test booking left there on purpose: «مريض تجربة», 01000000000, 15:20, turn 2.
 - Open: account-free tracking. `/#/patient` needs a signed-in patient account, so the "no account needed" promise on `book.html` is not yet true. Next: build the tracking inside `book.html` (read the booking by phone, show queue position).
 - Open: the visitor directory at 390 could not be screenshotted because the browser session is signed in as the doctor; needs a signed-out session.
+
+## 2026-12-31 15:16 - personal tracking link (built, rules not in force)
+
+- `track.html` (new): reads `publicBookings/{token}` over the Firestore REST API with the public key, renders turn, status, doctor, time, clinic, address, directions, phone last four. No auth, no account, no phone lookup.
+- `book.html`: mints a 32-hex token at booking time, writes the public ticket, shows `https://ayadatihalan.com/track.html?t=…` plus «احفظ اللينك» (clipboard with a select fallback). If the write fails the card is hidden, so no error reaches a patient.
+- Firestore rules: block added for `match /publicBookings/{token}` (get true, list false, create for any authenticated visitor with an exact field list, update/delete for admin or the clinic's staff). Published from the console at 15:12 and 15:14 (revisions visible in the rules history).
+- NOT IN FORCE: an anonymous session (the same kind book.html uses) gets 403 on a valid create, and also on an invalid one. Anonymous bookings still succeed, so auth is fine; the published ruleset is not the one being served. Next run starts here: find which release the project serves, get this rule live, retest the create, then open the link from a signed-out browser.
+- Cleanup policy for the sync job: delete a ticket when the booking is cancelled, done or no-show, and delete any ticket older than 30 days. The job itself (Apps Script in the doctor's Google account, next to checkBookings) is not written yet.
+- Test data: QA clinic `clinic-yrt8l4qcuc`, «مريض تجربة» / 01000000000, turn 2 (15:20) and turn 3. Live clinic untouched.
