@@ -299,7 +299,7 @@
     + '#aya-visitor-directory .vd-hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}'
     + '#aya-visitor-directory .vd-cta{min-height:48px;border:0;border-radius:14px;background:#e5bc62;color:#10221f;font:inherit;font-weight:800;padding:0 22px;cursor:pointer}'
     + '#aya-visitor-directory .vd-ghost{display:inline-flex;align-items:center;min-height:48px;border-radius:14px;padding:0 20px;color:#fffefa;text-decoration:none;font-weight:700;border:1px solid rgba(255,255,255,.45)}'
-    + '#aya-visitor-directory .vd-price{display:inline-block;margin-top:10px;background:#fdf6e3;color:#8a5a00;border-radius:999px;padding:5px 12px;font-weight:800;font-size:.85rem}'
+    + '#aya-visitor-directory .vd-price{display:inline-block;align-self:flex-start;margin-top:10px;background:#fdf6e3;color:#8a5a00;border-radius:999px;padding:5px 12px;font-weight:800;font-size:.85rem}'
     + '#aya-visitor-directory .vd-rating{margin:8px 0 0;font-size:.84rem;color:#48635a}'
     + '#aya-visitor-directory .vd-rating span span{color:#d8cfba}'
     + '#aya-visitor-directory .vd-rating span span.on{color:#e5bc62}'
