@@ -111,23 +111,15 @@
     padding: 7px 12px; border-bottom: 1px solid #f0e3bd;
   }
 </style>
+<link rel="stylesheet" href="/assets/aya-chrome.css?v=1">
 </head>
 <body>
-<header class="bar">
-  <div class="brand"><b>عيادتي حالًا</b><small>AYADATI HALAN</small></div>
-  <button class="menuBtn" id="menuBtn" aria-label="القائمة" aria-expanded="false">⋮</button>
-  <div class="menu hidden" id="menu">
-    <a href="/#/portal">حجوزاتي / تابع حجزك</a>
-    <a href="/">دليل الأطباء</a>
-    <a href="/doctors/">عيادتي حالًا للدكاترة</a>
-    <a href="/#/join">تسجيل الدخول</a>
-  </div>
-</header>
+<div id="aya-chrome"></div>
 
 <main class="wrap">
   <section id="step-list">
     <h1>احجز مع الدكتور</h1>
-    <p class="lead">اختار الدكتور، شوف المواعيد، واحجز باسمك ورقمك. الحساب اختياري بعد الحجز.</p>
+    <p class="lead">اختر الطبيب، واطّلع على المواعيد، ثم احجز باسمك ورقمك. والحساب اختياري بعد الحجز.</p>
     <input type="text" id="search" placeholder="ابحث بالاسم أو التخصص أو المنطقة" autocomplete="off">
     <div id="doctors" style="margin-top:14px"></div>
     <div class="msg hidden" id="listMsg"></div>
@@ -154,7 +146,7 @@
       <input type="text" id="pName" placeholder="اسمك" autocomplete="name">
       <label for="pPhone" style="display:block;font-size:.8rem;font-weight:700;color:var(--dim);margin:14px 0 6px">رقم الموبايل</label>
       <input type="tel" id="pPhone" placeholder="01xxxxxxxxx" inputmode="numeric" autocomplete="tel">
-      <div class="note">الرقم عشان العيادة تطمن عليك، وتوصلك رسالة بتأكيد الحجز.</div>
+      <div class="note">نحتاج رقمك لتتواصل العيادة معك، ولتصلك رسالة تأكيد الحجز.</div>
     </div>
     <button class="primary" id="confirmBtn">تأكيد الحجز</button>
     <div class="msg hidden" id="formMsg"></div>
@@ -171,17 +163,18 @@
       <div class="row"><span>الاسم</span><span id="dName"></span></div>
     </div>
     <div class="card">
-      <b style="font-size:.94rem">حابب تتابع حجزك؟</b>
+      <b style="font-size:.94rem">متابعة الحجز</b>
       <div class="note">تابع دورك في الطابور، وتواصل مع العيادة من الشات، وتصلك إشعارات على المتصفح، وتلاقي كل زياراتك في مكان واحد.</div>
-      <label for="trackPhone" style="display:block;font-size:.8rem;font-weight:700;color:var(--dim);margin:12px 0 6px">رقم الموبايل اللي حجزت بيه</label>
+      <label for="trackPhone" style="display:block;font-size:.8rem;font-weight:700;color:var(--dim);margin:12px 0 6px">رقم الموبايل المستخدم في الحجز</label>
       <input type="tel" id="trackPhone" placeholder="01xxxxxxxxx" inputmode="numeric" autocomplete="tel">
       <button class="primary" id="trackBooking" style="margin-top:12px">تابع حجزك</button>
-      <div class="note" style="margin-top:10px">الحساب مش شرط للمتابعة. لو حابب تحفظ كل زياراتك، <a href="/#/join">اعمل حساب</a> بعد كده في أي وقت.</div>
+      <div class="note" style="margin-top:10px">لا يلزم حساب لمتابعة الحجز. وإن رغبت في حفظ كل زياراتك، يمكنك <a href="/#/join">إنشاء حساب</a> في أي وقت.</div>
     </div>
-    <button class="ghost" id="bookAnother">احجز مع دكتور تاني</button>
+    <button class="ghost" id="bookAnother">احجز مع طبيب آخر</button>
   </section>
 </main>
 
+<script src="/assets/aya-chrome.js?v=1"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { initializeAuth, browserLocalPersistence, signInAnonymously, onAuthStateChanged }
@@ -236,12 +229,6 @@ function say(id, text, kind) {
   box.textContent = text;
 }
 
-// ---- the three-dot menu ----
-el("menuBtn").addEventListener("click", function () {
-  var m = el("menu");
-  var open = m.classList.toggle("hidden") === false;
-  el("menuBtn").setAttribute("aria-expanded", open ? "true" : "false");
-});
 document.addEventListener("click", function (e) {
   if (!el("menu").contains(e.target) && e.target !== el("menuBtn")) el("menu").classList.add("hidden");
 });
@@ -272,7 +259,7 @@ async function loadDoctors() {
       });
     });
   } catch (e) {
-    say("listMsg", "مش قادرين نجيب الدكاترة دلوقتي. جرّب تحدّث الصفحة.");
+    say("listMsg", "تعذّر تحميل قائمة الأطباء الآن. يُرجى تحديث الصفحة.");
   }
   state.doctors = out;
   renderDoctors("");
@@ -288,7 +275,7 @@ async function loadDoctors() {
         (!wantDoctor && wantClinic && d.clinicId === wantClinic);
     })[0];
     if (hit) openDoctor(hit);
-    else say("listMsg", "مش لاقيين الدكتور ده. اختار من القائمة تحت.");
+    else say("listMsg", "لم نعثر على هذا الطبيب. اختر من القائمة أدناه.");
   }
 }
 
@@ -439,11 +426,11 @@ async function renderGrid() {
     grid.appendChild(b);
   });
   if (!any) {
-    say("slotMsg", "مفيش مواعيد فاضية في اليوم ده. جرّب يوم تاني.", "err");
+    say("slotMsg", "لا توجد مواعيد متاحة في هذا اليوم. يُرجى اختيار يوم آخر.", "err");
   } else {
     say("slotMsg", "");
   }
-  el("availNote").textContent = res.known ? "" : "مش قادرين نتأكد من المواعيد المحجوزة دلوقتي، فاتأكد من الاستقبال قبل ما تيجي.";
+  el("availNote").textContent = res.known ? "" : "تعذّر التأكد من المواعيد المحجوزة الآن، فيُرجى التأكد من الاستقبال قبل الحضور.";
 }
 
 // ---- form ----
@@ -476,8 +463,8 @@ async function confirmBooking() {
   var name = (el("pName").value || "").trim().replace(/\s+/g, " ");
   var phone = normalisePhone(el("pPhone").value);
   if (name.length < 3) { say("formMsg", "اكتب اسمك بالكامل."); return; }
-  if (!phone) { say("formMsg", "رقم الموبايل مش صح. اكتبه زي 01012345678."); return; }
-  if (!state.uid) { say("formMsg", "الصفحة لسه بتفتح، جرّب تاني بعد لحظة."); return; }
+  if (!phone) { say("formMsg", "رقم الموبايل غير صحيح. اكتبه بالصيغة 01012345678."); return; }
+  if (!state.uid) { say("formMsg", "الصفحة قيد التحميل، يُرجى المحاولة بعد لحظة."); return; }
 
   state.busy = true;
   el("confirmBtn").disabled = true;
@@ -551,11 +538,11 @@ async function confirmBooking() {
     step("error", code + " " + raw);
     window.__bookDiagText = diag.join(" | ");
     if (code === "permission-denied") {
-      say("formMsg", "الحجز مش اتسجل. الميعاد ده ممكن يكون اتاخد، ارجع للمواعيد واختار غيره.");
+      say("formMsg", "لم يُسجَّل الحجز. ربما حُجز هذا الميعاد، فعُد إلى المواعيد واختر غيره.");
     } else if (code === "unavailable" || code === "deadline-exceeded") {
-      say("formMsg", "النت قطع. جرّب تأكد الحجز تاني.");
+      say("formMsg", "انقطع الاتصال. يُرجى إعادة تأكيد الحجز.");
     } else {
-      say("formMsg", "الحجز مش اتسجل. جرّب تاني، ولو فضل كده كلم العيادة.");
+      say("formMsg", "لم يُسجَّل الحجز. يُرجى المحاولة مرة أخرى، وإن تكرر ذلك فتواصل مع العيادة.");
     }
     var box = el("formMsg");
     box.textContent = box.textContent + "\n[" + code + "] " + raw + "\n" + diag.join(" | ");
@@ -575,16 +562,17 @@ el("trackBooking").addEventListener("click", function () {
   var p = (el("trackPhone").value || "").replace(/\D/g, "");
   if (!/^01\d{9}$/.test(p)) { el("trackPhone").focus(); el("trackPhone").style.borderColor = "var(--danger)"; return; }
   try { localStorage.setItem("aya-phone", p); } catch (e) {}
-  location.href = "/#/portal";
+  location.href = "/#/patient";
 });
 el("bookAnother").addEventListener("click", function () {
   state.doctor = null; state.slot = null; show("step-list"); renderDoctors("");
 });
 
 signInAnonymously(auth).catch(function () {
-  say("listMsg", "مش قادرين نفتح جلسة للزائر. جرّب تحدّث الصفحة.");
+  say("listMsg", "تعذّر فتح جلسة للزائر. يُرجى تحديث الصفحة.");
 });
 onAuthStateChanged(auth, function (u) { state.uid = u ? u.uid : null; });
+if (window.AyaChrome) AyaChrome.skeleton(document.getElementById("doctors"), 3);
 loadDoctors();
 </script>
 </body>
