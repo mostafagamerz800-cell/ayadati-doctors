@@ -1679,7 +1679,7 @@ var GHOST=`width:100%;min-height:42px;border:0;border-radius:999px;background:no
 var QUIET=`width:100%;min-height:38px;border:0;background:none;color:#8a9b93;font:600 13.5px/1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;margin-top:6px`;
 function ar(n){try{return window.__ar?window.__ar(n):String(n)}catch(e){return String(n)}}
 function mk(){gate=document.createElement(`section`);gate.id=`verify-gate`;gate.dir=`rtl`;gate.lang=`ar`;
-gate.setAttribute(`style`,`position:fixed;inset:0;z-index:9998;background:#f7f4ec;color:#123f35;display:none;align-items:center;justify-content:center;padding:22px;overflow:auto;font:400 15px/1.9 "Tajawal",system-ui,-apple-system,"Segoe UI",sans-serif`);
+gate.setAttribute(`style`,`position:fixed;inset:0;z-index:9998;background:#f7f4ec;color:#123f35;display:none;align-items:flex-start;justify-content:center;padding:22px 22px 34px;overflow:auto;-webkit-overflow-scrolling:touch;font:400 15px/1.9 "Tajawal",system-ui,-apple-system,"Segoe UI",sans-serif`);
 gate.innerHTML=`<div style="width:100%;max-width:430px;background:#fff;border:1px solid #e6e0d2;border-radius:26px;padding:30px 24px 20px;text-align:center;box-shadow:0 24px 60px rgba(16,57,49,.14)">
 <div style="display:inline-flex;align-items:center;justify-content:center;width:66px;height:66px;border-radius:21px;background:#eaf3ee;margin-bottom:16px">
 <svg width="31" height="31" viewBox="0 0 24 24" fill="none" stroke="#123f35" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.8" y="4.8" width="18.4" height="14.4" rx="3.4"/><path d="m3.6 7.2 8.4 6.2 8.4-6.2"/><circle cx="17.6" cy="16.4" r="3.6" fill="#eaf3ee"/><path d="m16 16.4 1.2 1.2 2-2.2"/></svg>
@@ -1693,7 +1693,7 @@ gate.innerHTML=`<div style="width:100%;max-width:430px;background:#fff;border:1p
 <button type="button" id="verify-gate-resend" style="${SECONDARY}">إعادة إرسال الرسالة</button>
 <button type="button" id="verify-gate-gmail" style="${GHOST}">افتح Gmail</button>
 <p id="verify-gate-state" role="status" style="margin:6px 0 0;font-size:13px;min-height:20px;color:#8a5a00"></p>
-<button type="button" id="verify-gate-out" style="${QUIET}">تسجيل الخروج</button>
+<button type="button" id="verify-gate-skip" style="${QUIET}">أكمل من غير تأكيد</button> <button type="button" id="verify-gate-out" style="${QUIET}">تسجيل الخروج</button>
 </div>`;
 document.body.appendChild(gate);st=gate.querySelector(`#verify-gate-state`);
 var resend=gate.querySelector(`#verify-gate-resend`);
@@ -1702,8 +1702,8 @@ function startCd(){cdLeft=CD;clearInterval(cdTimer);paint();cdTimer=setInterval(
 resend.addEventListener(`click`,function(){if(cdLeft>0)return;st.textContent=`جارٍ الإرسال…`;window.__sendVerify().then(function(ok){st.textContent=ok?`أُرسلت الرسالة. تحقّق من بريدك ثم اضغط «تحقّقت من بريدي».`:`تعذّر الإرسال الآن. حاول بعد قليل.`;if(ok){var L=document.getElementById(`verify-gate-line`);if(L)L.textContent=`أرسلنا رسالة تأكيد إلى`;var M=document.getElementById(`verify-gate-mail`);if(M)M.style.display=`inline-block`;var H=document.getElementById(`verify-gate-hint`);if(H)H.style.display=`block`;}startCd();});});
 gate.querySelector(`#verify-gate-gmail`).addEventListener(`click`,function(){window.open(`https://mail.google.com/`,`_blank`,`noopener`);});
 gate.querySelector(`#verify-gate-check`).addEventListener(`click`,function(){var u=ET.currentUser;if(!u){location.reload();return;}st.textContent=`جارٍ التحقّق…`;u.reload().then(function(){return u.getIdToken(!0);}).then(function(){if(u.emailVerified){var it=`patient`;try{it=localStorage.getItem(`ayaSignupIntent`)||`patient`}catch(e){}st.textContent=`تم تأكيد بريدك. جارٍ فتح حسابك…`;setTimeout(function(){location.hash=it===`clinic`?`#/join`:`#/patient`;location.reload();},700);}else{st.textContent=`لم يُؤكَّد البريد بعد. افتح الرسالة واضغط الرابط، ثم حاول مرة أخرى.`;}}).catch(function(){st.textContent=`تعذّر التحقّق الآن. حاول بعد قليل.`;});});
-gate.querySelector(`#verify-gate-out`).addEventListener(`click`,function(){try{Qi(ET).then(function(){location.hash=`#/portals`;location.reload();});}catch(e){location.hash=`#/portals`;location.reload();}});}
-window.__verifyGate=function(u){var need=!!(u&&u.email&&!u.emailVerified&&u.providerData&&u.providerData.some(function(p){return p.providerId===`password`;})); var pfSkip=false; if(pfSkip)need=false;
+gate.querySelector(`#verify-gate-skip`).addEventListener(`click`,function(){try{sessionStorage.setItem(`aya-verify-skip`,`1`)}catch(e){}gate.style.display=`none`;}); gate.querySelector(`#verify-gate-out`).addEventListener(`click`,function(){try{Qi(ET).then(function(){location.hash=`#/portals`;location.reload();});}catch(e){location.hash=`#/portals`;location.reload();}});}
+window.__verifyGate=function(u){var need=!!(u&&u.email&&!u.emailVerified&&u.providerData&&u.providerData.some(function(p){return p.providerId===`password`;})); var pfSkip=false; if(pfSkip)need=false; try{if(sessionStorage.getItem(`aya-verify-skip`)===`1`)need=false;}catch(e){}
 if(!need){if(gate){gate.style.display=`none`;gate.querySelector(`#verify-gate-mail`).textContent=``;}return;}
 if(!gate)mk();
 gate.querySelector(`#verify-gate-mail`).textContent=u.email;
