@@ -1447,3 +1447,13 @@ the fade; the signed-in detector was flipping true repeatedly on the directory a
 - Throttled measurement (390 wide, 9 KB/s, 300 ms latency, cold cache): first paint 33.5 s, load 75.1 s, total 679 KB. Split: JS 515 KB, other 134 KB, CSS 112 KB, images 25 KB, HTML 20 KB. Biggest single item `assets/app-33c57e374b.js` at 457 KB, then `app-843141bbe0.css` 112 KB.
 - Measurement script: `walks/measure-directory.mjs`. puppeteer-core lives in `/workspace/shot/node_modules`, so run it from `/workspace/shot`: `KBPS=9 node measure-directory.mjs 'https://ayadatihalan.com/'`.
 - Standing instruction from 15:51: no deploys and no ad-hoc fixes until the audit list lands.
+
+## 2026-12-31 15:56 - web vitals per page, weight inventory (read-only)
+
+- 390 wide, 9 KB/s, 300 ms latency, cold cache, live build 1550. App pages capped at 45 s each:
+  - directory / doctor card / app shell / signup: the same page, 217 KB at the 45 s mark, still loading; first contentful paint 33.6 s. Full load from the uncapped run: 679 KB, load 75.1 s.
+  - book.html: 70 KB total, of which `assets/tajawal.css` is 58 KB. HTML 9.5 KB.
+  - track.html: 10.5 KB, DCL and load about 1.1 s - the only fast page. Its biggest item is favicon.ico at 5.5 KB.
+- Weight that buys nothing for an Arabic visitor: `assets/aya-inline-...js` (36 KB, on every app page) is largely the Arabic-English language layer; `assets/app-843141bbe0.css` is 112 KB; `assets/tajawal.css` 58 KB for one font family, possibly a second copy of a face the app CSS already carries.
+- Scripts: `/workspace/shot/vitals-pages.mjs` (multi-page) and `walks/measure-directory.mjs` (single page), both run from /workspace/shot with `KBPS=9`.
+- Not yet done: a coverage pass (loaded vs actually used), the app boot guard redirect question, and everything else - the audit list owns the order.
