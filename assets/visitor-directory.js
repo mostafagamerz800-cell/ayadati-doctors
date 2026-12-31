@@ -48,10 +48,23 @@
     return h === '' || h === '#' || h === '#/' || h.indexOf('#/directory') === 0;
   }
 
+  /* The overlay must not step aside until the app has drawn a screen of its own. A character
+     count in #root is not that: a half-drawn app passes it and the person sees a blank or
+     broken screen in the gap. The app's own boot shell is the honest signal - it hides itself
+     only from show(), which runs when the app has mounted and its styles are ready. */
   function appDrawn() {
     var root = document.getElementById('root');
     if (!root || root.hidden) return false;
-    return (root.innerText || '').replace(/\s+/g, '').length > 60;
+    var shell = document.getElementById('clinic-boot');
+    if (shell && !shell.hidden) return false;            /* the app is still on its boot screen */
+    var staticBoot = document.getElementById('aya-boot-static');
+    if (staticBoot && staticBoot.offsetParent !== null) return false;
+    if ((root.innerText || '').replace(/\s+/g, '').length < 60) return false;
+    /* a real screen has visible structure, not just text */
+    var screen = root.querySelector('header, nav, main, section, .app-menu-button, .portal, .page, .wrap');
+    if (!screen) return false;
+    var r = screen.getBoundingClientRect();
+    return r.width >= 40 && r.height >= 40;
   }
 
   function val(f) {

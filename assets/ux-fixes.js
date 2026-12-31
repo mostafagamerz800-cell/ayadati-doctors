@@ -61,16 +61,11 @@
     return t.length < 120;
   }
 
-  function routeVisitorHome() {
-    var h = location.hash || '';
-    if (h !== '' && h !== '#' && h !== '#/') return;
-    if (signedIn()) return;
-    setTimeout(function () {
-      if (signedIn()) return;
-      if (location.hash !== '' && location.hash !== '#' && location.hash !== '#/') return;
-      location.hash = '#/directory';
-    }, 700);
-  }
+  /* Was: force a signed-out visitor from the marketing surface to #/directory 700 ms after
+     launch. That is what made the installed app open on one page and then jump to another.
+     A visitor now keeps whatever the app drew for him; the directory is one tap away and is
+     still the site root's own screen for anyone who lands on it. */
+  function routeVisitorHome() { return; }
 
   function dropEmptyFeedback() {
     if (location.hash !== '' && location.hash !== '#' && location.hash !== '#/') return;
