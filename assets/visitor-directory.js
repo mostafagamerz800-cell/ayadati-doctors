@@ -11,6 +11,25 @@
   var DB = 'ayadati-halan-site';
   var URL = 'https://firestore.googleapis.com/v1/projects/' + DB + '/databases/(default)/documents/clinicDirectory?pageSize=100&key=' + KEY;
   var panel = null, rows = [], loaded = false, menuOpen = false;
+  var ratings = {};   /* clinicId -> {count, avg} */
+
+  function loadRatings(id) {
+    if (ratings[id]) return;
+    ratings[id] = { count: 0, avg: 0 };
+    fetch('https://firestore.googleapis.com/v1/projects/' + DB + '/databases/(default)/documents/clinics/'
+      + encodeURIComponent(id) + '/ratings?key=' + KEY + '&pageSize=100')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var docs = (d && d.documents) || [];
+        var sum = 0, n = 0;
+        docs.forEach(function (doc) {
+          var v = Number((doc.fields && doc.fields.stars && doc.fields.stars.integerValue) || 0);
+          if (v > 0) { sum += v; n++; }
+        });
+        ratings[id] = { count: n, avg: n ? sum / n : 0 };
+        if (panel) render(panel.querySelector('#vd-q').value);
+      }).catch(function () {});
+  }
 
   var SPECIALTY = {
     'internal-medicine': 'باطنة', 'allergy-immunology': 'حساسية ومناعة', 'pediatrics': 'أطفال',
@@ -45,9 +64,33 @@
     });
   }
 
+  function starsHtml(id) {
+    var r = ratings[id] || { count: 0, avg: 0 };
+    if (!r.count) return '<p class="vd-rating vd-rating-empty">لسه مفيش تقييم · التقييم بيفتح بعد الزيارة</p>';
+    var full = Math.round(r.avg);
+    var stars = '';
+    for (var i = 1; i <= 5; i++) stars += '<span class="' + (i <= full ? 'on' : '') + '">★</span>';
+    return '<p class="vd-rating">' + stars + ' <b>' + r.avg.toFixed(1) + '</b> <span>(' + r.count + ' تقييمات من زوار)</span></p>';
+  }
+
+  function nearestSlot(r) {
+    if (!r.openFrom || !r.openTo) return '';
+    var now = new Date();
+    var step = Number(r.slotMinutes || 20);
+    function mins(t) { var p = String(t).split(':'); return Number(p[0]) * 60 + Number(p[1] || 0); }
+    var open = mins(r.openFrom), close = mins(r.openTo);
+    var cur = now.getHours() * 60 + now.getMinutes();
+    var start = Math.max(open, Math.ceil((cur + 5) / step) * step);
+    if (start + step <= close) return 'أقرب موعد النهارده ' + pad(Math.floor(start / 60)) + ':' + pad(start % 60);
+    return 'أقرب موعد بكرة ' + pad(Math.floor(open / 60)) + ':' + pad(open % 60);
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
   function cardHtml(r) {
     var spec = r.specialtyCustom || SPECIALTY[r.specialtyId] || '';
     var hours = (r.openFrom && r.openTo) ? r.openFrom + ' – ' + r.openTo : '';
+    var slot = nearestSlot(r);
+    var price = r.pricePiastres ? '<span class="vd-price">الكشف ' + Math.round(r.pricePiastres / 100) + ' جنيه</span>' : '';
     var initial = (r.name || '?').trim().slice(0, 1);
     return '<article class="clinic-card directory-card">'
       + '<div class="aya-card-top">'
@@ -55,10 +98,13 @@
       + '<div class="aya-card-title"><h2>د. ' + esc(r.name) + '</h2>'
       + (spec ? '<p>' + esc(spec) + '</p>' : '') + '</div>'
       + '</div>'
+      + price
       + '<dl class="aya-card-facts">'
       + (r.address ? '<div><dt>العنوان</dt><dd>' + esc(r.address) + '</dd></div>' : '')
       + (hours ? '<div><dt>المواعيد</dt><dd class="ltr">' + esc(hours) + '</dd></div>' : '')
+      + (slot ? '<div><dt>الحجز</dt><dd>' + esc(slot) + '</dd></div>' : '')
       + '</dl>'
+      + starsHtml(r.id)
       + '<div class="directory-actions">'
       + '<a class="clinic-button primary" href="book.html?clinic=' + encodeURIComponent(r.id) + '">احجز مع الطبيب</a>'
       + '<a class="clinic-button" href="#/directory/' + encodeURIComponent(r.id) + '">الملف</a>'
@@ -105,6 +151,10 @@
       +     '<span class="directory-eyebrow">دليل الأطباء</span>'
       +     '<h1>اعثر على طبيبك</h1>'
       +     '<p>اختار التخصص أو اكتب اسم الطبيب أو المنطقة، واحجز في نفس الصفحة.</p>'
+      +     '<div class="vd-hero-actions">'
+      +       '<button type="button" class="vd-cta" id="vd-find">اعثر على طبيب واحجز</button>'
+      +       '<a class="vd-ghost" href="#/">افتح التطبيق</a>'
+      +     '</div>'
       +     '<div class="vd-hero-controls">'
       +       '<label class="vd-search"><input id="vd-q" type="search" placeholder="اسم الطبيب أو المنطقة" aria-label="ابحث عن طبيب"><span class="vd-search-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span></label>'
       +       '<div class="vd-select-wrap"><select id="vd-spec" aria-label="التخصص">'
@@ -135,6 +185,12 @@
       var sheet = panel.querySelector('#vd-sheet');
       sheet.hidden = !menuOpen;
       this.setAttribute('aria-expanded', menuOpen ? 'true' : 'false');
+    });
+    panel.querySelector('#vd-find').addEventListener('click', function () {
+      var q = panel.querySelector('#vd-q');
+      if (q) q.focus();
+      var list = panel.querySelector('#vd-list');
+      if (list) list.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     panel.querySelector('#vd-spec').addEventListener('change', function (e) {
       panel.querySelector('#vd-q').value = '';
@@ -193,6 +249,7 @@
           openFrom: val(f.openFrom), openTo: val(f.openTo)
         };
       }).filter(function (r) { return r.name; });
+      rows.forEach(function (r) { loadRatings(r.id); });
       if (panel) { if (specFilter || openOnly) rowsFilter(specFilter, openOnly); else render(panel.querySelector('#vd-q').value); }
     }).catch(function () {
       loaded = false;
@@ -222,6 +279,14 @@
     + '#aya-visitor-directory .vd-search{position:relative;display:block;flex:1 1 260px;min-width:0;margin:0}'
     + '#aya-visitor-directory .vd-select-wrap{flex:0 1 220px;min-width:0}'
     + '#aya-visitor-directory .vd-select-wrap select{width:100%;box-sizing:border-box;min-height:48px;border:1px solid #dfe6e1;border-radius:16px;background:#fff;color:#173c34;font:inherit;font-size:.95rem;font-weight:700;padding:0 14px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'16\' height=\'16\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%2348635a\' stroke-width=\'2\' stroke-linecap=\'round\'%3E%3Cpath d=\'m6 9 6 6 6-6\'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 14px center}'
+    + '#aya-visitor-directory .vd-hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}'
+    + '#aya-visitor-directory .vd-cta{min-height:48px;border:0;border-radius:14px;background:#e5bc62;color:#10221f;font:inherit;font-weight:800;padding:0 22px;cursor:pointer}'
+    + '#aya-visitor-directory .vd-ghost{display:inline-flex;align-items:center;min-height:48px;border-radius:14px;padding:0 20px;color:#fffefa;text-decoration:none;font-weight:700;border:1px solid rgba(255,255,255,.45)}'
+    + '#aya-visitor-directory .vd-price{display:inline-block;margin-top:10px;background:#fdf6e3;color:#8a5a00;border-radius:999px;padding:5px 12px;font-weight:800;font-size:.85rem}'
+    + '#aya-visitor-directory .vd-rating{margin:8px 0 0;font-size:.84rem;color:#48635a}'
+    + '#aya-visitor-directory .vd-rating span span{color:#d8cfba}'
+    + '#aya-visitor-directory .vd-rating span span.on{color:#e5bc62}'
+    + '#aya-visitor-directory .vd-rating-empty{font-size:.8rem}'
     + '#aya-visitor-directory .vd-open-chip{align-self:flex-start;min-height:44px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fffefa;border-radius:999px;padding:0 18px;font:inherit;font-weight:700;cursor:pointer;margin-top:10px}'
     + '#aya-visitor-directory .vd-open-chip[aria-pressed="true"]{background:#e5bc62;border-color:#e5bc62;color:#10221f}'
     + '#aya-visitor-directory .vd-search-icon{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);color:#48635a;display:flex}'
