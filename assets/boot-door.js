@@ -23,6 +23,11 @@
     return r.width >= 40 && r.height >= 40;
   }
 
+  function hideShell() {
+    var s = document.getElementById('aya-boot-static');
+    if (s) { s.hidden = true; s.style.display = 'none'; }
+  }
+
   function remove() {
     var el = document.getElementById(ID);
     if (el && el.parentNode) el.parentNode.removeChild(el);
@@ -42,9 +47,17 @@
       + 'background:#103931;color:#fffefa;font-family:Tajawal,Tahoma,Arial,sans-serif;font-weight:700;font-size:.95rem;'
       + 'text-decoration:none;box-shadow:0 10px 26px rgba(16,57,49,.22)');
     document.documentElement.appendChild(a);
-    watch = setInterval(function () { if (appDrawn()) remove(); }, 1000);
+    watch = setInterval(function () {
+      if (appDrawn()) { remove(); hideShell(); }
+    }, 800);
+    // The page's own boot shell hides itself only when the app calls appReady(); on a route
+    // where that never comes, the app can already be drawn behind it. If it is, lift the shell.
+    var shellWatch = setInterval(function () {
+      if (appDrawn()) { hideShell(); clearInterval(shellWatch); }
+    }, 800);
   }
 
   timer = setTimeout(show, 6000);
+  setInterval(function () { if (appDrawn()) hideShell(); }, 800);
   window.addEventListener('hashchange', function () { if (appDrawn()) remove(); });
 })();
