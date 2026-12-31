@@ -38,17 +38,19 @@
     });
   }
 
-  // A booking the app says was examined, found in what the app itself drew.
+  // The patient's own booking card, as the app itself draws it: <article data-booking-id="...">
+  // inside the patient's booking list. Keyed by that id, never by the wording of the row, and
+  // never on a clinic-side screen (a doctor's queue is a different container).
   function examinedRow() {
-    var nodes = document.querySelectorAll('article,li,div');
-    for (var i = 0; i < nodes.length; i++) {
-      var el = nodes[i];
-      if (el.children.length > 6) continue;
+    var cards = document.querySelectorAll('article[data-booking-id]');
+    for (var i = 0; i < cards.length; i++) {
+      var el = cards[i];
+      var id = el.getAttribute('data-booking-id') || '';
+      if (!id) continue;
       var t = (el.innerText || '').trim();
-      if (!t || t.length > 400) continue;
       if (!DONE.test(t)) continue;
-      if (/تم الكشف/.test(t) && el.querySelector('article,li')) continue;
-      return { el: el, text: t };
+      if (!el.closest('.portal-booking-list')) continue;
+      return { el: el, id: id };
     }
     return null;
   }
@@ -149,7 +151,7 @@
     if (isStaff()) return;
     var row = examinedRow();
     if (!row) return;
-    var key = clinicId() + '|' + row.text.replace(/\s+/g, ' ').slice(0, 120);
+    var key = clinicId() + '|' + row.id;
     if (seen(key)) return;
     shown = key;
     card(function (payload) { return send(key, payload); }, function () { remember(key); shown = null; });
