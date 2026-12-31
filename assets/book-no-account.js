@@ -3,45 +3,33 @@
    the standalone booking page instead — doctor, days, times, name and phone, then the turn — and
    leaves a signed-in patient exactly where they are, on the path they already use.
 
-   It only acts for a visitor with no Firebase session: the moment there is one, this script does
-   nothing at all. */
+   It keys off what the app itself renders, not off a guess about the session: the sign-in line
+   «سجّل الدخول للحجز» only appears for a visitor the app considers signed out. When that line is
+   on screen, tapping «احجز مع الطبيب» goes straight to the booking page; when it is not, this
+   script does nothing at all. */
 (function () {
   if (window.__ayaBookNoAccount) return;
   window.__ayaBookNoAccount = 1;
 
-  var CTA = /احجز مع الطبيب|احجز في هذه العيادة|سجّل الدخول للحجز|سجل الدخول للحجز/;
-  var signedIn = false;
-
-  function hasSession() {
-    return new Promise(function (res) {
-      try {
-        var rq = indexedDB.open('firebaseLocalStorageDb');
-        rq.onerror = function () { res(false); };
-        rq.onsuccess = function () {
-          try {
-            var g = rq.result.transaction('firebaseLocalStorage', 'readonly')
-              .objectStore('firebaseLocalStorage').getAll();
-            g.onsuccess = function () {
-              var rows = g.result || [];
-              for (var i = 0; i < rows.length; i++) {
-                var v = rows[i] && rows[i].value;
-                if (v && v.stsTokenManager && v.stsTokenManager.accessToken) { res(true); return; }
-              }
-              res(false);
-            };
-            g.onerror = function () { res(false); };
-          } catch (e) { res(false); }
-        };
-      } catch (e) { res(false); }
-    });
-  }
+  var CTA = /احجز مع الطبيب|احجز في هذه العيادة/;
+  var WALL = /سجّل الدخول للحجز|سجل الدخول للحجز/;
+  var pending = 0;
 
   // #/directory/<clinicId>?doctor=<doctorId>
   function idsFrom(text) {
-    var m = String(text || '').match(/#\/directory\/([A-Za-z0-9_-]{3,})[^#]*?(?:\?|&)doctor=([A-Za-z0-9_-]{3,})/);
+    var m = String(text || '').match(/#\/directory\/([A-Za-z0-9_-]{3,})[^#]*?[?&]doctor=([A-Za-z0-9_-]{3,})/);
     if (m) return {clinic: m[1], doctor: m[2]};
     m = String(text || '').match(/#\/directory\/([A-Za-z0-9_-]{3,})/);
     if (m) return {clinic: m[1], doctor: ''};
+    return null;
+  }
+
+  function wallOnScreen() {
+    var nodes = document.querySelectorAll('h1,h2,h3,h4,p,div,span,a,button');
+    for (var i = 0; i < nodes.length; i++) {
+      var t = (nodes[i].textContent || '').trim();
+      if (t && t.length < 40 && WALL.test(t)) return nodes[i];
+    }
     return null;
   }
 
@@ -53,57 +41,50 @@
     return true;
   }
 
-  document.addEventListener('click', function (e) {
-    if (signedIn) return;
-    var node = e.target;
-    var cta = null;
-    for (var i = 0; node && i < 6; i++, node = node.parentNode) {
-      if (node.nodeType !== 1) continue;
-      if (CTA.test(node.textContent || '') && (node.tagName === 'BUTTON' || node.tagName === 'A' || node.getAttribute('role') === 'button')) {
-        cta = node; break;
-      }
-    }
-    if (!cta) return;
-    // the card's own link carries the ids; the clinic page carries them in the hash
-    var a = cta.closest ? cta.closest('a[href*="/directory/"]') : null;
-    var ids = idsFrom(a ? a.getAttribute('href') : '') || idsFrom(location.hash);
-    if (!ids) return; // not a clinic we can resolve: let the app do what it does
-    e.preventDefault();
-    e.stopPropagation();
-    go(ids);
-  }, true);
-
-  // On a clinic page, put a real booking button in front of the sign-in line.
-  function paint() {
-    if (signedIn) return;
-    var ids = idsFrom(location.hash);
-    if (!ids) return;
+  function button(ids) {
     if (document.getElementById('aya-book-now')) return;
-    var nodes = document.querySelectorAll('button, a, div, p');
-    var anchor = null;
-    for (var i = 0; i < nodes.length; i++) {
-      var t = (nodes[i].textContent || '').trim();
-      if (t && t.length < 60 && /سجّل الدخول للحجز|سجل الدخول للحجز/.test(t)) { anchor = nodes[i]; break; }
-    }
-    if (!anchor) return;
-    var btn = document.createElement('button');
-    btn.id = 'aya-book-now';
-    btn.type = 'button';
-    btn.textContent = 'احجز دلوقتي — من غير حساب';
-    btn.setAttribute('style', 'display:block;width:100%;margin:10px 0 4px;padding:14px 16px;border:0;border-radius:14px;background:#103931;color:#fff;font:700 16px/1.4 Tajawal,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 24px rgba(16,57,49,.18)');
-    btn.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); go(ids); });
-    anchor.parentNode.insertBefore(btn, anchor);
+    var wall = wallOnScreen();
+    if (!wall) return;
+    var host = wall.parentNode || wall;
+    var b = document.createElement('button');
+    b.id = 'aya-book-now';
+    b.type = 'button';
+    b.textContent = 'احجز دلوقتي — من غير حساب';
+    b.setAttribute('style', 'display:block;width:100%;margin:10px 0 6px;padding:14px 16px;border:0;border-radius:14px;background:#103931;color:#fff;font:700 16px/1.4 Tajawal,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 24px rgba(16,57,49,.18)');
+    b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); go(ids); });
+    host.insertBefore(b, wall);
   }
 
-  hasSession().then(function (yes) {
-    signedIn = yes;
-    if (yes) return;
-    setInterval(paint, 900);
-    setTimeout(paint, 400);
-    var mo = null;
-    try {
-      mo = new MutationObserver(function () { setTimeout(paint, 200); });
-      mo.observe(document.documentElement, {childList: true, subtree: true});
-    } catch (e) {}
-  });
+  document.addEventListener('click', function (e) {
+    var node = e.target;
+    for (var i = 0; node && i < 5; i++, node = node.parentNode) {
+      if (node.nodeType !== 1) continue;
+      if ((node.tagName === 'BUTTON' || node.tagName === 'A') && CTA.test((node.textContent || '').trim())) {
+        // The card does not carry the ids; the clinic page it opens does. Remember the tap and
+        // follow the app there, then hand the visitor to the booking page.
+        pending = Date.now();
+        return;
+      }
+      if ((node.tagName === 'BUTTON' || node.tagName === 'A') && WALL.test((node.textContent || '').trim())) {
+        if (go(idsFrom(location.hash))) { e.preventDefault(); e.stopPropagation(); }
+        return;
+      }
+    }
+  }, true);
+
+  function tick() {
+    var ids = idsFrom(location.hash);
+    if (!ids) { pending = 0; return; }
+    if (!wallOnScreen()) { pending = 0; return; }
+    if (pending && Date.now() - pending < 8000) {
+      pending = 0;
+      go(ids);
+      return;
+    }
+    button(ids);
+  }
+
+  setInterval(tick, 700);
+  setTimeout(tick, 300);
+  window.addEventListener('hashchange', function () { setTimeout(tick, 250); });
 })();
