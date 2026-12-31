@@ -1432,3 +1432,10 @@ the fade; the signed-in detector was flipping true repeatedly on the directory a
 - What the mechanism must do before it is allowed back on: land on the same hash route, keep scroll position, never fire while a form or a booking is mid-flight, and fire at most once per build per session. Prove it on a deep link (a doctor page or a booking page): open it, deploy, come back, and show the route surviving - not just the build id changing.
 - Until then he closes and reopens the app once to take the current build. Nothing is lost by holding it.
 - Current live build: `2026-12-31-1548`, `version.json` carries it, SW cache `aya-shell-2026-12-31-1548`.
+
+## 2026-12-31 15:50 - two copy changes (build 1550)
+
+- Maps link label, every live place: «الموقع على الخريطة» -> «موقع العيادة». In `assets/app-33c57e374b.js` (2: the clinic card in the directory and the clinic page) and in the translation dictionary `assets/aya-inline-50e6fa4a61.js` (key renamed, English now "Clinic location"). Also unified `track.html`, which read «الاتجاهات على الخريطة», to the same words - it is the same Google Maps link.
+- Phone validation now says only «رقم الهاتف غير صحيح.» (English: "Invalid phone number."). Before: `book.html` said «رقم الموبايل غير صحيح. اكتبه بالصيغة 01012345678.» and the app's booking form said «اكتب رقم موبايل مصري صحيح: ١١ رقم يبدأ بـ ٠١٠ أو ٠١١ أو ٠١٢ أو ٠١٥.» / "Enter a valid Egyptian mobile: 11 digits starting 010, 011, 012 or 015."
+- Placeholders are back to `01xxxxxxxxx` on both phone fields (`#pPhone` in book.html, `#clinic-phone` and `#booking-phone` in the bundle). An earlier deploy at 15:49 had changed them to `01012345678`; the doctor then said not to write examples in that format, so they are back as they were. If he wants the placeholder gone entirely, that is a one-line change on three fields.
+- Editing the minified bundle in place is a stopgap: `index.html` now points at `app-33c57e374b.js?v=9`, and the next real build replaces the file. Anything edited inside `assets/app-*.js` is lost when the app is rebuilt from source.
