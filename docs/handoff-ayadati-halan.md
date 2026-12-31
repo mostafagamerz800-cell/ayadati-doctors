@@ -1351,3 +1351,12 @@ Facts gathered for item 1 (from the deployed bundle):
 
 Fixed this run and live: the «تم تسجيل الدخول» toast (said once per page load, node removed after
 the fade; the signed-in detector was flipping true repeatedly on the directory and restarting it).
+
+## 2026-12-31 15:09 - shared chrome, doctors-page regression, book.html copy
+
+- New: `assets/aya-chrome.css` + `assets/aya-chrome.js`. One header (brand right, menu left) and one skeleton loading state for the visitor pages. Included in `book.html` and `doctors/index.html` via `<div id="aya-chrome">`. The visitor directory keeps its own identical `.vd-appbar` (extra dark-mode and bell icons the other two pages do not have) - strip them if the parent asks for byte-identical bars.
+- Fixed a live bug: `doctors/index.html` inherited the app scripts from the old `index.html` head, so `visitor-directory.js` mounted its overlay on top of the sales page for anyone opening `/doctors/`. `onDirectoryRoute()` now returns false unless `location.pathname` is `/` or `/index.html`; script bumped to `?v=9` in both html files. Duplicate `.marketing-brand` row hidden - the shared bar carries the brand.
+- `book.html`: all colloquial strings replaced with formal Arabic (see RPT19 for the before/after list); track button repointed from `/#/portal` (doctor dashboard) to `/#/patient`; skeleton cards while the doctor list loads.
+- Verified on the QA clinic `clinic-yrt8l4qcuc` end to end: doctor card (price, address, directions link, visit length, cancel line) -> slot -> confirm -> done screen with turn number and the tracking block -> ☰ menu order. One test booking left there on purpose: «مريض تجربة», 01000000000, 15:20, turn 2.
+- Open: account-free tracking. `/#/patient` needs a signed-in patient account, so the "no account needed" promise on `book.html` is not yet true. Next: build the tracking inside `book.html` (read the booking by phone, show queue position).
+- Open: the visitor directory at 390 could not be screenshotted because the browser session is signed in as the doctor; needs a signed-out session.
