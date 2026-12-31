@@ -1237,3 +1237,19 @@ Proof on the demo project: clinic `clinic-defaults-test` created with `createdAt
 Cleanup verified: the demo clinic, its billing document and the user document all 404; the demo ruleset back to its original 80,992 characters, restored from the rules history panel; a write probe refused 403. Only the demo Auth account remains.
 
 Caveat to remember: if `index.html` is ever rebuilt from the app source, the `<script src="/assets/clinic-billing-defaults.js?v=1">` tag has to be added back. The file itself stays in the repo.
+
+## 2026-12-31 02:19 — booking without an account, and the display screen, published to the root
+
+Published on his approval («موافق على 2,3»): `book.html` (the no-account booking flow) and the new `screen.html` (the clinic display screen), plus `assets/tajawal.css`, `assets/book-no-account.js`, and a bumped shell cache (`aya-shell-2026-12-31-1`).
+
+`book.html` is the preview page at the root, with the approval strip removed, the font moved to `/assets/tajawal.css`, and a deep link: `?clinic=<clinicId>&doctor=<doctorId>` opens that doctor's days and times directly.
+
+`assets/book-no-account.js` is what sends a visitor there. It keys off what the app renders, not off a guess about the session: when the sign-in line «سجّل الدخول للحجز» is on screen, a tap on «احجز مع الطبيب» follows the app to the clinic page and then hands over to `book.html`; a direct visit to a clinic page gets a «احجز دلوقتي — من غير حساب» button. A visitor with a Firebase session is left completely alone, so the signed-in patient path is untouched.
+
+`screen.html` replaces the old display page. The preview copy had the API key without its hyphen (`AIzaSyD8ugMGKT2gZ2t...`), which would have failed to read on live; the root copy carries the correct key.
+
+Verified on live as a visitor: directory → «احجز مع الطبيب» → `/book.html?clinic=clinic-f84r64g0eq&doctor=f84r64g0eqVSz3bNirgAYEnt7fr1` → doctor, seven days, times 09:00–16:40 → ٦ يناير 16:40 → name and phone → «تأكيد الحجز» → confirmation with turn 3. The display screen serves at `/screen.html` and renders (verified in its `?demo=1` mode, since a real screen needs the controller's token).
+
+**Left on the live project by that verification: a real booking «تجربة الموقع», phone 01000000000, 2027-01-06 16:40, turn 3.** It could not be cancelled: an anonymous visitor is refused when it reads or updates its own booking, and the console deep link to the booking document did not resolve. Remove it from the doctor's queue, or delete `clinics/clinic-f84r64g0eq/bookings/<id>` in the console, and set `clinics/clinic-f84r64g0eq/meta/turnCounter.next` back to 3 so his next booking takes 3 again.
+
+Not verified: the signed-in patient path after this change. The guard suppresses the new flow whenever a Firebase session exists (checked in a profile that had one), but no patient account was walked through the old path afterwards.
