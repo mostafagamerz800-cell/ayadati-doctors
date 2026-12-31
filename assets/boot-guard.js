@@ -6,6 +6,9 @@
 (function () {
   if (window.__ayaBootGuard) return;
   window.__ayaBootGuard = 1;
+  /* The page carries its own boot screen now (it appears before any downloaded script runs);
+     this file only stays as the fallback for a page that does not have it. */
+  if (document.getElementById('aya-boot-static')) return;
 
   var started = Date.now();
   var panel = null;
