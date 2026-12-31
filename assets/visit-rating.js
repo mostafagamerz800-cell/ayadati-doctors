@@ -61,8 +61,8 @@
   function card(onSend, onClose) {
     var back = document.createElement('div');
     back.id = 'aya-visit-rating';
-    back.setAttribute('style', 'position:fixed;inset:0;z-index:10001;background:rgba(16,40,34,.35);display:flex;justify-content:center;align-items:flex-start');
-    back.innerHTML = '<div dir="rtl" style="width:100%;max-width:480px;background:#fff;border-radius:0 0 22px 22px;padding:16px 18px 18px;box-shadow:0 18px 40px rgba(16,57,49,.22);font-family:Tajawal,system-ui,-apple-system,sans-serif;color:#16322c">'
+    back.setAttribute('style', 'position:fixed;inset:0;z-index:10001;background:rgba(16,40,34,.35);display:flex;justify-content:center;align-items:center;padding:18px');
+    back.innerHTML = '<div dir="rtl" style="width:100%;max-width:420px;background:#fff;border-radius:22px;padding:16px 18px 18px;box-shadow:0 18px 40px rgba(16,57,49,.3);font-family:Tajawal,system-ui,-apple-system,sans-serif;color:#16322c">'
       + '<div style="display:flex;align-items:flex-start;gap:10px">'
       + '<div><h3 style="margin:0;font-size:1.12rem;font-weight:800;color:#103931">آراء العملاء</h3>'
       + '<p style="margin:2px 0 0;font-size:.85rem;color:#5b6b66">شاركنا رأيك في زيارتك</p></div>'
