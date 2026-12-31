@@ -10,6 +10,8 @@
   var KEY = 'AIzaSyD8ugMGKT2g-Z2tOBvIKHim7R-FwLaU0Xo';
   var DB = 'ayadati-halan-site';
   var URL = 'https://firestore.googleapis.com/v1/projects/' + DB + '/databases/(default)/documents/clinicDirectory?pageSize=100&key=' + KEY;
+  /* the price lives on the doctor document, which is public: the same source book.html reads */
+  var DOCS_URL = 'https://firestore.googleapis.com/v1/projects/' + DB + '/databases/(default)/documents/doctorDirectory?pageSize=200&key=' + KEY;
   var panel = null, rows = [], loaded = false, menuOpen = false;
   var ratings = {};   /* clinicId -> {count, avg} */
 
@@ -241,14 +243,27 @@
   function load() {
     if (loaded) return;
     loaded = true;
-    fetch(URL).then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('http')); }).then(function (d) {
+    var prices = {};
+    var pricesReady = fetch(DOCS_URL).then(function (r) { return r.ok ? r.json() : { documents: [] }; }).then(function (d) {
+      (d.documents || []).forEach(function (doc) {
+        var f = doc.fields || {};
+        var cid = val(f.clinicId);
+        var p = f.pricePiastres && f.pricePiastres.integerValue != null ? Number(f.pricePiastres.integerValue)
+          : (f.pricePiastres && f.pricePiastres.doubleValue != null ? Number(f.pricePiastres.doubleValue) : null);
+        if (cid && p != null && !prices[cid]) prices[cid] = p;
+      });
+    }).catch(function () {});
+    Promise.all([fetch(URL).then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('http')); }), pricesReady]).then(function (res) {
+      var d = res[0];
       rows = (d.documents || []).map(function (doc) {
         var f = doc.fields || {};
+        var id = val(f.id) || (doc.name || '').split('/').pop();
         return {
-          id: val(f.id) || (doc.name || '').split('/').pop(),
+          id: id,
           name: val(f.name), address: val(f.address),
           specialtyId: val(f.specialtyId), specialtyCustom: val(f.specialtyCustom),
-          openFrom: val(f.openFrom), openTo: val(f.openTo)
+          openFrom: val(f.openFrom), openTo: val(f.openTo),
+          pricePiastres: prices[id] || null
         };
       }).filter(function (r) { return r.name; });
       rows.forEach(function (r) { loadRatings(r.id); });
