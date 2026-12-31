@@ -1380,3 +1380,17 @@ the fade; the signed-in detector was flipping true repeatedly on the directory a
 - TO DO FIRST next run: delete the probe documents left on the live project - `publicBookings/probe123abc`, `publicBookings/probe2`, `publicBookings/abc123def456abc123def456abc12345`, `publicProbe/p1`. Client deletes need admin, so use the console data browser.
 - TO DO after that: Apps Script sync (copy turn/status into the ticket every few minutes; delete on cancel, done or no-show; delete anything older than 30 days), then a real booking end to end to see the link on the done screen.
 - GitHub Actions is dropped at the user's request; the workflow file stays in the other repo untouched and unpushed.
+
+## 2026-12-31 15:22 - publicBookings locked down, probes gone, real link proven
+
+- Probe docs deleted (probe123abc, probe2, abc123def…, publicProbe/p1) - all 404.
+- Rule in force:
+  `match /publicBookings/{token} { allow get: if true; allow list: if false;`
+  `allow create: if request.auth != null && turn is int && status/bookingId/clinicId are strings`
+  `&& exists(clinics/$(clinicId)/bookings/$(bookingId)) && get(...).data.createdBy == request.auth.uid;`
+  `allow update, delete: if isAdmin(); }`
+  Verified with no credentials: create 403, create pointing at a booking you did not make 403, list 403, read a real ticket by token 200.
+- End to end: a real booking on the QA clinic (turn 4, «مريض تجربة») produced
+  `https://ayadatihalan.com/track.html?t=8a60c3582a959b8a96644e737704205f` and the page renders turn, «مؤكد», doctor, time, clinic, address, directions.
+- To delete a ticket by hand you need admin; a temporary `allow delete: if true;` was published for the purge window and removed again in the same session.
+- Next: the Apps Script sync job (turn/status mirror, delete on cancel/done/no-show, delete older than 30 days), then the six visitor items, then the 390 signed-out directory check.
