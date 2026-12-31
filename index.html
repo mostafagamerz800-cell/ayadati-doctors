@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-build="2026-12-31-1546">
+<html lang="ar" dir="rtl" data-build="2026-12-31-1547">
   <head>
     <meta charset="UTF-8" />
     <script>
@@ -933,28 +933,18 @@ window.PF_ENV=(function(){
 <script src="/assets/visit-rating.js?v=6" defer></script>
 
 <script id="aya-build-fresh">
-/* An installed app can sit on an old page for days: iOS keeps a standalone window alive and
-   resumes it without a navigation, so the worker updates but the page in front of the doctor
-   is still the previous build. On every resume, ask for the build number that is live now and
-   compare it with the one this page was served with (data-build on <html>). If they differ,
-   refresh once. Nothing is cleared, nothing is reinstalled, and a deploy reaches an installed
-   app the next time it is opened. */
+/* SILENT for now. The first version reloaded the page when a newer build was live, and that
+   took the doctor back to the first screen: a reload loses the route he was on, and losing his
+   place is worse than a stale tab. Until this can land on the same hash route, keep his scroll
+   and never fire mid-booking, it only records what build is live on the page
+   (`window.__ayaBuildLive`) and never touches the page. He can close and reopen the app once to
+   take the current build. */
 (function () {
   if (window.__ayaBuildFresh) return; window.__ayaBuildFresh = 1;
   var seen = document.documentElement.getAttribute('data-build') || '';
   if (!seen) return;
+  window.__ayaBuildSeen = seen;
   var busy = false, lastCheck = 0;
-  function reloadFor(build) {
-    try { sessionStorage.removeItem('aya-sw-reloaded'); } catch (e) {}
-    try {
-      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
-        navigator.serviceWorker.getRegistrations().then(function (rs) {
-          rs.forEach(function (r) { try { r.update(); } catch (e) {} });
-        }).catch(function () {});
-      }
-    } catch (e) {}
-    location.reload();
-  }
   function check() {
     if (busy) return;
     var now = Date.now();
@@ -965,7 +955,7 @@ window.PF_ENV=(function(){
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         busy = false;
-        if (j && j.build && j.build !== seen) reloadFor(j.build);
+        if (j && j.build) { window.__ayaBuildLive = j.build; window.__ayaBuildStale = j.build !== seen; }
       })
       .catch(function () { busy = false; });
   }
