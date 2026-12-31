@@ -300,6 +300,26 @@ window.PF_ENV=(function(){
 #aya-boot-static.aya-slow .aya-boot-retry{display:inline-block}
 #aya-boot-static.aya-slow .aya-boot-line{color:#8a5a00}
 </style>
+<script id="aya-sw-update">
+/* A deploy must reach the page that is open, and the page must not stay on an older worker.
+   Ask for an update on every load; when a new worker takes over, reload once so the new code
+   is what the person is actually looking at. */
+(function () {
+  if (!('serviceWorker' in navigator)) return;
+  var reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (reloaded) return;
+    reloaded = true;
+    try { if (sessionStorage.getItem('aya-sw-reloaded') === '1') return; sessionStorage.setItem('aya-sw-reloaded', '1'); } catch (e) {}
+    location.reload();
+  });
+  navigator.serviceWorker.ready.then(function (reg) {
+    try { reg.update(); } catch (e) {}
+    setInterval(function () { try { reg.update(); } catch (e) {} }, 60000);
+  }).catch(function () {});
+  try { sessionStorage.removeItem('aya-sw-reloaded'); } catch (e) {}
+})();
+</script>
 <script id="aya-boot-static-js">
 /* This screen is in the page itself: it appears the instant the app is opened, before any
    downloaded script runs, and it is what a person sees if those scripts never arrive. */
