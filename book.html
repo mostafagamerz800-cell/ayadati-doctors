@@ -551,7 +551,10 @@ async function confirmBooking() {
         state.trackLink = location.origin + "/track.html?t=" + token;
       } catch (e) { state.trackLink = ""; }
     }
-    if (el("trackLink")) el("trackLink").value = state.trackLink || "تعذّر إنشاء رابط المتابعة. تواصل مع العيادة.";
+    if (el("trackLink")) {
+      if (state.trackLink) { el("trackLink").value = state.trackLink; }
+      else { var lc = el("trackLink").closest(".card"); if (lc) lc.style.display = "none"; } /* no link: no broken promise on screen */
+    }
     el("doneTurn").textContent = String(turn);
     el("dDoctor").textContent = d.doctorName;
     el("dSlot").textContent = s.date + " — " + s.label;
