@@ -163,12 +163,11 @@
       <div class="row"><span>الاسم</span><span id="dName"></span></div>
     </div>
     <div class="card">
-      <b style="font-size:.94rem">متابعة الحجز</b>
-      <div class="note">تابع دورك في الطابور، وتواصل مع العيادة من الشات، وتصلك إشعارات على المتصفح، وتلاقي كل زياراتك في مكان واحد.</div>
-      <label for="trackPhone" style="display:block;font-size:.8rem;font-weight:700;color:var(--dim);margin:12px 0 6px">رقم الموبايل المستخدم في الحجز</label>
-      <input type="tel" id="trackPhone" placeholder="01xxxxxxxxx" inputmode="numeric" autocomplete="tel">
-      <button class="primary" id="trackBooking" style="margin-top:12px">تابع حجزك</button>
-      <div class="note" style="margin-top:10px">لا يلزم حساب لمتابعة الحجز. وإن رغبت في حفظ كل زياراتك، يمكنك <a href="/#/join">إنشاء حساب</a> في أي وقت.</div>
+      <b style="font-size:.94rem">تابع حجزك من أي جهاز</b>
+      <div class="note">هذا رابطك الخاص: من يفتحه يرى دورك وموعدك فقط، ولا يفتح أي حجز آخر. احفظه في الملاحظات أو أرسله لنفسك.</div>
+      <input id="trackLink" readonly dir="ltr" style="margin-top:12px;font-size:.78rem">
+      <button class="primary" id="copyLink" style="margin-top:12px">احفظ اللينك</button>
+      <div class="note" style="margin-top:10px">لا يلزم حساب في أي خطوة.</div>
     </div>
     <button class="ghost" id="bookAnother">احجز مع طبيب آخر</button>
   </section>
@@ -179,7 +178,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { initializeAuth, browserLocalPersistence, signInAnonymously, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, getDocs, doc, getDoc, writeBatch }
+import { getFirestore, collection, getDocs, doc, getDoc, writeBatch, setDoc }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 var cfg = {
@@ -527,6 +526,32 @@ async function confirmBooking() {
     await batch.commit();
     step("committed");
 
+    var token = "";
+    try {
+      var bytes = new Uint8Array(16);
+      (window.crypto || window.msCrypto).getRandomValues(bytes);
+      token = Array.prototype.map.call(bytes, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+    } catch (e) { token = ""; }
+    if (token) {
+      try {
+        await setDoc(doc(db, "publicBookings", token), {
+          turn: turn,
+          status: "confirmed",
+          doctorName: d.doctorName || "",
+          timeLabel: s.date + " — " + s.label,
+          clinicName: d.clinicName || "",
+          address: d.address || "",
+          mapsUrl: d.mapsUrl || "",
+          phoneLast4: String(phone).slice(-4),
+          clinicId: d.clinicId || "",
+          bookingId: id,
+          createdAt: now,
+          updatedAt: now
+        });
+        state.trackLink = location.origin + "/track.html?t=" + token;
+      } catch (e) { state.trackLink = ""; }
+    }
+    if (el("trackLink")) el("trackLink").value = state.trackLink || "تعذّر إنشاء رابط المتابعة. تواصل مع العيادة.";
     el("doneTurn").textContent = String(turn);
     el("dDoctor").textContent = d.doctorName;
     el("dSlot").textContent = s.date + " — " + s.label;
@@ -558,11 +583,14 @@ el("search").addEventListener("input", function () { renderDoctors(this.value); 
 el("backToList").addEventListener("click", function () { show("step-list"); });
 el("backToSlots").addEventListener("click", function () { show("step-slots"); });
 el("confirmBtn").addEventListener("click", confirmBooking);
-el("trackBooking").addEventListener("click", function () {
-  var p = (el("trackPhone").value || "").replace(/\D/g, "");
-  if (!/^01\d{9}$/.test(p)) { el("trackPhone").focus(); el("trackPhone").style.borderColor = "var(--danger)"; return; }
-  try { localStorage.setItem("aya-phone", p); } catch (e) {}
-  location.href = "/#/patient";
+el("copyLink").addEventListener("click", function () {
+  var box = el("trackLink");
+  var btn = this;
+  if (!state.trackLink) { box.focus(); box.select(); return; }
+  var done = function () { btn.textContent = "تم النسخ"; setTimeout(function () { btn.textContent = "احفظ اللينك"; }, 2500); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(state.trackLink).then(done, function () { box.focus(); box.select(); });
+  } else { box.focus(); box.select(); try { document.execCommand("copy"); done(); } catch (e) {} }
 });
 el("bookAnother").addEventListener("click", function () {
   state.doctor = null; state.slot = null; show("step-list"); renderDoctors("");

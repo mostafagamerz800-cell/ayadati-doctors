@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>متابعة الحجز | عيادتي حالًا</title>
+<link rel="stylesheet" href="/assets/aya-chrome.css?v=1">
+<style>
+  :root{--green:#103931;--ink:#173c34;--dim:#48635a;--line:#dbe6dc;--bg:#f5f7f2;--card:#fffefa;--gold:#c79a3c}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,system-ui,-apple-system,sans-serif}
+  .wrap{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+  h1{font-size:1.15rem;margin:6px 0 14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+  .big{text-align:center;padding:10px 0 4px}
+  .big .n{font-size:4.2rem;font-weight:700;color:var(--green);line-height:1}
+  .big .cap{color:var(--dim);font-size:.82rem;margin-top:6px}
+  .row{display:flex;justify-content:space-between;gap:12px;font-size:.9rem;padding:9px 0;border-bottom:1px dashed var(--line)}
+  .row:last-child{border-bottom:0}
+  .row span:first-child{color:var(--dim)}
+  .pill{display:inline-block;font-size:.78rem;font-weight:700;padding:5px 12px;border-radius:999px;background:#eef4ec;color:var(--green)}
+  .pill.wait{background:#fdf3dd;color:#7a5c14}
+  .pill.done{background:#e8efe8;color:#48635a}
+  a.primary{display:block;text-align:center;text-decoration:none;background:var(--green);color:#fff;font-weight:700;padding:13px;border-radius:14px;margin-top:14px}
+  .note{color:var(--dim);font-size:.78rem;line-height:1.8;margin-top:10px}
+  .msg{color:var(--dim);text-align:center;padding:28px 8px;font-size:.95rem}
+</style>
+</head>
+<body>
+<div id="aya-chrome"></div>
+<main class="wrap">
+  <h1>متابعة الحجز</h1>
+  <div id="body"><div class="msg">جارٍ تحميل الحجز…</div></div>
+</main>
+<script src="/assets/aya-chrome.js?v=1"></script>
+<script>
+(function () {
+  var API = "AIzaSyD8ugMGKT2g-Z2tOBvIKHim7R-FwLaU0Xo";
+  var BASE = "https://firestore.googleapis.com/v1/projects/ayadati-halan-site/databases/(default)/documents/publicBookings/";
+  var host = document.getElementById("body");
+  var token = (new URLSearchParams(location.search).get("t") || "").replace(/[^a-f0-9]/gi, "");
+
+  function val(f) { if (!f) return ""; if (f.stringValue != null) return f.stringValue; if (f.integerValue != null) return f.integerValue; if (f.doubleValue != null) return f.doubleValue; return ""; }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+  function fail(text) { host.innerHTML = '<div class="card"><div class="msg">' + text + "</div></div>"; }
+
+  if (!token) { fail("الرابط غير مكتمل. افتح الرابط الذي ظهر لك بعد الحجز."); return; }
+
+  fetch(BASE + encodeURIComponent(token) + "?key=" + API).then(function (r) {
+    if (r.status === 404) throw new Error("missing");
+    if (!r.ok) throw new Error("http " + r.status);
+    return r.json();
+  }).then(function (j) {
+    var f = j.fields || {};
+    var status = val(f.status) || "confirmed";
+    var label = status === "waiting" ? "في الانتظار" : status === "done" ? "تم الكشف" : status === "noshow" ? "لم يحضر" : status === "cancelled" ? "ملغى" : "مؤكد";
+    var cls = status === "waiting" ? "pill wait" : status === "done" ? "pill done" : "pill";
+    var maps = val(f.mapsUrl);
+    host.innerHTML =
+      '<div class="card big"><div class="n">' + esc(val(f.turn) || "—") + '</div><div class="cap">رقم دورك في العيادة</div><div style="margin-top:10px"><span class="' + cls + '">' + label + "</span></div></div>" +
+      '<div class="card">' +
+        '<div class="row"><span>الطبيب</span><span>' + esc(val(f.doctorName)) + "</span></div>" +
+        '<div class="row"><span>الميعاد</span><span>' + esc(val(f.timeLabel)) + "</span></div>" +
+        '<div class="row"><span>العيادة</span><span>' + esc(val(f.clinicName)) + "</span></div>" +
+        (val(f.address) ? '<div class="row"><span>العنوان</span><span>' + esc(val(f.address)) + "</span></div>" : "") +
+        '<div class="row"><span>الموبايل</span><span>••••••' + esc(val(f.phoneLast4)) + "</span></div>" +
+        (maps ? '<a class="primary" href="' + esc(maps) + '" target="_blank" rel="noopener">الاتجاهات على الخريطة</a>' : "") +
+      "</div>" +
+      '<div class="note">هذا الرابط خاص بحجزك. لا تشاركه مع غيرك. لتغيير الميعاد أو إلغاء الحجز، تواصل مع العيادة.</div>';
+  }).catch(function () {
+    fail("لم نجد هذا الحجز. تأكد أن الرابط كامل، أو تواصل مع العيادة.");
+  });
+})();
+</script>
+</body>
+</html>
