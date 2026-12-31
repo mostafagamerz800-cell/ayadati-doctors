@@ -252,7 +252,7 @@
     "الأطباء المسجّلون":"Registered doctors",
     "نتيجة":"results",
     "جديد":"New",
-    "الموقع على الخريطة":"Location on the map",
+    "موقع العيادة":"Clinic location",
     "احجز مع الطبيب":"Book with this doctor",
     "الزجازيج":"El Zagazig",
     "اسم الطبيب أو المنطقة":"Doctor name or area",

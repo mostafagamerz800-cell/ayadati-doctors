@@ -145,7 +145,7 @@
       <label for="pName" style="display:block;font-size:.8rem;font-weight:700;color:var(--dim);margin-bottom:6px">الاسم</label>
       <input type="text" id="pName" placeholder="اسمك" autocomplete="name">
       <label for="pPhone" style="display:block;font-size:.8rem;font-weight:700;color:var(--dim);margin:14px 0 6px">رقم الموبايل</label>
-      <input type="tel" id="pPhone" placeholder="01012345678" inputmode="numeric" autocomplete="tel">
+      <input type="tel" id="pPhone" placeholder="01xxxxxxxxx" inputmode="numeric" autocomplete="tel">
       <div class="note">نحتاج رقمك لتتواصل العيادة معك، ولتصلك رسالة تأكيد الحجز.</div>
     </div>
     <button class="primary" id="confirmBtn">تأكيد الحجز</button>
@@ -462,7 +462,7 @@ async function confirmBooking() {
   var name = (el("pName").value || "").trim().replace(/\s+/g, " ");
   var phone = normalisePhone(el("pPhone").value);
   if (name.length < 3) { say("formMsg", "اكتب اسمك بالكامل."); return; }
-  if (!phone) { say("formMsg", "رقم الموبايل غير صحيح. اكتبه بالصيغة 01012345678."); return; }
+  if (!phone) { say("formMsg", "رقم الهاتف غير صحيح."); return; }
   if (!state.uid) { say("formMsg", "الصفحة قيد التحميل، يُرجى المحاولة بعد لحظة."); return; }
 
   state.busy = true;
