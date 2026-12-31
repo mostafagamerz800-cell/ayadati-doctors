@@ -70,7 +70,7 @@
       + '<p style="margin:2px 0 0;font-size:.85rem;color:#5b6b66">شاركنا رأيك في زيارتك</p></div>'
       + '<button type="button" id="aya-vr-close" aria-label="إغلاق" style="margin-inline-start:auto;border:0;background:#f2f4ef;color:#5b6b66;width:34px;height:34px;border-radius:50%;font:inherit;font-size:1.1rem;line-height:1;cursor:pointer">×</button></div>'
       + '<div id="aya-vr-stars" dir="ltr" style="display:flex;gap:9px;justify-content:center;margin:16px 0 2px"></div>'
-      + '<div id="aya-vr-lbl" style="text-align:center;color:#5b6b66;font-size:.86rem;font-weight:600;min-height:1.5em"></div>'
+      + '<div id="aya-vr-lbl" style="text-align:center;color:#5b6b66;font-size:.86rem;font-weight:700;min-height:1.5em"></div>'
       + '<input id="aya-vr-name" type="text" maxlength="40" placeholder="اسمك (اختياري)" style="width:100%;margin-top:12px;border:1px solid #e2e7e0;border-radius:14px;background:#fbfcf9;padding:11px 14px;font:inherit;font-size:.95rem;color:#16322c">'
       + '<textarea id="aya-vr-note" maxlength="300" placeholder="ملاحظة (اختياري)" style="width:100%;margin-top:10px;border:1px solid #e2e7e0;border-radius:14px;background:#fbfcf9;padding:12px 14px;font:inherit;font-size:.95rem;color:#16322c;resize:none;min-height:70px"></textarea>'
       + '<div id="aya-vr-state" role="status" style="min-height:20px;margin-top:8px;font-size:.85rem;color:#8a5a00"></div>'

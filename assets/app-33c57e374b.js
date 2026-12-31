@@ -1687,7 +1687,7 @@ gate.innerHTML=`<div style="width:100%;max-width:430px;background:#fff;border:1p
 <div style="font-weight:700;font-size:12.5px;letter-spacing:1px;color:#7d9188">عيادتي حالًا</div>
 <h1 style="margin:9px 0 0;font-size:22px;line-height:1.45;color:#123f35">حسابك في انتظار تأكيد البريد</h1>
 <p id="verify-gate-line" style="margin:14px 0 0;font-size:14.5px;line-height:1.8;color:#40584f">أكّد بريدك لفتح كل الميزات</p>
-<span id="verify-gate-mail" style="display:none;margin:9px 0 0;padding:8px 15px;border-radius:999px;background:#f4f0e6;color:#123f35;font-size:13.5px;font-weight:600;max-width:100%;overflow-wrap:anywhere"></span>
+<span id="verify-gate-mail" style="display:none;margin:9px 0 0;padding:8px 15px;border-radius:999px;background:#f4f0e6;color:#123f35;font-size:13.5px;font-weight:700;max-width:100%;overflow-wrap:anywhere"></span>
 <p id="verify-gate-hint" style="display:none;margin:18px 0 22px;font-size:14px;line-height:1.95;color:#5b7268">افتح الرسالة واضغط الرابط، ثم ارجع هنا واضغط «تحقّقت من بريدي». وإن لم تجدها، ابحث في مجلد الرسائل غير المرغوب فيها.</p>
 <button type="button" id="verify-gate-check" style="${PRIMARY}">تحقّقت من بريدي</button>
 <button type="button" id="verify-gate-resend" style="${SECONDARY}">إعادة إرسال الرسالة</button>

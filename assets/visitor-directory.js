@@ -294,7 +294,7 @@
     /* header — same shape as the app's: white bar, hairline bottom, brand on the right, actions on the left */
     + '#aya-visitor-directory .vd-appbar{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 5%;background:#fffefa;border-bottom:1px solid #dbe6dc;position:sticky;top:0;z-index:2}'
     + '#aya-visitor-directory .vd-brand{display:flex;flex-direction:column;text-decoration:none;color:#173c34;font-weight:700;font-size:20px;line-height:1.25}'
-    + '#aya-visitor-directory .vd-brand small{font-weight:600;font-size:12px;color:#48635a}'
+    + '#aya-visitor-directory .vd-brand small{font-weight:700;font-size:12px;color:#48635a}'
     + '#aya-visitor-directory .vd-actions{display:flex;align-items:center;gap:10px}'
     + '#aya-visitor-directory .vd-icon{width:40px;height:40px;border-radius:12px;border:1px solid #dbe6dc;background:#f5f7f2;color:#173c34;font:inherit;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}'
     + '#aya-visitor-directory .vd-sheet{position:absolute;top:64px;left:5%;z-index:3;background:#fffefa;border:1px solid #dbe6dc;border-radius:18px;box-shadow:0 18px 40px rgba(16,57,49,.12);padding:8px;min-width:200px}'

@@ -88,7 +88,7 @@
       'padding:10px 14px', 'border-radius:999px',
       'background:#103931', 'color:#f4efe2', 'text-decoration:none',
       'font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif',
-      'font-size:.82rem', 'font-weight:600', 'box-shadow:0 6px 18px rgba(16,57,49,.28)'
+      'font-size:.82rem', 'font-weight:700', 'box-shadow:0 6px 18px rgba(16,57,49,.28)'
     ].join(';'));
     document.body.appendChild(a);
   }
