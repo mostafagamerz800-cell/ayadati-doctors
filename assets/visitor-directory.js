@@ -40,6 +40,8 @@
   };
 
   function onDirectoryRoute() {
+    var path = location.pathname;
+    if (path !== '/' && path !== '/index.html') return false; /* the visitor directory lives at the site root only */
     var h = location.hash || '';
     return h === '' || h === '#' || h === '#/' || h.indexOf('#/directory') === 0;
   }
