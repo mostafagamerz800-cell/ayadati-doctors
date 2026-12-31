@@ -1394,3 +1394,11 @@ the fade; the signed-in detector was flipping true repeatedly on the directory a
   `https://ayadatihalan.com/track.html?t=8a60c3582a959b8a96644e737704205f` and the page renders turn, «مؤكد», doctor, time, clinic, address, directions.
 - To delete a ticket by hand you need admin; a temporary `allow delete: if true;` was published for the purge window and removed again in the same session.
 - Next: the Apps Script sync job (turn/status mirror, delete on cancel/done/no-show, delete older than 30 days), then the six visitor items, then the 390 signed-out directory check.
+
+## 2026-12-31 15:25 - signed-out 390 check, six items status, script hunt
+
+- Visitor directory verified at 390 in a browser with no account (config-b, no saved cookies): hero with search, speciality select and «مفتوح الآن» all inside the green hero, cards with address, hours, nearest slot, ratings empty state, «احجز مع الطبيب» and «الملف».
+- Six visitor items: 1 done, 2 done except the price, 3 done, 4 replaced by the personal tracking link and proven, 5 done, 6 done.
+- Price gap: `clinicDirectory` documents have no price field (fields: name, specialtyId, specialtyCustom, bio, address, governorate, center, openFrom, openTo, slotMinutes, mapsUrl, updatedAt, id). The app shows a price only because it reads `clinics/{id}` as the doctor. A price on the public card needs the app to publish it into `clinicDirectory`; a hand-written value would be overwritten on the clinic's next save.
+- Script hunt: the doctor's account holds exactly two Apps Script projects (both untitled: one shared 11:41, one from 29 Dec) and Drive search for checkBookings and pushReminders returns nothing else. The clinic scripts live in another account or somewhere Drive does not index. Waiting on the parent to name the account before writing the sync job.
+- Cloud browser tip: `set-viewport` takes only `--lease-id` and `--preset`; it must be called on the lease, not with `--tab-id`, and a page reload is needed before the new width applies.
