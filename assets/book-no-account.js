@@ -41,18 +41,29 @@
     return true;
   }
 
+  // The clinic page's booking panel asks a visitor to sign in. Replace that ask with the booking
+  // itself: the panel keeps its title and the visit price, and the sign-in line and the portal
+  // button give way to one button that opens the booking page for this doctor.
   function button(ids) {
-    if (document.getElementById('aya-book-now')) return;
     var wall = wallOnScreen();
     if (!wall) return;
-    var host = wall.parentNode || wall;
-    var b = document.createElement('button');
-    b.id = 'aya-book-now';
-    b.type = 'button';
-    b.textContent = 'احجز دلوقتي — من غير حساب';
-    b.setAttribute('style', 'display:block;width:100%;margin:10px 0 6px;padding:14px 16px;border:0;border-radius:14px;background:#103931;color:#fff;font:700 16px/1.4 Tajawal,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 24px rgba(16,57,49,.18)');
-    b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); go(ids); });
-    host.insertBefore(b, wall);
+    var host = wall.closest ? wall.closest('.aya-empty') : null;
+    if (!host) host = wall.parentNode || wall;
+    if (!document.getElementById('aya-book-now')) {
+      var b = document.createElement('button');
+      b.id = 'aya-book-now';
+      b.type = 'button';
+      b.textContent = 'احجز دلوقتي — من غير حساب';
+      b.setAttribute('style', 'display:block;width:100%;margin:2px 0 0;padding:14px 16px;border:0;border-radius:14px;background:#103931;color:#fff;font:700 16px/1.4 Tajawal,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 24px rgba(16,57,49,.18)');
+      b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); go(ids); });
+      host.appendChild(b);
+    }
+    // everything the panel said about signing in goes quiet, including the portal button
+    var kids = host.children;
+    for (var i = 0; i < kids.length; i++) {
+      if (kids[i].id === 'aya-book-now') continue;
+      kids[i].style.display = 'none';
+    }
   }
 
   document.addEventListener('click', function (e) {
