@@ -138,12 +138,9 @@
   var staff = null;
   function isStaff() {
     if (staff !== null) return staff;
-    var navs = document.querySelectorAll('nav,aside,[class*="sidebar"],[class*="rail"]');
-    for (var i = 0; i < navs.length; i++) {
-      if ((navs[i].innerText || '').indexOf('واجهة العيادة') !== -1) { staff = true; return true; }
-    }
-    staff = false;
-    return false;
+    var t = document.body ? (document.body.innerText || '') : '';
+    staff = t.indexOf('واجهة العيادة') !== -1 || t.indexOf('لوحة الإدارة') !== -1;
+    return staff;
   }
 
   function tick() {
@@ -158,5 +155,5 @@
   }
 
   setInterval(tick, 1200);
-  window.addEventListener('hashchange', function () { shown = null; });
+  window.addEventListener('hashchange', function () { shown = null; staff = null; });
 })();
