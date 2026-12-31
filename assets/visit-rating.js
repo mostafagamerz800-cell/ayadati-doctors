@@ -63,7 +63,7 @@
   function card(onSend, onClose) {
     var back = document.createElement('div');
     back.id = 'aya-visit-rating';
-    back.setAttribute('style', 'position:fixed;inset:0;z-index:10001;background:rgba(16,40,34,.35);display:flex;justify-content:center;align-items:center;padding:18px');
+    back.setAttribute('style', 'position:fixed;inset:0;z-index:9000;background:rgba(16,40,34,.35);display:flex;justify-content:center;align-items:center;padding:18px');
     back.innerHTML = '<div dir="rtl" style="width:100%;max-width:420px;background:#fff;border-radius:22px;padding:16px 18px 18px;box-shadow:0 18px 40px rgba(16,57,49,.3);font-family:Tajawal,system-ui,-apple-system,sans-serif;color:#16322c">'
       + '<div style="display:flex;align-items:flex-start;gap:10px">'
       + '<div><h3 style="margin:0;font-size:1.12rem;font-weight:800;color:#103931">آراء العملاء</h3>'
@@ -143,7 +143,23 @@
     return staff;
   }
 
+  // The app has to have drawn a real screen: no card over a splash, a skeleton or a loading panel.
+  function appDrawn() {
+    if (document.getElementById('aya-boot-guard')) return false;
+    var root = document.getElementById('root');
+    if (!root) return false;
+    var t = (root.innerText || '').replace(/\s+/g, '');
+    return t.length > 40;
+  }
+
+  function drop() {
+    var el = document.getElementById('aya-visit-rating');
+    if (el) el.remove();
+    shown = null;
+  }
+
   function tick() {
+    if (!appDrawn()) { if (document.getElementById('aya-visit-rating')) drop(); return; }
     if (shown) return;
     if (isStaff()) return;
     var row = examinedRow();
