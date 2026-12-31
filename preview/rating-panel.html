@@ -58,7 +58,7 @@
   }
   .stars{display:flex;gap:6px;justify-content:center;margin:14px 0 4px;direction:ltr}
   .star{
-    border:0;background:none;font-size:2.15rem;line-height:1;cursor:pointer;color:#d9d5c6;
+    border:0;background:none;font-size:2.15rem;line-height:1;cursor:pointer;color:#c9c3b0;
     padding:2px 4px;transition:color .12s ease,transform .12s ease
   }
   .star.on{color:var(--gold)}
@@ -124,7 +124,6 @@
 
       <div class="row">
         <button class="btn-done" id="done" disabled>تم</button>
-        <button class="btn-later" id="later">بعدين</button>
       </div>
     </div>
 
@@ -144,7 +143,6 @@
   var starLbl = document.getElementById('starLbl');
   var note = document.getElementById('note');
   var done = document.getElementById('done');
-  var later = document.getElementById('later');
   var close = document.getElementById('close');
   var form = document.getElementById('form');
   var thanks = document.getElementById('thanks');
@@ -174,12 +172,20 @@
   }
 
   function openPanel(){
+    var t = document.getElementById('trigger');
+    var h = document.querySelector('.hint');
+    if (t) t.style.visibility = 'hidden';
+    if (h) h.style.visibility = 'hidden';
     form.hidden = false;
     thanks.hidden = true;
     back.classList.add('open');
     trigger.disabled = true;
   }
   function closePanel(){
+    var t2 = document.getElementById('trigger');
+    var h2 = document.querySelector('.hint');
+    if (t2) t2.style.visibility = 'visible';
+    if (h2) h2.style.visibility = 'visible';
     back.classList.remove('open');
     trigger.disabled = false;
     setTimeout(function(){
@@ -196,7 +202,6 @@
 
   trigger.onclick = openPanel;
   close.onclick = closePanel;
-  later.onclick = closePanel;
   done.onclick = function(){
     if (!picked) return;
     document.getElementById('thanksStars').textContent = '★★★★★'.slice(0, picked) + '☆☆☆☆☆'.slice(0, 5 - picked);
