@@ -32,8 +32,8 @@
     panel.innerHTML = '<div style="max-width:360px;text-align:center">'
       + '<div style="font-size:1.25rem;font-weight:800;color:#103931;margin-bottom:6px">عيادتي حالًا</div>'
       + '<div style="font-size:.95rem;color:#5b6b66;line-height:1.7">'
-      + (slow ? 'الفتح بياخد وقت أطول من المعتاد. الاتصال بطيء أو الخدمة مش بترد.'
-              : 'بنفتح التطبيق… ثانية واحدة.')
+      + (slow ? 'التحميل يستغرق وقتًا أطول من المعتاد. قد يكون الاتصال بطيئًا أو الخدمة لا تستجيب.'
+              : 'جارٍ فتح التطبيق… لحظات.')
       + '</div>'
       + '<div style="margin-top:16px;height:4px;border-radius:99px;background:#e2e7e0;overflow:hidden">'
       + '<div style="height:100%;width:35%;background:#103931;border-radius:99px;animation:aya-boot 1.1s ease-in-out infinite alternate"></div></div>'

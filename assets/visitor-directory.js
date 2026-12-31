@@ -66,7 +66,7 @@
 
   function starsHtml(id) {
     var r = ratings[id] || { count: 0, avg: 0 };
-    if (!r.count) return '<p class="vd-rating vd-rating-empty">لسه مفيش تقييم · التقييم بيفتح بعد الزيارة</p>';
+    if (!r.count) return '<p class="vd-rating vd-rating-empty">لا يوجد تقييم بعد · يفتح التقييم بعد الزيارة</p>';
     var full = Math.round(r.avg);
     var stars = '';
     for (var i = 1; i <= 5; i++) stars += '<span class="' + (i <= full ? 'on' : '') + '">★</span>';
@@ -81,8 +81,8 @@
     var open = mins(r.openFrom), close = mins(r.openTo);
     var cur = now.getHours() * 60 + now.getMinutes();
     var start = Math.max(open, Math.ceil((cur + 5) / step) * step);
-    if (start + step <= close) return 'أقرب موعد النهارده ' + pad(Math.floor(start / 60)) + ':' + pad(start % 60);
-    return 'أقرب موعد بكرة ' + pad(Math.floor(open / 60)) + ':' + pad(open % 60);
+    if (start + step <= close) return 'أقرب موعد اليوم ' + pad(Math.floor(start / 60)) + ':' + pad(start % 60);
+    return 'أقرب موعد غدًا ' + pad(Math.floor(open / 60)) + ':' + pad(open % 60);
   }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
@@ -122,7 +122,7 @@
     var box = panel.querySelector('#vd-list');
     box.innerHTML = list.length
       ? list.map(cardHtml).join('')
-      : '<p class="directory-empty">' + (rows.length ? 'مفيش طبيب بالاسم ده.' : 'مفيش أطباء مسجّلين لسه.') + '</p>';
+      : '<p class="directory-empty">' + (rows.length ? 'لا يوجد طبيب بهذا الاسم.' : 'لا يوجد أطباء مسجّلون حتى الآن.') + '</p>';
     var count = panel.querySelector('#vd-count');
     if (count) count.textContent = list.length ? list.length + ' طبيب' : '';
   }
@@ -150,7 +150,7 @@
       +   '<section class="aya-directory-hero">'
       +     '<span class="directory-eyebrow">دليل الأطباء</span>'
       +     '<h1>اعثر على طبيبك</h1>'
-      +     '<p>اختار التخصص أو اكتب اسم الطبيب أو المنطقة، واحجز في نفس الصفحة.</p>'
+      +     '<p>اختر التخصص أو اكتب اسم الطبيب أو المنطقة، واحجز في الصفحة نفسها.</p>'
       +     '<div class="vd-hero-actions">'
       +       '<button type="button" class="vd-cta" id="vd-find">اعثر على طبيب واحجز</button>'
       +       '<a class="vd-ghost" href="#/">افتح التطبيق</a>'
@@ -175,7 +175,7 @@
       +     '<button type="button" class="vd-open-chip" id="vd-open" aria-pressed="false">مفتوح الآن</button>'
       +   '</section>'
       +   '<p class="directory-count" id="vd-count"></p>'
-      +   '<div class="aya-doctor-grid" id="vd-list"><p class="directory-empty">بنجيب الأطباء…</p></div>'
+      +   '<div class="aya-doctor-grid" id="vd-list"><p class="directory-empty">جارٍ تحميل قائمة الأطباء…</p></div>'
       + '</div></div>';
     document.body.appendChild(panel);
 
@@ -219,7 +219,7 @@
       return true;
     });
     var box = panel.querySelector('#vd-list');
-    box.innerHTML = list.length ? list.map(cardHtml).join('') : '<p class="directory-empty">مفيش أطباء في التخصص ده لسه.</p>';
+    box.innerHTML = list.length ? list.map(cardHtml).join('') : '<p class="directory-empty">لا يوجد أطباء في هذا التخصص حتى الآن.</p>';
     var count = panel.querySelector('#vd-count');
     if (count) count.textContent = list.length ? list.length + ' طبيب' : '';
   }
@@ -253,7 +253,7 @@
       if (panel) { if (specFilter || openOnly) rowsFilter(specFilter, openOnly); else render(panel.querySelector('#vd-q').value); }
     }).catch(function () {
       loaded = false;
-      if (panel) panel.querySelector('#vd-list').innerHTML = '<p class="directory-empty">تعذّر تحميل الدليل. جرّب تحديث الصفحة.</p>';
+      if (panel) panel.querySelector('#vd-list').innerHTML = '<p class="directory-empty">تعذّر تحميل الدليل. يُرجى تحديث الصفحة.</p>';
     });
   }
 
