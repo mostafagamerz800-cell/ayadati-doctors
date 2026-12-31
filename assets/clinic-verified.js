@@ -27,10 +27,10 @@
     b.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>موثّق</span>';
     return b;
   }
-  function syndicate(reg) {
+  function syndicate(reg, light) {
     var p = document.createElement('p');
     p.className = 'aya-syndicate-number';
-    p.setAttribute('style', 'margin:6px 0 0;font:500 12.5px/1.8 Tajawal,system-ui,sans-serif;color:#5c6f66');
+    p.setAttribute('style', 'margin:6px 0 0;font:500 12.5px/1.8 Tajawal,system-ui,sans-serif;color:' + (light ? '#cfe0d8' : '#5c6f66'));
     p.textContent = 'رقم القيد بالنقابة: ' + reg;
     return p;
   }
@@ -46,7 +46,7 @@
       var reg = regNumber(f);
       if (reg && !document.querySelector('.aya-syndicate-number')) {
         var h1 = host.querySelector('h1');
-        if (h1) h1.insertAdjacentElement('afterend', syndicate(reg));
+        if (h1) h1.insertAdjacentElement('afterend', syndicate(reg, true));
       }
     });
   }
