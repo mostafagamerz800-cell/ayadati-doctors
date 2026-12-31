@@ -48,7 +48,21 @@
     document.head.appendChild(s);
   }
 
+  // The marketing page is not the app: it must never be covered by this panel.
+  function onLanding() {
+    if (document.getElementById('aya-boot-guard-landing')) return true;
+    var b = document.body;
+    if (!b) return false;
+    var t = b.innerText || '';
+    if (t.indexOf('افتح التطبيق') !== -1) { var m = document.createElement('i'); m.id = 'aya-boot-guard-landing'; m.style.display = 'none'; b.appendChild(m); return true; }
+    return false;
+  }
+
   function tick() {
+    if (onLanding()) {
+      if (panel) { panel.remove(); panel = null; }
+      return true;
+    }
     if (drawn()) {
       if (panel) { panel.remove(); panel = null; }
       return true;
