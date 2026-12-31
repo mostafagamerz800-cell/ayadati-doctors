@@ -1291,3 +1291,23 @@ The panel: white card from the top with rounded bottom corners and a shadow, Taj
 Planned trigger, not wired yet: read the patient's own booking, show the panel once its status becomes `done` (تم الكشف, set by doctor or reception), once per booking. The write goes to `clinics/{clinic}/ratings/{bookingId}` with `stars`, `note`, `at` — the collection the clinic page already reads and the rules already make public for reading — so a review appears on the clinic page immediately. It hangs off the booking, so the no-account patient gets it too.
 
 Screenshots: `/downloads/rating-panel-open-390.png`, `/downloads/rating-panel-filled-390.png`.
+
+## 2026-12-31 11:33 — the doctor's five breaks, the visitor path, and the ☰ menu
+
+Everything below is a change to the deployed site. Note the cache rule that cost two attempts today: `sw.js` serves the app shell cache-first, so a bundle patched in place keeps arriving old until both the `?v=` on the module tag and the `aya-shell-…` cache name are bumped. Both are now at `app-33c57e374b.js?v=4` and `aya-shell-2026-12-31-4`.
+
+**The clinic page's booking panel (break 1).** `assets/book-no-account.js` now decides from what the app draws, not from a stored token: when the sign-in line «سجّل الدخول للحجز» stays on screen for two ticks, it replaces the panel's contents with one button, «احجز دلوقتي — من غير حساب», which opens `book.html?clinic=…&doctor=…`. The first version asked indexedDB whether a Firebase token existed; a leftover token from the demo project silenced it, which is why an 11:24 walk still saw the wall. Seen working live at 390 as a signed-out visitor.
+
+**The review banner (break 2).** Two edits in the bundle: the checklist no longer pushes «صورة العيادة» (the photo left the product on Dec 27), and the banner returns nothing as soon as `verified` or `verificationStatus === 'approved'`, instead of also requiring `status === 'active'` — which is why it sat there after approval.
+
+**The signup copy (break 5).** Signing up as a doctor no longer says «أدخل بياناتك لإنشاء حساب مريض»; it says «أدخل بياناتك لإنشاء حسابك، وبعدها نراجع بيانات عيادتك.» The two places that promised the doctor portal opens on signup («بعد التسجيل يمكنك فتح بوابة الطبيب مباشرة» and «سجّل عيادتك من هنا وستُفتح بوابة الطبيب مباشرة») now say it opens after approval. Seen live on `#/join`.
+
+**«موثّق» and the syndicate number (break 4).** New `assets/clinic-verified.js`: reads `clinicDirectory/{id}` (public), and puts a gold «موثّق» chip beside the specialty and «رقم القيد بالنقابة: …» under the name, on the directory card and on the clinic page. Nothing shows unless the directory document says `verified: true`. The publish path (`hD`) and the profile-save publish now write `verified` and `regNumber` into the directory copy, so a newly approved clinic carries them. The live clinic's directory document predates that and still has neither — it needs one signed-in write, or a clinic-profile save by the doctor.
+
+**The ☰ menu.** It was dead on every phone: the injected `#sidebar-toggle` only toggled `html[data-sidebar]`, which the stylesheet honours only from 901px up. Under 901px it now opens a sheet — «القائمة», عيادتي حالًا للدكاترة (`/landing.html`), تسجيل حساب (`#/join`), الآراء (`#/feedback`), and تسجيل الخروج for a signed-in user, which clicks the app's own `.aya-rail-signout`. Desktop keeps the collapse.
+
+**Open, blocked on a signed-in browser** (config-c is held by the «Doctor signup end to end» task): «حفظ الدرجة» failing with «تعذّر الحفظ» while bio saves; whether the 11:24 booking wrote an alert row and whether the doctor's alert mail went out; the banner and signup screens seen on the live site.
+
+**Still to do from his list:** the «تم حفظ بيانات العيادة، لكن تعذّر تحديث البطاقة العامة» message that shows even when the card updates; the «د.» prefix before the doctor's name; the English Firebase verification mail; the modal that traps an unverified patient; «اعتماد» giving no confirmation and needing a reload.
+
+Screenshots: `/downloads/cloud-browser-20261231-093323.png` (the guest booking form), `/downloads/cloud-browser-20261231-093134.png` (the ☰ sheet at 390), `/downloads/cloud-browser-20261231-093122.png` (the badge and syndicate line, drawn with a stand-in answer).
