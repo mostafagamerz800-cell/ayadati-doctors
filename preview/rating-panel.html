@@ -176,6 +176,8 @@
     var h = document.querySelector('.hint');
     if (t) t.style.visibility = 'hidden';
     if (h) h.style.visibility = 'hidden';
+    var app = document.querySelector('.app');
+    if (app) app.style.paddingTop = '352px';
     form.hidden = false;
     thanks.hidden = true;
     back.classList.add('open');
@@ -186,6 +188,8 @@
     var h2 = document.querySelector('.hint');
     if (t2) t2.style.visibility = 'visible';
     if (h2) h2.style.visibility = 'visible';
+    var app2 = document.querySelector('.app');
+    if (app2) app2.style.paddingTop = '';
     back.classList.remove('open');
     trigger.disabled = false;
     setTimeout(function(){
