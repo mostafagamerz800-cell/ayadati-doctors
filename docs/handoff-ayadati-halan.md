@@ -1311,3 +1311,24 @@ Everything below is a change to the deployed site. Note the cache rule that cost
 **Still to do from his list:** the «تم حفظ بيانات العيادة، لكن تعذّر تحديث البطاقة العامة» message that shows even when the card updates; the «د.» prefix before the doctor's name; the English Firebase verification mail; the modal that traps an unverified patient; «اعتماد» giving no confirmation and needing a reload.
 
 Screenshots: `/downloads/cloud-browser-20261231-093323.png` (the guest booking form), `/downloads/cloud-browser-20261231-093134.png` (the ☰ sheet at 390), `/downloads/cloud-browser-20261231-093122.png` (the badge and syndicate line, drawn with a stand-in answer).
+
+## 2026-12-31, afternoon: speed, the open-app hang, the rating card
+
+- index.html 190 KB -> 63.8 KB raw (53 KB -> 18.4 KB gzipped). The 9 inline blocks that already
+  waited for DOMContentLoaded moved byte-for-byte to assets/aya-inline-<hash>.js, loaded with defer.
+- sw.js: hashed/versioned assets are cache-first (a deploy always changes the name); index.html
+  stays network-first with a 3 s deadline; every fetch now has a deadline (3 s page, 8 s file) and
+  a cache fallback. Cache name bumped each time: aya-shell-2026-12-31-14.
+- assets/boot-guard.js: a real screen within a second of opening the app, an explicit "slow"
+  message and «إعادة المحاولة» at 8 s, removed the moment the app draws. Skips the marketing page.
+- assets/visit-rating.js v6: only on a drawn screen, only for `article[data-booking-id]` inside
+  `.portal-booking-list`, keyed by booking id, never for an account carrying the clinic rail
+  («واجهة العيادة» / «لوحة الإدارة»). z-index 9000 so it never sits over a cover panel.
+- assets/ux-fixes.js: sign-out click followed to #/directory; the EN language switch removed,
+  document forced to ar/rtl.
+- Measured on the live site: click «افتح التطبيق» -> 5.8 s to a drawn screen on a fast line;
+  85 requests, 70 to Firestore, one Listen channel 6.3 s. Repeat visit: first paint 1.2 s.
+- No source tree exists anywhere reachable: the repo holds builds only (no src/, no JSX/TSX in any
+  branch); scripts/build_bundle.py renames and hashes the bundle, it does not compile.
+- Open: the leftover audit (scribe tab, dead menu entries, empty cards) at 390 and 1366; the
+  sign-out path is not verified on screen.
