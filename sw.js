@@ -6,7 +6,7 @@
    Firestore, Google APIs, the invite endpoint or any other API is ever cached or served
    from a cache: a doctor must never see yesterday's queue because of us. */
 
-const SHELL_CACHE = 'aya-shell-2026-12-31-10';
+const SHELL_CACHE = 'aya-shell-2026-12-31-13';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -68,7 +68,7 @@ self.addEventListener('fetch', (event) => {
         // this handler is network-first.
         const fresh = await Promise.race([
           fetch(new Request(request, { cache: 'no-store' })),
-          new Promise((_, reject) => setTimeout(() => reject(new Error('slow')), 4000)),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('slow')), 3000)),
         ]);
         if (fresh && fresh.ok) {
           const cache = await caches.open(SHELL_CACHE);
@@ -84,8 +84,28 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Code must never be a deploy behind: scripts and styles go to the network first, and the
-  // cache is only the floor for a slow or absent connection. Images stay cache-first.
+  // Code with a name that changes when the code changes: the content hash in the filename
+  // (app-33c57e374b.js) or the ?v= we bump by hand. Those are immutable, so they are served
+  // from the cache at once and fetched only when they are not in it yet. A deploy always
+  // brings a new name, so nothing can be a deploy behind.
+  const isImmutable = /^\/assets\/.*(-[0-9a-f]{8,}\.(js|css)|\.[a-z]+\?v=\d+)$/i.test(url.pathname + url.search);
+  if (isImmutable) {
+    event.respondWith((async () => {
+      const cache = await caches.open(SHELL_CACHE);
+      const hit = await cache.match(request);
+      if (hit) return hit;
+      try {
+        const fresh = await fetch(request);
+        if (fresh && fresh.ok) cache.put(request, fresh.clone()).catch(() => {});
+        return fresh;
+      } catch (e) {
+        return Response.error();
+      }
+    })());
+    return;
+  }
+
+  // Anything else under /assets/ (an unhashed script) still goes to the network first.
   const isCode = /^\/assets\/.*\.(js|css)$/i.test(url.pathname);
   if (isCode) {
     event.respondWith((async () => {
