@@ -25,7 +25,7 @@
   }
 
   function wallOnScreen() {
-    var nodes = document.querySelectorAll('h1,h2,h3,h4,p,div,span,a,button');
+    var nodes = document.querySelectorAll('strong,b,em,h1,h2,h3,h4,p,div,span,a,button');
     for (var i = 0; i < nodes.length; i++) {
       var t = (nodes[i].textContent || '').trim();
       if (t && t.length < 40 && WALL.test(t)) return nodes[i];
@@ -65,7 +65,7 @@
         pending = Date.now();
         return;
       }
-      if ((node.tagName === 'BUTTON' || node.tagName === 'A') && WALL.test((node.textContent || '').trim())) {
+      if (WALL.test((node.textContent || '').trim()) && (node.textContent || '').trim().length < 40) {
         if (go(idsFrom(location.hash))) { e.preventDefault(); e.stopPropagation(); }
         return;
       }
