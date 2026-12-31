@@ -131,8 +131,22 @@
     });
   }
 
+  // A doctor or a receptionist must never get the patient's rating card: their own queue is full
+  // of rows marked «تم الكشف». Staff chrome carries «واجهة العيادة»; a patient's does not.
+  var staff = null;
+  function isStaff() {
+    if (staff !== null) return staff;
+    var navs = document.querySelectorAll('nav,aside,[class*="sidebar"],[class*="rail"]');
+    for (var i = 0; i < navs.length; i++) {
+      if ((navs[i].innerText || '').indexOf('واجهة العيادة') !== -1) { staff = true; return true; }
+    }
+    staff = false;
+    return false;
+  }
+
   function tick() {
     if (shown) return;
+    if (isStaff()) return;
     var row = examinedRow();
     if (!row) return;
     var key = clinicId() + '|' + row.text.replace(/\s+/g, ' ').slice(0, 120);
