@@ -30,10 +30,12 @@
       t.setAttribute('style','position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483003;max-width:calc(100vw - 32px);background:#123f35;color:#fff;padding:12px 20px;border-radius:999px;font:inherit;font-size:14px;font-weight:700;line-height:1.4;text-align:center;box-shadow:0 10px 30px rgba(16,57,49,.28);opacity:0;transition:opacity .18s ease;pointer-events:none');
       document.body.appendChild(t);
     }
+    if (toast.__said) return;   /* one confirmation per page load, never a stuck banner */
+    toast.__said = true;
     t.textContent = msg;
     t.style.opacity = '1';
     clearTimeout(t.__pfh);
-    t.__pfh = setTimeout(function(){ t.style.opacity = '0'; }, 5000);
+    t.__pfh = setTimeout(function(){ t.style.opacity = '0'; setTimeout(function(){ if (t.parentNode) t.parentNode.removeChild(t); }, 400); }, 5000);
   }
   function signedIn(){
     return !!(document.querySelector('.aya-rail-signout') ||
