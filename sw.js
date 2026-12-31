@@ -6,7 +6,7 @@
    Firestore, Google APIs, the invite endpoint or any other API is ever cached or served
    from a cache: a doctor must never see yesterday's queue because of us. */
 
-const SHELL_CACHE = 'aya-shell-2026-12-31-15';
+const SHELL_CACHE = 'aya-shell-2026-12-31-16';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -85,6 +85,11 @@ self.addEventListener('fetch', (event) => {
         }
         throw new Error('bad response');
       } catch (e) {
+        /* The cached copy is the app shell, so it may only stand in for the app's own address.
+           Any other page (/doctors/, /book.html) must fail honestly rather than be replaced by
+           the app's HTML. */
+        const p = url.pathname;
+        if (p !== '/' && p !== '/index.html') return Response.error();
         const cache = await caches.open(SHELL_CACHE);
         return (await cache.match('/index.html')) || (await cache.match('/')) || Response.error();
       }
