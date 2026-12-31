@@ -6,7 +6,7 @@
    Firestore, Google APIs, the invite endpoint or any other API is ever cached or served
    from a cache: a doctor must never see yesterday's queue because of us. */
 
-const SHELL_CACHE = 'aya-shell-2026-12-31-13';
+const SHELL_CACHE = 'aya-shell-2026-12-31-14';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -28,6 +28,15 @@ const NEVER_CACHE = [
   'resend.com',
   'gstatic.com/firebasejs',
 ];
+
+
+/* No request may hang the page: every fetch races a timer and gives up. */
+function timedFetch(request, ms) {
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error('timeout')), ms);
+    fetch(request).then((r) => { clearTimeout(t); resolve(r); }, (e) => { clearTimeout(t); reject(e); });
+  });
+}
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -66,10 +75,7 @@ self.addEventListener('fetch', (event) => {
         // Bypass the browser's HTTP cache: GitHub Pages sends max-age=600 on the HTML, and a
         // cache hit there would hand back the previous deploy for up to ten minutes even though
         // this handler is network-first.
-        const fresh = await Promise.race([
-          fetch(new Request(request, { cache: 'no-store' })),
-          new Promise((_, reject) => setTimeout(() => reject(new Error('slow')), 3000)),
-        ]);
+        const fresh = await timedFetch(new Request(request, { cache: 'no-store' }), 3000);
         if (fresh && fresh.ok) {
           const cache = await caches.open(SHELL_CACHE);
           cache.put('/index.html', fresh.clone()).catch(() => {});
@@ -95,7 +101,7 @@ self.addEventListener('fetch', (event) => {
       const hit = await cache.match(request);
       if (hit) return hit;
       try {
-        const fresh = await fetch(request);
+        const fresh = await timedFetch(request, 8000);
         if (fresh && fresh.ok) cache.put(request, fresh.clone()).catch(() => {});
         return fresh;
       } catch (e) {
@@ -111,7 +117,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith((async () => {
       const cache = await caches.open(SHELL_CACHE);
       try {
-        const fresh = await fetch(new Request(request, { cache: 'no-store' }));
+        const fresh = await timedFetch(new Request(request, { cache: 'no-store' }), 8000);
         if (fresh && fresh.ok) {
           cache.put(request, fresh.clone()).catch(() => {});
           return fresh;
