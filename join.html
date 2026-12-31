@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سجّل عيادتك | عيادتي حالًا</title>
+<meta name="description" content="سجّل عيادتك على عيادتي حالًا: بيانات العيادة والطبيب، ثم مراجعة قبل فتح بوابة الطبيب.">
+<style>
+:root{--ink:#173b36;--brand:#143c33;--dim:#6b7280;--line:#dce3d7;--field:#f8f6f0;--bg:#f5f7f2}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Tajawal,Tahoma,Arial,sans-serif;line-height:1.6;padding-bottom:64px}
+.appbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#fffefa;border-bottom:1px solid #eef0e9;position:sticky;top:0;z-index:3}
+.appbar .icon{width:40px;height:40px;border:0;border-radius:12px;background:#e9efe4;color:#143c33;display:inline-flex;align-items:center;justify-content:center;cursor:default}
+.brand{display:flex;align-items:center;gap:6px;line-height:1.1}
+.brand .word{display:flex;flex-direction:column;align-items:flex-start}
+.brand small{font-size:8px;letter-spacing:.08em;color:#7a8a84;font-weight:600}
+.appbar .left{display:flex;gap:8px}
+.brand .mark{width:26px;height:30px;object-fit:contain;display:block}
+.brand .name{font-weight:700;font-size:18.5px;color:#143c33}
+main{width:340px;margin:0 auto;padding:18px 0 28px}
+h1{font-size:24px;font-weight:400;text-align:center;margin:6px 0 12px;color:var(--ink)}
+.lead{font-size:16px;text-align:center;margin:0 0 20px;color:var(--ink)}
+label{display:block;text-align:center;font-size:12px;font-weight:500;color:var(--ink);margin:0 0 8px}
+input,select{width:100%;height:50px;padding:10px 16px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);font:14px/1.4 Tajawal,Tahoma,Arial,sans-serif}
+input::placeholder{color:#9aa39d}
+input[dir=ltr]{text-align:left}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#173b36 50%),linear-gradient(135deg,#173b36 50%,transparent 50%);background-position:calc(0% + 18px) 22px,calc(0% + 23px) 22px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.hint{font-size:12.8px;color:var(--dim);text-align:center;margin:8px 0 20px}
+button.primary{width:100%;margin-top:6px;height:52px;border:0;border-radius:14px;background:#143c33;color:#fffefa;font:700 16px/1.4 Tajawal,Tahoma,Arial,sans-serif;cursor:pointer}
+button.primary:disabled{opacity:.6}
+.msg{margin:12px 0 0;font-size:13px;color:#8a1c1c;text-align:center}
+.panel{background:#fffefa;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:18px;text-align:center}
+.panel h2{font-size:19px;font-weight:600;margin:0 0 8px;color:#0f5132}
+.hidden{display:none!important}
+.tabbar{position:fixed;inset-inline:0;bottom:0;display:flex;justify-content:space-around;align-items:center;background:#fffefa;border-top:1px solid #eef0e9;padding:8px 4px 10px;font-size:11px;color:#4b5a55}
+.tabbar span{display:flex;flex-direction:column;align-items:center;gap:4px}
+.tabbar i{font-style:normal}
+</style>
+</head>
+<body>
+<div class="appbar">
+  <button class="icon" aria-label="القائمة"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <div class="brand"><span class="word"><span class="name">عيادتي حالًا</span><small>AYADATI HALAN</small></span><img class="mark" src="/assets/img-18929af6f8.png" width="30" height="34" alt=""></div>
+  <div class="left"><button class="icon" aria-label="الوضع الليلي"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="currentColor"/></svg></button><button class="icon" aria-label="الإشعارات"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a5 5 0 0 0-5 5v3.6l-1.4 2.6A1 1 0 0 0 6.5 16h11a1 1 0 0 0 .9-1.4L17 11.6V8a5 5 0 0 0-5-5Zm0 17a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 20Z" fill="currentColor"/></svg></button></div>
+</div>
+</div>
+
+<main>
+  <h1>سجّل عيادتك</h1>
+  <p class="lead">بعد التسجيل نراجع بيانات عيادتك، وتُفتح بوابة الطبيب بعد الموافقة.</p>
+
+  <form id="joinForm" novalidate>
+    <label for="j-doctor">اسم الدكتور</label>
+    <input id="j-doctor" type="text" autocomplete="name" placeholder="أحمد سامي" required>
+    <p class="hint">الاسم دون لقب. يضيف الموقع «د.» تلقائيًا، ويُعرض كـ «د. أحمد سامي».</p>
+
+    <label for="j-specialty">التخصص</label>
+    <select id="j-specialty" required></select>
+
+    <label for="j-price">سعر الكشف (جنيه)</label>
+    <input id="j-price" type="text" inputmode="numeric" dir="ltr" placeholder="مثال: 150" required>
+
+    <label for="j-phone">رقم الموبايل</label>
+    <input id="j-phone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01xxxxxxxxx" required>
+
+    <label for="j-gov">المحافظة</label>
+    <select id="j-gov" required></select>
+
+    <label for="j-center">المركز</label>
+    <input id="j-center" type="text" placeholder="اختر المحافظة أولًا" required>
+
+    <label for="j-address">عنوان العيادة</label>
+    <input id="j-address" type="text" placeholder="مثال: ١٢ شارع التحرير، الدقي، الجيزة" required>
+
+    <label for="j-maps">رابط الموقع على خرائط جوجل</label>
+    <input id="j-maps" type="url" dir="ltr" placeholder="https://maps.app.goo.gl/…">
+    <p class="hint">افتح المكان على خرائط جوجل، اضغط مشاركة، وألصق الرابط هنا.</p>
+
+    <label for="j-email">البريد الإلكتروني</label>
+    <input id="j-email" type="email" dir="ltr" autocomplete="email" placeholder="name@example.com" required>
+
+    <label for="j-pass">كلمة المرور</label>
+    <input id="j-pass" type="password" dir="ltr" autocomplete="new-password" placeholder="••••••" required>
+    <p class="hint">٦ أحرف على الأقل.</p>
+
+    <button class="primary" id="j-submit" type="submit">سجّل عيادتك</button>
+    <p class="msg" id="j-msg" role="alert"></p>
+  </form>
+
+  <section class="panel hidden" id="j-verify">
+    <h2>فعّل بريدك</h2>
+    <p>أرسلنا رسالة إلى <b id="j-verify-mail"></b>. افتح الرسالة واضغط الرابط، ثم اضغط الزر التالي.</p>
+    <label for="j-pass2">كلمة المرور</label>
+    <input id="j-pass2" type="password" dir="ltr" autocomplete="current-password" placeholder="••••••">
+    <button class="primary" id="j-checked" type="button">تحققت من بريدي</button>
+    <p class="msg" id="j-verify-msg" role="alert"></p>
+  </section>
+
+  <section class="panel hidden" id="j-review">
+    <h2>عيادتك في المراجعة</h2>
+    <p>وصلتنا بيانات عيادتك. نراجعها، وتُفتح بوابة الطبيب بعد الموافقة، ويصلك بريد على <b id="j-review-mail"></b>.</p>
+  </section>
+</main>
+
+<nav class="tabbar" aria-hidden="true">
+  <span><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M5 4h14v3H5zM5 10h14v3H5zM5 16h9v3H5z" fill="currentColor"/></svg><i>الطابور</i></span>
+  <span><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm10 0h6V11h-6v9Zm0-11h6V4h-6v5Z" fill="currentColor"/></svg><i>لوحة العيادة</i></span>
+  <span><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><i>الرسائل</i></span>
+  <span><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="6" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="18" cy="12" r="2" fill="currentColor"/></svg><i>المزيد</i></span>
+  <span><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M3 7h18v10H3zM3 11h18" fill="none" stroke="currentColor" stroke-width="2"/></svg><i>الاشتراك</i></span>
+</nav>
+<script>
+(function () {
+  var KEY = 'AIzaSyD8ugMGKT2g-Z2tOBvIKHim7R-FwLaU0Xo';
+  var PROJECT = 'ayadati-halan-site';
+  var FS = 'https://firestore.googleapis.com/v1/projects/' + PROJECT + '/databases/(default)/documents';
+  var AUTH = 'https://identitytoolkit.googleapis.com/v1/accounts:';
+  var el = function (id) { return document.getElementById(id); };
+  var state = { idToken: '', uid: '', email: '' };
+
+  var SPECIALTIES = [['general','طب عام'],['family','طب الأسرة'],['internal','باطنة'],['pediatrics','أطفال'],['cardio','قلب'],['derma','جلدية'],['ortho','عظام'],['ophtha','عيون'],['ent','أنف وأذن وحنجرة'],['dental','أسنان'],['neuro','مخ وأعصاب'],['psych','طب نفسي'],['uro','مسالك بولية'],['nephro','كلى'],['gastro','جهاز هضمي وكبد'],['endo','غدد صماء وسكر'],['chest','صدر'],['rheum','روماتيزم'],['vascular','أوعية دموية'],['surgery','جراحة عامة'],['plastic','تجميل'],['onco','أورام'],['hema','دم'],['allergy','حساسية ومناعة'],['other','تخصص آخر']];
+  var GOVS = ['القاهرة','الجيزة','الإسكندرية','الشرقية','الدقهلية','المنوفية','الغربية','كفر الشيخ','البحيرة','دمياط','بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح'];
+
+  var ph1 = document.createElement('option'); ph1.value = ''; ph1.textContent = 'اختر التخصص'; ph1.disabled = true; ph1.selected = true; el('j-specialty').appendChild(ph1);
+  SPECIALTIES.forEach(function (s) { var o = document.createElement('option'); o.value = s[0]; o.textContent = s[1]; el('j-specialty').appendChild(o); });
+  var ph2 = document.createElement('option'); ph2.value = ''; ph2.textContent = 'اختر المحافظة'; ph2.disabled = true; ph2.selected = true; el('j-gov').appendChild(ph2);
+  GOVS.forEach(function (g) { var o = document.createElement('option'); o.value = g; o.textContent = g; el('j-gov').appendChild(o); });
+
+  try {
+    var pending = JSON.parse(sessionStorage.getItem('ayaJoinDraft') || 'null');
+    if (pending && pending.email) {
+      state.draft = pending;
+      document.addEventListener('DOMContentLoaded', function () {
+        el('joinForm').classList.add('hidden');
+        el('j-verify-mail').textContent = pending.email;
+        el('j-verify').classList.remove('hidden');
+      });
+    }
+  } catch (e) {}
+
+  function say(msg, box) { (box || el('j-msg')).textContent = msg || ''; }
+  function phoneNorm(v) {
+    var d = String(v || '').replace(/[^0-9]/g, '');
+    if (d.indexOf('0020') === 0) d = d.slice(4);
+    else if (d.indexOf('20') === 0 && d.length === 12) d = d.slice(2);
+    if (d.charAt(0) === '0') d = d.slice(1);
+    if (!/^1[0125][0-9]{8}$/.test(d)) return '';
+    return '+20' + d;
+  }
+  function pricePiastres(v) {
+    var n = Number(String(v || '').replace(/[^0-9]/g, ''));
+    return n > 0 ? n * 100 : 0;
+  }
+  function post(url, body, token) {
+    return fetch(url, { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, token ? { Authorization: 'Bearer ' + token } : {}), body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, status: r.status, body: j }; }); });
+  }
+
+  el('joinForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    say('');
+    var doctor = el('j-doctor').value.trim();
+    var phone = phoneNorm(el('j-phone').value);
+    var price = pricePiastres(el('j-price').value);
+    var email = el('j-email').value.trim();
+    var pass = el('j-pass').value;
+    var address = el('j-address').value.trim();
+    var center = el('j-center').value.trim();
+    if (doctor.length < 3) { say('اكتب اسم الدكتور.'); return; }
+    if (!phone) { say('رقم الهاتف غير صحيح.'); return; }
+    if (!el('j-specialty').value) { say('اختر التخصص.'); return; }
+    if (!price) { say('اكتب سعر الكشف.'); return; }
+    if (!address) { say('اكتب عنوان العيادة.'); return; }
+    if (!center) { say('اكتب المركز أو المدينة.'); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { say('اكتب بريدًا إلكترونيًا صحيحًا.'); return; }
+    if (pass.length < 6) { say('كلمة المرور قصيرة: ٦ أحرف على الأقل.'); return; }
+
+    el('j-submit').disabled = true;
+    el('j-submit').textContent = 'جارٍ إنشاء الحساب…';
+    state.draft = { doctor: doctor, phone: phone, price: price, email: email, pass: pass, address: address, center: center,
+      maps: el('j-maps').value.trim(), specialtyId: el('j-specialty').value, governorate: el('j-gov').value };
+
+    post(AUTH + 'signUp?key=' + KEY, { email: email, password: pass, returnSecureToken: true })
+      .then(function (r) {
+        if (!r.ok) {
+          var m = (r.body && r.body.error && r.body.error.message) || '';
+          if (m.indexOf('EMAIL_EXISTS') >= 0) throw new Error('هذا البريد مسجل بالفعل. سجّل الدخول به، أو استخدم بريدًا آخر.');
+          if (m.indexOf('WEAK_PASSWORD') >= 0) throw new Error('كلمة المرور قصيرة: ٦ أحرف على الأقل.');
+          if (m.indexOf('INVALID_EMAIL') >= 0) throw new Error('اكتب بريدًا إلكترونيًا صحيحًا.');
+          throw new Error('تعذّر إنشاء الحساب الآن. يُرجى المحاولة بعد قليل.');
+        }
+        state.idToken = r.body.idToken; state.uid = r.body.localId; state.email = email;
+        try { var keep = Object.assign({}, state.draft); delete keep.pass; sessionStorage.setItem('ayaJoinDraft', JSON.stringify(keep)); } catch (e) {}
+        return post(AUTH + 'sendOobCode?key=' + KEY, { requestType: 'VERIFY_EMAIL', idToken: state.idToken });
+      })
+      .then(function () {
+        el('joinForm').classList.add('hidden');
+        el('j-verify-mail').textContent = email;
+        el('j-verify').classList.remove('hidden');
+      })
+      .catch(function (e) { say(e.message); })
+      .then(function () { el('j-submit').disabled = false; el('j-submit').textContent = 'إنشاء الحساب'; });
+  });
+
+  el('j-checked').addEventListener('click', function () {
+    say('', el('j-verify-msg'));
+    el('j-checked').disabled = true;
+    el('j-checked').textContent = 'جارٍ التحقق…';
+    var d = state.draft;
+    if (!d) { try { d = JSON.parse(sessionStorage.getItem('ayaJoinDraft') || 'null'); } catch (e) { d = null; } }
+    if (!d) { say('افتح الصفحة من جديد وأكمل بيانات العيادة.', el('j-verify-msg')); return; }
+    var pw = el('j-pass2').value || d.pass || '';
+    if (pw.length < 6) { say('اكتب كلمة المرور التي اخترتها.', el('j-verify-msg')); return; }
+    post(AUTH + 'signInWithPassword?key=' + KEY, { email: d.email, password: pw, returnSecureToken: true })
+      .then(function (r) {
+        if (!r.ok) throw new Error('تعذّر الدخول. تأكد من البريد وكلمة المرور.');
+        state.idToken = r.body.idToken; state.uid = r.body.localId;
+        return post(AUTH + 'accounts:lookup?key=' + KEY, { idToken: state.idToken });
+      })
+      .then(function (r) {
+        var u = (r.body && r.body.users && r.body.users[0]) || {};
+        if (!u.emailVerified) throw new Error('لم يُؤكَّد البريد بعد. افتح الرسالة واضغط الرابط، ثم حاول مرة أخرى.');
+        return writeClinic(d);
+      })
+      .then(function () {
+        el('j-verify').classList.add('hidden');
+        el('j-review-mail').textContent = d.email;
+        el('j-review').classList.remove('hidden');
+      })
+      .catch(function (e) { say(e.message, el('j-verify-msg')); })
+      .then(function () { el('j-checked').disabled = false; el('j-checked').textContent = 'تحققت من بريدي'; });
+  });
+
+  function writeClinic(d) {
+    var id = 'clinic-' + Math.random().toString(36).slice(2, 12);
+    var now = Date.now();
+    var fields = {
+      id: { stringValue: id },
+      name: { stringValue: 'عيادة د. ' + d.doctor },
+      doctorName: { stringValue: d.doctor },
+      phone: { stringValue: d.phone },
+      specialtyId: { stringValue: d.specialtyId },
+      address: { stringValue: d.address },
+      governorate: { stringValue: d.governorate },
+      center: { stringValue: d.center },
+      status: { stringValue: 'pending' },
+      ownerUid: { stringValue: state.uid },
+      pricePiastres: { integerValue: String(d.price) },
+      slotMinutes: { integerValue: '20' },
+      openFrom: { integerValue: '540' },
+      openTo: { integerValue: '1260' },
+      createdAt: { integerValue: String(now) },
+      updatedAt: { integerValue: String(now) }
+    };
+    if (d.maps) fields.mapsUrl = { stringValue: d.maps };
+    return post(FS + '/clinics?documentId=' + encodeURIComponent(id) + '&key=' + KEY, { fields: fields }, state.idToken)
+      .then(function (r) {
+        if (!r.ok) throw new Error('تعذّر حفظ بيانات العيادة. راجع البيانات وحاول مرة أخرى.');
+        return post(FS + '/users?documentId=' + state.uid + '&key=' + KEY,
+          { fields: { role: { stringValue: 'doctor' }, clinicId: { stringValue: id } } }, state.idToken);
+      });
+  }
+})();
+</script>
+</body>
+</html>
