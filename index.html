@@ -108,6 +108,16 @@ window.PF_ENV=(function(){
 })();
 </script>
 
+
+<style id="aya-mobile-flow">
+/* A phone has one header row and one tab bar. Anything that used to float is put back in flow. */
+@media (max-width:900px){
+  .aya-rail-user{display:none!important}
+  .sidebar-toggle{position:static!important;inset:auto!important;margin:0 6px 0 0!important;box-shadow:none!important;background:#eef3ec!important;color:#123f35!important;border:1px solid #dce3d7!important;flex:0 0 auto}
+  .aya-app-topbar{gap:8px!important;align-items:center!important}
+  .aya-app-top-actions{margin-inline-start:auto!important;gap:6px!important}
+}
+</style>
 </head>
   <body>
 <main class="doctor-marketing" id="marketing-site" dir="rtl" lang="ar">
@@ -1531,6 +1541,12 @@ window.PF_ENV=(function(){
     }
     var inPortal=!!document.querySelector('.aya-app-nav');
     btn.style.display=inPortal?'inline-flex':'none';
+    var bar=document.querySelector('.aya-app-topbar');
+    if(inPortal && bar && window.innerWidth<901){
+      if(btn.parentElement!==bar){ bar.insertBefore(btn, bar.firstChild); }
+    } else if(btn.parentElement!==document.body){
+      document.body.appendChild(btn);
+    }
     if(inPortal && !root.getAttribute('data-sidebar')) apply(read());
   }
   setInterval(tick,900);

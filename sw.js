@@ -6,7 +6,7 @@
    Firestore, Google APIs, the invite endpoint or any other API is ever cached or served
    from a cache: a doctor must never see yesterday's queue because of us. */
 
-const SHELL_CACHE = 'aya-shell-2026-12-31-9';
+const SHELL_CACHE = 'aya-shell-2026-12-31-10';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -84,7 +84,27 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static shell files: serve from cache at once, refresh in the background.
+  // Code must never be a deploy behind: scripts and styles go to the network first, and the
+  // cache is only the floor for a slow or absent connection. Images stay cache-first.
+  const isCode = /^\/assets\/.*\.(js|css)$/i.test(url.pathname);
+  if (isCode) {
+    event.respondWith((async () => {
+      const cache = await caches.open(SHELL_CACHE);
+      try {
+        const fresh = await fetch(new Request(request, { cache: 'no-store' }));
+        if (fresh && fresh.ok) {
+          cache.put(request, fresh.clone()).catch(() => {});
+          return fresh;
+        }
+        throw new Error('bad response');
+      } catch (e) {
+        return (await cache.match(request)) || Response.error();
+      }
+    })());
+    return;
+  }
+
+  // Other shell files: serve from cache at once, refresh in the background.
   event.respondWith((async () => {
     const cache = await caches.open(SHELL_CACHE);
     const hit = await cache.match(request);
