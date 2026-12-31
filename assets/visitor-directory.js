@@ -125,7 +125,6 @@
       + starsHtml(r.id)
       + '<div class="directory-actions">'
       + '<a class="clinic-button primary" href="book.html?clinic=' + encodeURIComponent(r.id) + '">احجز مع الطبيب</a>'
-      + '<a class="clinic-button" href="#/directory/' + encodeURIComponent(r.id) + '">الملف</a>'
       + '</div>'
       + '</article>';
   }
