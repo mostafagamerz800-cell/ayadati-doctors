@@ -1457,3 +1457,12 @@ the fade; the signed-in detector was flipping true repeatedly on the directory a
 - Weight that buys nothing for an Arabic visitor: `assets/aya-inline-...js` (36 KB, on every app page) is largely the Arabic-English language layer; `assets/app-843141bbe0.css` is 112 KB; `assets/tajawal.css` 58 KB for one font family, possibly a second copy of a face the app CSS already carries.
 - Scripts: `/workspace/shot/vitals-pages.mjs` (multi-page) and `walks/measure-directory.mjs` (single page), both run from /workspace/shot with `KBPS=9`.
 - Not yet done: a coverage pass (loaded vs actually used), the app boot guard redirect question, and everything else - the audit list owns the order.
+
+## 2026-12-31 15:57 - coverage pass: what loads and is never used
+
+- JS executed vs shipped on the directory page: app bundle 71.7% (3.87 MB -> 2.77 MB), aya-inline 78.6%, boot-guard 54.7%, visit-rating 71.2%, clinic-verified 75.5%, book-no-account 77%, clinic-billing-defaults 81.5%, ux-fixes 93.7%, visitor-directory 94.6%. (Bytes after decompression.)
+- English is unreachable and still shipped: `aya-inline-...js` carries 473 Arabic->English pairs (~27 KB of a 126 KB file) plus a whole-body text-node translator and a MutationObserver. `#pf-lang-toggle` exists 0 times in index.html and 0 times in the app bundle - only the code that looks for it ships.
+- App stylesheet: 341,776 bytes of rule text (112 KB on the wire); the rules that matched on the directory page total 34,404 bytes (~10%). Chrome reported 0 unused bytes, so treat this as "matched", not an exact unused total.
+- Fonts: Tajawal registered twice per weight for 400/500/700 = 6 faces for one family on one page.
+- Images: `img-2a7c3b9df4.png` (twice) and `img-18929af6f8.png` (320x364) are downloaded and never displayed; a large base64 PNG is inlined in the CSS.
+- Script: `/workspace/shot/coverage-pass.mjs`.
