@@ -315,7 +315,7 @@ window.__ayaAppUser = async function () {
     var u = auth.currentUser;
     if (!u) return null;
     await u.reload();
-    return { uid: u.uid, email: u.email, verified: !!u.emailVerified, token: await u.getIdToken() };
+    return { uid: u.uid, email: u.email, verified: !!u.emailVerified, token: await u.getIdToken(true) };
   } catch (e) { return null; }
 };
 window.__ayaAppSignIn = async function (email, password) {
