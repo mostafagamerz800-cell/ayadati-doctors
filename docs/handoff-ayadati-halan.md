@@ -1369,3 +1369,14 @@ the fade; the signed-in detector was flipping true repeatedly on the directory a
 - NOT IN FORCE: an anonymous session (the same kind book.html uses) gets 403 on a valid create, and also on an invalid one. Anonymous bookings still succeed, so auth is fine; the published ruleset is not the one being served. Next run starts here: find which release the project serves, get this rule live, retest the create, then open the link from a signed-out browser.
 - Cleanup policy for the sync job: delete a ticket when the booking is cancelled, done or no-show, and delete any ticket older than 30 days. The job itself (Apps Script in the doctor's Google account, next to checkBookings) is not written yet.
 - Test data: QA clinic `clinic-yrt8l4qcuc`, «مريض تجربة» / 01000000000, turn 2 (15:20) and turn 3. Live clinic untouched.
+
+## 2026-12-31 15:20 - publicBookings rule live, tracking link proven
+
+- The rules publish problem was not the project, the database or the release: the console only shows Publish when it sees a pending change, and the first two clicks landed with none pending. Make a real keystroke in the editor (click the content, key `end`, type a space) so the Publish button appears, then click it.
+- The 403 was the rule itself: `request.resource.data.keys().hasOnly([...])` plus `request.auth != null` refused a correct write. The rule now in force is:
+  `match /publicBookings/{token} { allow get: if true; allow list: if false; allow create: if request.resource.data.turn is int && status/bookingId/clinicId are strings; allow update, delete: if isAdmin(); }`
+- Verified with a credential-free REST probe: create 200, read by exact token 200, list 403, unknown token 404. `track.html?t=<hex>` renders turn, status, doctor, time, clinic, address, masked phone, directions.
+- `track.html` strips any character that is not hex from the token, so every token must be 32 lowercase hex characters - keep that when the sync job or anything else mints one.
+- TO DO FIRST next run: delete the probe documents left on the live project - `publicBookings/probe123abc`, `publicBookings/probe2`, `publicBookings/abc123def456abc123def456abc12345`, `publicProbe/p1`. Client deletes need admin, so use the console data browser.
+- TO DO after that: Apps Script sync (copy turn/status into the ticket every few minutes; delete on cancel, done or no-show; delete anything older than 30 days), then a real booking end to end to see the link on the done screen.
+- GitHub Actions is dropped at the user's request; the workflow file stays in the other repo untouched and unpushed.
