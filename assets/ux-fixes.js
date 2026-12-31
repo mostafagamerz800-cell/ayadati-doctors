@@ -44,9 +44,58 @@
     }
   }, true);
 
+
+  /* The app's home for a visitor used to be a logo and the feedback card — nothing to do there,
+     and it reads as a screen that never finished loading. A visitor goes to the doctors
+     directory instead, and the feedback card is taken off that empty screen. */
+  function signedIn() {
+    if (document.querySelector('.aya-rail-signout, #app-sheet .app-sheet-signout')) return true;
+    var t = document.body ? (document.body.innerText || '') : '';
+    return /تسجيل الخروج/.test(t);
+  }
+
+  function homeIsEmpty() {
+    var root = document.getElementById('root');
+    if (!root) return false;
+    var t = (root.innerText || '').replace(/\s+/g, '');
+    return t.length < 120;
+  }
+
+  function routeVisitorHome() {
+    var h = location.hash || '';
+    if (h !== '' && h !== '#' && h !== '#/') return;
+    if (signedIn()) return;
+    setTimeout(function () {
+      if (signedIn()) return;
+      if (location.hash !== '' && location.hash !== '#' && location.hash !== '#/') return;
+      location.hash = '#/directory';
+    }, 700);
+  }
+
+  function dropEmptyFeedback() {
+    if (location.hash !== '' && location.hash !== '#' && location.hash !== '#/') return;
+    if (!homeIsEmpty()) return;
+    var all = document.querySelectorAll('div,section,form');
+    for (var i = 0; i < all.length; i++) {
+      var e = all[i];
+      var t = (e.innerText || '').replace(/\s+/g, ' ');
+      if (t.indexOf('آراء العملاء') !== -1 && t.length < 260 && e.children.length <= 3 && e.parentNode) {
+        e.parentNode.removeChild(e);
+      }
+    }
+  }
+
+  function watchHome() {
+    routeVisitorHome();
+    dropEmptyFeedback();
+  }
+
   function boot() {
     dropLanguageSwitch();
+    window.addEventListener('hashchange', function () { setTimeout(watchHome, 400); });
+    setTimeout(watchHome, 800);
     setInterval(dropLanguageSwitch, 2500);
+    setInterval(watchHome, 1500);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
