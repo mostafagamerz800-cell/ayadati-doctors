@@ -83,10 +83,17 @@
     }
   }, true);
 
+  var seen = 0;
+
   function tick() {
     var ids = idsFrom(location.hash);
-    if (!ids) { pending = 0; return; }
-    if (!wallOnScreen()) { pending = 0; return; }
+    if (!ids) { pending = 0; seen = 0; return; }
+    if (!wallOnScreen()) { pending = 0; seen = 0; return; }
+    // The app shows the sign-in line while it is still working out who is looking, then swaps in
+    // the times for a signed-in patient. Only act once the ask has stayed on screen for a moment,
+    // so a patient on a slow connection is never interrupted mid-load.
+    seen++;
+    if (seen < 3) return;
     if (pending && Date.now() - pending < 8000) {
       pending = 0;
       go(ids);
@@ -95,36 +102,7 @@
     button(ids);
   }
 
-
-  function hasSession() {
-    return new Promise(function (res) {
-      try {
-        var rq = indexedDB.open('firebaseLocalStorageDb');
-        rq.onerror = function () { res(false); };
-        rq.onsuccess = function () {
-          try {
-            var g = rq.result.transaction('firebaseLocalStorage', 'readonly')
-              .objectStore('firebaseLocalStorage').getAll();
-            g.onsuccess = function () {
-              var rows = g.result || [];
-              for (var i = 0; i < rows.length; i++) {
-                var v = rows[i] && rows[i].value;
-                if (v && v.stsTokenManager && v.stsTokenManager.accessToken) { res(true); return; }
-              }
-              res(false);
-            };
-            g.onerror = function () { res(false); };
-          } catch (e) { res(false); }
-        };
-      } catch (e) { res(false); }
-    });
-  }
-
-  hasSession().then(function (yes) {
-    // A signed-in patient keeps the app's own path, untouched.
-    if (yes) return;
-    setInterval(tick, 700);
-    setTimeout(tick, 300);
-    window.addEventListener('hashchange', function () { setTimeout(tick, 250); });
-  });
+  setInterval(tick, 700);
+  setTimeout(tick, 400);
+  window.addEventListener('hashchange', function () { seen = 0; setTimeout(tick, 300); });
 })();
