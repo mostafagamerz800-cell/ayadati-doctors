@@ -1281,3 +1281,13 @@ On his instruction, the rest of the test data came out of `clinic-f84r64g0eq`, a
 Read back after the change: the clinic document's subcollection list shows content, doctors, members, meta and patients only — `bookings` and `slots` no longer appear, which in Firestore means both collections are empty. The patient card `patients/twDRZw7wRWYwQljQ5aG1yt4Icou1` still appears in the list but opening it reports «This document does not exist», so it is a stale list entry, not a document.
 
 Untouched on purpose, and worth a decision later: the clinic's own document still carries the address «اسوان» and the bio «راجل جدع ومية مية» from the original setup.
+
+## 2026-12-31 11:18 — the visit rating, as a panel rather than a page
+
+He described it: it arrives as a notification, the patient taps it, and a small panel opens from the top with the stars, an optional comment and done — like the confirmation dialog before logout. Built that way, preview only: `preview/rating-panel.html` (`?state=open` for the empty state, `?state=filled` for four stars and a note).
+
+The panel: white card from the top with rounded bottom corners and a shadow, Tajawal, title «إزاي كانت زيارتك؟», the doctor's name and «اليوم», a close ×, five stars that name the choice (ضعيف / مقبول / كويس / حلو / ممتاز), an optional note box, and one «تم» button that stays disabled until a star is picked. «تم» shows «شكرًا، وصلنا تقييمك» for a moment and closes. The × closes without saving.
+
+Planned trigger, not wired yet: read the patient's own booking, show the panel once its status becomes `done` (تم الكشف, set by doctor or reception), once per booking. The write goes to `clinics/{clinic}/ratings/{bookingId}` with `stars`, `note`, `at` — the collection the clinic page already reads and the rules already make public for reading — so a review appears on the clinic page immediately. It hangs off the booking, so the no-account patient gets it too.
+
+Screenshots: `/downloads/rating-panel-open-390.png`, `/downloads/rating-panel-filled-390.png`.
