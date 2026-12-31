@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عيادتي حالًا | نظام حجز وإدارة العيادات للأطباء في مصر</title>
+<meta name="description" content="عيادتي حالًا للأطباء وأصحاب العيادات في مصر: حجوزات إلكترونية، وطابور واضح، ودور كل مريض. من الحجز للكشف.">
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/img-2a7c3b9df4.png">
+<link rel="stylesheet" href="/assets/app-843141bbe0.css">
+<styles.length;i++)if(styles[i].getAttribute('data-ready')!=='true')return;
+          if(!mounted||!isApp())return;
+          cancel();finished=true;
+          var shell=el('clinic-boot'),root=el('root');if(shell)shell.hidden=true;if(root)root.hidden=false;
+        }
+        function switchSurface(){
+          if(marketing)document.documentElement.dataset.ayadatiApp=isApp()?'on':'off';
+          if(!isApp()){cancel();return}
+          if(mounted){show();return}
+          if(timer===null)timer=setTimeout(function(){timer=null;delayed(false)},12000);
+        }
+        window.__clinicBoot={
+          appReady:function(){mounted=true;show()},
+          styleReady:function(link){link.media='all';link.setAttribute('data-ready','true');show()},
+          fail:function(){cancel();finished=false;mounted=false;delayed(true)}
+        };
+        switchSurface();
+        if(marketing)window.addEventListener('hashchange',switchSurface);
+        window.addEventListener('error',function(event){if(isApp()&&!finished&&event.target===window)window.__clinicBoot.fail()});
+      })();
+    </script>
+    <script src="/assets/aya-inline-50e6fa4a61.js" defer></script>
+<script src="/assets/boot-guard.js?v=3" defer></script>
+<script src="/assets/ux-fixes.js?v=2" defer></script>
+<script src="/assets/visitor-directory.js?v=7" defer></script>
+<script type="module" crossorigin src="/assets/app-33c57e374b.js?v=7"></script>
+    
+
+
+<style id="aya-mobile-flow">
+/* A phone has one header row and one tab bar. Anything that used to float is put back in flow. */
+@media (max-width:900px){
+  .aya-rail-user{display:none!important}
+  .sidebar-toggle{position:static!important;inset:auto!important;margin:0 6px 0 0!important;box-shadow:none!important;background:#eef3ec!important;color:#123f35!important;border:1px solid #dce3d7!important;flex:0 0 auto}
+  .aya-app-topbar{gap:8px!important;align-items:center!important}
+  .aya-app-top-actions{margin-inline-start:auto!important;gap:6px!important}
+  /* the tab bar is fixed: the page under it keeps its last card clear of it */
+  #root{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+}
+</style>
+<style>
+#aya-boot-static{position:fixed;inset:0;z-index:9998;background:#f3f2ea;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Tajawal,system-ui,-apple-system,sans-serif;color:#16322c}
+#aya-boot-static[hidden]{display:none}
+#aya-boot-static .aya-boot-card{max-width:340px;text-align:center}
+#aya-boot-static .aya-boot-name{font-size:1.25rem;font-weight:800;color:#103931;margin:0 0 6px}
+#aya-boot-static .aya-boot-line{font-size:.95rem;color:#5b6b66;margin:0;line-height:1.7}
+#aya-boot-static .aya-boot-bar{margin-top:16px;height:4px;border-radius:99px;background:#e2e7e0;overflow:hidden}
+#aya-boot-static .aya-boot-bar i{display:block;height:100%;width:35%;background:#103931;border-radius:99px;animation:ayaBootSlide 1.1s ease-in-out infinite alternate}
+@keyframes ayaBootSlide{from{transform:translateX(0)}to{transform:translateX(180%)}}
+#aya-boot-static .aya-boot-retry{display:none;margin-top:18px;border:0;border-radius:14px;background:#103931;color:#fff;padding:12px 26px;font:inherit;font-weight:800;cursor:pointer}
+#aya-boot-static.aya-slow .aya-boot-retry{display:inline-block}
+#aya-boot-static.aya-slow .aya-boot-line{color:#8a5a00}
+</style>
+<style>
+html,body{margin:0;background:#f5f7f2;font-family:Tajawal,system-ui,-apple-system,sans-serif}
+.doctors-back{display:inline-flex;align-items:center;gap:8px;margin:14px 5% 0;color:#173c34;text-decoration:none;font-weight:700}
+.doctors-back:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<a class="doctors-back" href="/">← دليل الأطباء</a>
+<main class="doctor-marketing" id="marketing-site" dir="rtl" lang="ar">
+  <div class="marketing-shell">
+    <header class="marketing-brand">
+      <img src="/assets/img-2a7c3b9df4.png" alt="" width="42" height="42" />
+      <span>عيادتي حالًا<small>للأطباء وأصحاب العيادات في مصر</small></span>
+    </header>
+    <section class="marketing-hero" aria-labelledby="marketing-title">
+      <div class="marketing-hero-copy">
+        <p class="marketing-kicker">من الحجز إلى الكشف</p>
+        <h1 id="marketing-title">نظّم مواعيد عيادتك <strong>ودور كل مريض.</strong></h1>
+        <p class="marketing-intro">يحجز المريض إلكترونيًا ويعرف رقم دوره. يسجّل الاستقبال وصوله، وتتابع أنت تحديث الطابور من شاشة العيادة.</p>
+        <a class="marketing-cta" id="marketing-enter" href="/#/">افتح التطبيق <span aria-hidden="true">←</span></a>
+        <noscript><p>يتطلب فتح التطبيق تشغيل JavaScript.</p></noscript>
+      </div>
+      <div class="marketing-flow" aria-hidden="true">
+        <div class="marketing-flow-head"><span class="marketing-flow-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l2-5 4 10 2-5h7"/><path d="M20 5c-2-2-6-2-8 1C10 3 6 3 4 5"/></svg></span><b>شاشة العيادة</b><span class="flow-chip"><i></i>مباشر</span></div>
+        <div class="hero-now"><span>الدور الحالي</span><b>١٢</b></div>
+        <div class="hero-meta"><span>في الكشف: ١</span><span>في الانتظار: ٢</span></div>
+        <div class="hero-next">الدور التالي: ١٣</div>
+      </div>
+    </section>
+
+    <section class="marketing-identity" aria-labelledby="identity-name" data-reveal>
+      <div class="identity-lock">
+        <img src="/assets/img-2a7c3b9df4.png" alt="" width="54" height="54" />
+        <div class="identity-words">
+          <p class="identity-name" id="identity-name">عيادتي حالًا</p>
+          <p class="identity-latin" lang="en" dir="ltr">AYADATI HALAN</p>
+        </div>
+      </div>
+      <p class="identity-tagline">حجز منظّم، وطابور واضح.</p>
+      <ul class="identity-pillars">
+        <li><b>وضوح</b><span>الطابور أمامك مباشرة، لا على الورق.</span></li>
+        <li><b>بساطة</b><span>يسجّل الاستقبال الوصول، وينادي الطبيب الرقم.</span></li>
+        <li><b>صراحة</b><span>ما يظهر في هذه الصفحة هو ما في التطبيق.</span></li>
+      </ul>
+    </section>
+
+    <section class="marketing-motion" aria-labelledby="motion-title">
+      <div class="motion-copy" data-reveal>
+        <p class="marketing-kicker">الطابور خطوة بخطوة</p>
+        <h2 id="motion-title">شاهد الطابور يتحرك</h2>
+        <p class="motion-lead">ثلاث خطوات تُحدّث الشاشة نفسها: يحجز المريض، ويسجّل الاستقبال وصوله، وينادي الطبيب الرقم.</p>
+        <ol class="motion-steps">
+          <li data-step="1"><span class="step-num">١</span><div><b>المريض يحجز</b><p>يُقفل الموعد باسمه، ولا يظهر لغيره.</p></div></li>
+          <li data-step="2"><span class="step-num">٢</span><div><b>الاستقبال يسجّل الوصول</b><p>يدخل المريض الطابور برقمه، ويظهر الانتظار للعيادة كاملة.</p></div></li>
+          <li data-step="3"><span class="step-num">٣</span><div><b>الطبيب ينادي الدور</b><p>يتقدّم الرقم، ويصبح التالي جاهزًا.</p></div></li>
+        </ol>
+      </div>
+      <div class="motion-demo" aria-hidden="true" data-demo>
+        <div class="demo-top"><b>طابور العيادة</b><span class="demo-chip"><i></i>مثال توضيحي</span></div>
+        <ul class="demo-list">
+          <li class="demo-row" data-state="served"><span class="demo-num">١٢</span><b>مريم س.</b><span class="demo-state"><span>محجوز</span><span>تم الوصول</span><span>في الكشف</span></span></li>
+          <li class="demo-row" data-state="arrived"><span class="demo-num">١٣</span><b>أحمد ع.</b><span class="demo-state"><span>محجوز</span><span>تم الوصول</span><span>في الكشف</span></span></li>
+          <li class="demo-row" data-state="booked"><span class="demo-num">١٤</span><b>سارة م.</b><span class="demo-state"><span>محجوز</span><span>تم الوصول</span><span>في الكشف</span></span></li>
+        </ul>
+        <div class="demo-foot"><span class="demo-foot-text">نادى الطبيب ١٢. الدور التالي: ١٣.</span></div>
+      </div>
+    </section>
+
+    <section class="marketing-points" aria-labelledby="marketing-points-title">
+      <h2 id="marketing-points-title">ما الذي تستطيع فعله؟</h2>
+      <div class="marketing-grid">
+        <article data-reveal><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-12 6 2 2 4-4"/></svg><div><h3>حجز إلكتروني</h3><p>يختار المريض من مواعيدك المتاحة، ولا يظهر الموعد المحجوز لغيره.</p></div></article>
+        <article data-reveal><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8 10h8m-8 4h6m-6 4h4"/></svg><div><h3>شاشة للاستقبال وطابور مباشر</h3><p>تضيف فريق الاستقبال إلى عيادتك، ويدخل كل موظف بحسابه. يُحدَّث الوصول والدور في الطابور نفسه.</p></div></article>
+        <article data-reveal><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><h3>الإلغاء وعدم الحضور</h3><p>يُتاح الموعد إذا أُلغي، أو أكّد الاستقبال الوصول، أو انقضى وقته. ويُسجَّل عدم الحضور بشكل منفصل.</p></div></article>
+        <article data-reveal><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V9h6v12m2 0V3h6v18M7 13h2m-2 4h2m6-10h2m-2 4h2m-2 4h2"/></svg><div><h3>أكثر من عيادة من حساب واحد</h3><p>تنتقل بين فروعك دون تسجيل خروج ودخول. لكل فرع طابوره واستقباله، وتظهر الإجماليات معًا.</p></div></article>
+      </div>
+    </section>
+
+    <section class="marketing-directory" aria-labelledby="directory-title" data-reveal>
+      <div class="directory-copy">
+        <p class="directory-eyebrow">بعد التوثيق</p>
+        <h2 id="directory-title">تظهر عيادتك في دليل المرضى</h2>
+        <p>سجّل عيادتك، ووثّقها برقم القيد في النقابة وصورة الكارنيه، وبعد الموافقة تظهر في دليل الأطباء. يفتح المريض الدليل دون حساب، ويبحث بالاسم أو التخصص أو المنطقة، ويطّلع على التخصص والعنوان والمواعيد، ويحجز من البطاقة نفسها.</p>
+        <p class="directory-note">ليس وعدًا بالمرضى. الوعد أن تظهر عيادتك في الدليل، والدليل ما زال في بدايته.</p>
+      </div>
+      <div class="directory-preview" aria-hidden="true">
+        <div class="dir-frame">
+          <div class="dir-frame-head"><span>دليل الأطباء</span><span class="dir-frame-chip">اعثر على طبيبك</span></div>
+          <div class="dir-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg><span>اسم الطبيب أو المنطقة</span></div>
+          <article class="dir-card">
+            <div class="dir-card-top"><span class="dir-avatar">أ</span><div><span class="dir-spec">باطنة</span><b>د. أحمد سامي</b><small>عيادة النور</small></div></div>
+            <div class="dir-facts">
+              <p class="dir-rating">لا يوجد تقييم بعد</p>
+              <p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.4-7-11a7 7 0 1 1 14 0c0 5.6-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>المهندسين، الجيزة</span></p>
+              <p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><span class="ltr" dir="ltr">٩:٠٠ - ٥:٠٠</span> · الكشف ٢٠ دقيقة</span></p>
+            </div>
+            <div class="dir-cta"><span>احجز مع الطبيب</span><span aria-hidden="true">←</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="marketing-trust" aria-labelledby="trust-title">
+      <div class="trust-head" data-reveal>
+        <p class="marketing-kicker">قبل التسجيل</p>
+        <h2 id="trust-title">لماذا تثق بنا</h2>
+        <p class="trust-lead">نحن منتج صغير عربي في بدايته. وبدلًا من أرقام، نوضّح ما يحدث بدقة.</p>
+      </div>
+      <div class="trust-grid">
+        <article data-reveal><span class="trust-mark"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span><h3>من يطّلع على بيانات المريض</h3><p>يظهر الموعد للعيادة التي حُجز فيها فقط. يدخل كل موظف استقبال بحسابه، ويُسجَّل كل وصول أو كشف في سجل الزيارة باسم من نفّذه.</p></article>
+        <article data-reveal><span class="trust-mark"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span><h3>بيانات عيادتك تبقى في عيادتك</h3><p>المواعيد والطابور وسجل الزيارة ملك لك ولفريقك، ولا تظهر لعيادة أخرى.</p></article>
+        <article data-reveal><span class="trust-mark"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6a2 2 0 0 1 2-2h9l5 5v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M14 4v6h6M8 15h8m-8-4h3"/></svg></span><h3>نسخة مبكرة، ونعمل معك مباشرة</h3><p>نحن في بداية الطريق ونعمل مع أوائل العيادات بشكل مباشر. يُنفَّذ ما يُطلب، وتصلنا الملاحظات دون وسطاء.</p></article>
+        <article data-reveal><span class="trust-mark"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l2-5 4 10 2-5h7"/></svg></span><h3>مصري وعربي من البداية</h3><p>الواجهة والنصوص بالعربية، ومبنية لعيادات في مصر: مواعيد، واستقبال، وطابور.</p></article>
+      </div>
+    </section>
+
+    <section class="marketing-faq" aria-labelledby="faq-title" data-reveal><h2 id="faq-title">أسئلة الأطباء</h2><p class="faq-lead">أسئلة تُطرح قبل التجربة، وإجاباتها مأخوذة مما ينفّذه التطبيق فعلًا.</p><div class="faq-grid"><article><h3>كيف أبدأ؟</h3><p>افتح التطبيق وأنشئ حسابًا، ثم أدخل بيانات العيادة والتخصص والعنوان. بعد ذلك حدّد مواعيد العمل، ويحجز المرضى من المواعيد المتاحة.</p></article><article><h3>هل يوجد عقد أو التزام؟</h3><p>لا يوجد عقد ولا التزام، ولا يُخصم أي مبلغ من بطاقتك. الاشتراك والعمولة يتفق عليهما معك قبل التشغيل، وتظهر تفاصيلهما داخل حساب عيادتك.</p></article><article><h3>كيف يحجز المريض؟</h3><p>يفتح المريض دليل الأطباء دون حساب، ويبحث بالاسم أو التخصص أو المنطقة، ثم يفتح بطاقة العيادة ويختار من المواعيد المتاحة. عند الحجز يُنشئ حسابًا مبسطًا، وبعدها يظهر الموعد عند الاستقبال وفي الطابور.</p></article><article><h3>إذا ألغى المريض الحجز، يعود الموعد متاحًا؟</h3><p>نعم. يُحرَّر الموعد ويعود إلى المواعيد المتاحة، ويمكن لشخص آخر حجزه.</p></article><article><h3>وإذا لم يحضر المريض؟</h3><p>يسجّل الاستقبال عدم الحضور بسبب مكتوب، وتُسجَّل الحالة منفصلة عن الإلغاء. انقضاء وقت الموعد وحده لا يُعدّ عدم حضور.</p></article><article><h3>هل لفريق الاستقبال حسابات مستقلة؟</h3><p>نعم. يضيف صاحب العيادة موظفي الاستقبال، ويدخل كل منهم بحسابه، ويُسجَّل كل وصول أو كشف في سجل الزيارة باسمه.</p></article><article><h3>هل يمكنني إدارة أكثر من فرع من الحساب نفسه؟</h3><p>نعم. تنتقل بين الفروع دون تسجيل خروج ودخول. لكل فرع طابوره واستقباله، وتظهر الإجماليات معًا.</p></article><article><h3>هل تظهر بيانات المرضى لعيادة أخرى؟</h3><p>لا. يظهر الموعد للعيادة التي حُجز فيها فقط، ولا يظهر لعيادة أخرى.</p></article><article><h3>هل أحتاج إلى إنترنت في العيادة؟ وماذا يحدث عند انقطاعه؟</h3><p>نعم، يعمل التطبيق من المتصفح ويحتاج اتصالًا بالإنترنت. عند الانقطاع تتوقف الشاشات عن التحديث ويتوقف الحجز، ويعود تلقائيًا عند عودة الاتصال. لا توجد نسخة تعمل دون إنترنت.</p></article><article><h3>هل أحتاج إلى تحميل تطبيق؟</h3><p>لا. يعمل من المتصفح على الهاتف والحاسب.</p></article></div></section>
+
+    <footer class="marketing-footer"><b>عيادتي حالًا</b></footer>
+  </div>
+</main>
+<script>
+/* The one button this page exists for: open the app. */
+document.querySelectorAll('#marketing-enter, .marketing-cta').forEach(function (a) {
+  a.setAttribute('href', '/#/');
+});
+</script>
+</body>
+</html>
