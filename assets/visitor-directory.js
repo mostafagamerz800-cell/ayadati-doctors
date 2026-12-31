@@ -113,6 +113,7 @@
       +     '<button type="button" data-spec="pediatrics" aria-pressed="false">أطفال</button>'
       +     '<button type="button" data-spec="dermatology" aria-pressed="false">جلدية</button>'
       +     '<button type="button" data-spec="dentistry" aria-pressed="false">أسنان</button>'
+      +     '<button type="button" data-open="1" aria-pressed="false">مفتوح الآن</button>'
       +   '</div></div>'
       +   '<p class="directory-count" id="vd-count"></p>'
       +   '<div class="aya-doctor-grid" id="vd-list"><p class="directory-empty">بنجيب الأطباء…</p></div>'
@@ -130,18 +131,27 @@
       b.addEventListener('click', function () {
         panel.querySelectorAll('.vd-chips button').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
         b.setAttribute('aria-pressed', 'true');
-        var spec = b.getAttribute('data-spec');
-        var q = panel.querySelector('#vd-q');
-        q.value = '';
-        rowsFilter(spec);
+        panel.querySelector('#vd-q').value = '';
+        rowsFilter(b.getAttribute('data-spec') || '', b.getAttribute('data-open') === '1');
       });
     });
   }
 
-  var specFilter = '';
-  function rowsFilter(spec) {
-    specFilter = spec;
-    var list = spec ? rows.filter(function (r) { return r.specialtyId === spec; }) : rows;
+  var specFilter = '', openOnly = false;
+  function isOpenNow(r) {
+    if (!r.openFrom || !r.openTo) return true;
+    var now = new Date();
+    var mins = now.getHours() * 60 + now.getMinutes();
+    function toMin(t) { var p = String(t).split(':'); return Number(p[0]) * 60 + Number(p[1] || 0); }
+    return mins >= toMin(r.openFrom) && mins <= toMin(r.openTo);
+  }
+  function rowsFilter(spec, open) {
+    specFilter = spec; openOnly = !!open;
+    var list = rows.filter(function (r) {
+      if (spec && r.specialtyId !== spec) return false;
+      if (openOnly && !isOpenNow(r)) return false;
+      return true;
+    });
     var box = panel.querySelector('#vd-list');
     box.innerHTML = list.length ? list.map(cardHtml).join('') : '<p class="directory-empty">مفيش أطباء في التخصص ده لسه.</p>';
     var count = panel.querySelector('#vd-count');
@@ -173,7 +183,7 @@
           openFrom: val(f.openFrom), openTo: val(f.openTo)
         };
       }).filter(function (r) { return r.name; });
-      if (panel) { if (specFilter) rowsFilter(specFilter); else render(panel.querySelector('#vd-q').value); }
+      if (panel) { if (specFilter || openOnly) rowsFilter(specFilter, openOnly); else render(panel.querySelector('#vd-q').value); }
     }).catch(function () {
       loaded = false;
       if (panel) panel.querySelector('#vd-list').innerHTML = '<p class="directory-empty">تعذّر تحميل الدليل. جرّب تحديث الصفحة.</p>';
