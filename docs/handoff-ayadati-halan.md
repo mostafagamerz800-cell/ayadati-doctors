@@ -1253,3 +1253,18 @@ Verified on live as a visitor: directory → «احجز مع الطبيب» → 
 **Left on the live project by that verification: a real booking «تجربة الموقع», phone 01000000000, 2027-01-06 16:40, turn 3.** It could not be cancelled: an anonymous visitor is refused when it reads or updates its own booking, and the console deep link to the booking document did not resolve. Remove it from the doctor's queue, or delete `clinics/clinic-f84r64g0eq/bookings/<id>` in the console, and set `clinics/clinic-f84r64g0eq/meta/turnCounter.next` back to 3 so his next booking takes 3 again.
 
 Not verified: the signed-in patient path after this change. The guard suppresses the new flow whenever a Firebase session exists (checked in a profile that had one), but no patient account was walked through the old path afterwards.
+
+## 2026-12-31 02:32 — the test booking removed from the live project
+
+Deleted through the Firebase console (which bypasses the rules; the patient side cannot cancel an anonymous booking):
+- `clinics/clinic-f84r64g0eq/bookings/bmyatbnss4y1v11622g0h` — the «تجربة الموقع» booking, 2027-01-06 16:40, turn 3. The path now reads as not found.
+- `clinics/clinic-f84r64g0eq/slots/f84r64g0eqVSz3bNirgAYEnt7fr1__2027-01-06T16:40` — its slot lock. Confirmed by the public booking page: 16:40 on ٦ يناير is a normal tappable slot again, where it read «taken» before the deletion.
+- `alerts/bmyatbnss4y1v11622g0h` — its alert row.
+
+`clinics/clinic-f84r64g0eq/meta/turnCounter` was `next: 4` and now reads `next: 3`, so his next real booking takes turn 3. Its `lastBookingId` still points at the deleted booking; the console's inline field editor would not take the change, and that field is only read when reception confirms, so it does not affect the turn.
+
+Left in place on purpose: `clinics/clinic-f84r64g0eq/patients/twDRZw7wRWYwQljQ5aG1yt4Icou1`, the patient card for the test phone 01000000000. It predates this booking (created by the 30 December test) and could not be opened in the console to confirm its contents, so it was not deleted.
+
+What the clinic's queue holds now: no booking today, no waiting patient; the only booking record is the older cancelled «تجربة معاينة» (2027-01-01 09:00, turn 2).
+
+Console navigation notes for next time, learned the hard way: a deep link of the form `.../data/~2Fclinics~2F<clinic>~2F<sub>~2F<doc>` does open the document; a subcollection opens by clicking its label in the middle column, not by its URL. Deleting is the document's own `actions for <id>` button → «Delete document» → «Start delete». The inline field editor accepts a value set through the native `HTMLInputElement` setter plus an `input` event, then «Update».
