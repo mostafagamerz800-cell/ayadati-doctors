@@ -105,16 +105,25 @@
       +     '<span class="directory-eyebrow">دليل الأطباء</span>'
       +     '<h1>اعثر على طبيبك</h1>'
       +     '<p>اختار التخصص أو اكتب اسم الطبيب أو المنطقة، واحجز في نفس الصفحة.</p>'
-      +     '<label class="vd-search"><input id="vd-q" type="search" placeholder="اسم الطبيب أو المنطقة" aria-label="ابحث عن طبيب"><span class="vd-search-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span></label>'
+      +     '<div class="vd-hero-controls">'
+      +       '<label class="vd-search"><input id="vd-q" type="search" placeholder="اسم الطبيب أو المنطقة" aria-label="ابحث عن طبيب"><span class="vd-search-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span></label>'
+      +       '<div class="vd-select-wrap"><select id="vd-spec" aria-label="التخصص">'
+      +         '<option value="">كل التخصصات</option>'
+      +         '<option value="internal-medicine">باطنة</option>'
+      +         '<option value="pediatrics">أطفال</option>'
+      +         '<option value="dermatology">جلدية</option>'
+      +         '<option value="dentistry">أسنان</option>'
+      +         '<option value="allergy-immunology">حساسية ومناعة</option>'
+      +         '<option value="cardiology">قلب</option>'
+      +         '<option value="orthopedics">عظام</option>'
+      +         '<option value="ophthalmology">رمد</option>'
+      +         '<option value="ent">أنف وأذن</option>'
+      +         '<option value="gynecology">نساء وتوليد</option>'
+      +         '<option value="other">تخصص آخر</option>'
+      +       '</select></div>'
+      +     '</div>'
+      +     '<button type="button" class="vd-open-chip" id="vd-open" aria-pressed="false">مفتوح الآن</button>'
       +   '</section>'
-      +   '<div class="directory-controls"><div class="directory-filter vd-chips" role="group" aria-label="تصفية">'
-      +     '<button type="button" data-spec="" aria-pressed="true">كل التخصصات</button>'
-      +     '<button type="button" data-spec="internal-medicine" aria-pressed="false">باطنة</button>'
-      +     '<button type="button" data-spec="pediatrics" aria-pressed="false">أطفال</button>'
-      +     '<button type="button" data-spec="dermatology" aria-pressed="false">جلدية</button>'
-      +     '<button type="button" data-spec="dentistry" aria-pressed="false">أسنان</button>'
-      +     '<button type="button" data-open="1" aria-pressed="false">مفتوح الآن</button>'
-      +   '</div></div>'
       +   '<p class="directory-count" id="vd-count"></p>'
       +   '<div class="aya-doctor-grid" id="vd-list"><p class="directory-empty">بنجيب الأطباء…</p></div>'
       + '</div></div>';
@@ -127,13 +136,14 @@
       sheet.hidden = !menuOpen;
       this.setAttribute('aria-expanded', menuOpen ? 'true' : 'false');
     });
-    panel.querySelectorAll('.vd-chips button').forEach(function (b) {
-      b.addEventListener('click', function () {
-        panel.querySelectorAll('.vd-chips button').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
-        b.setAttribute('aria-pressed', 'true');
-        panel.querySelector('#vd-q').value = '';
-        rowsFilter(b.getAttribute('data-spec') || '', b.getAttribute('data-open') === '1');
-      });
+    panel.querySelector('#vd-spec').addEventListener('change', function (e) {
+      panel.querySelector('#vd-q').value = '';
+      rowsFilter(e.target.value, openOnly);
+    });
+    panel.querySelector('#vd-open').addEventListener('click', function () {
+      var on = this.getAttribute('aria-pressed') === 'true';
+      this.setAttribute('aria-pressed', on ? 'false' : 'true');
+      rowsFilter(panel.querySelector('#vd-spec').value, !on);
     });
   }
 
@@ -208,15 +218,15 @@
     + '#aya-visitor-directory .aya-directory-hero h1{margin:8px 0 7px;font-size:clamp(2rem,5.4vw,4rem);font-weight:700;line-height:1.14;color:inherit}'
     + '#aya-visitor-directory .aya-directory-hero p{margin:0;color:#e4efe5}'
     + '#aya-visitor-directory .directory-eyebrow{display:inline-flex;align-items:center;margin:0 0 7px;padding:3px 10px;border-radius:999px;background:#e5efe3;color:#246353;font-size:.76rem;font-weight:700}'
-    + '#aya-visitor-directory .directory-controls{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;background:#fff;border:1px solid #e7ece8;border-radius:20px;padding:16px 16px 12px;box-shadow:0 1px 2px rgba(16,53,42,.04)}'
-    + '#aya-visitor-directory .directory-filter{box-sizing:border-box;display:flex;align-items:center;gap:6px;min-width:0;min-height:46px;border:1px solid #dbe6dc;background:#fffefa;border-radius:13px;padding:7px 10px;line-height:1.3}'
-    + '#aya-visitor-directory .vd-search{position:relative;display:block;width:100%;margin-top:14px}'
+    + '#aya-visitor-directory .vd-hero-controls{display:flex;flex-wrap:wrap;gap:10px;width:100%;margin-top:14px}'
+    + '#aya-visitor-directory .vd-search{position:relative;display:block;flex:1 1 260px;min-width:0;margin:0}'
+    + '#aya-visitor-directory .vd-select-wrap{flex:0 1 220px;min-width:0}'
+    + '#aya-visitor-directory .vd-select-wrap select{width:100%;box-sizing:border-box;min-height:48px;border:1px solid #dfe6e1;border-radius:16px;background:#fff;color:#173c34;font:inherit;font-size:.95rem;font-weight:700;padding:0 14px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'16\' height=\'16\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'%2348635a\' stroke-width=\'2\' stroke-linecap=\'round\'%3E%3Cpath d=\'m6 9 6 6 6-6\'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 14px center}'
+    + '#aya-visitor-directory .vd-open-chip{align-self:flex-start;min-height:44px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fffefa;border-radius:999px;padding:0 18px;font:inherit;font-weight:700;cursor:pointer;margin-top:10px}'
+    + '#aya-visitor-directory .vd-open-chip[aria-pressed="true"]{background:#e5bc62;border-color:#e5bc62;color:#10221f}'
     + '#aya-visitor-directory .vd-search-icon{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);color:#48635a;display:flex}'
     + '#aya-visitor-directory .vd-search input{border:1px solid #dfe6e1;border-radius:16px;padding:14px 16px;padding-inline-start:44px;font:inherit;font-size:.95rem;background:#fff;width:100%;box-sizing:border-box;color:#173c34}'
-    + '#aya-visitor-directory .vd-chips{flex-wrap:wrap;gap:8px;border:0;background:none;padding:0;min-height:0}'
-    + '#aya-visitor-directory .vd-chips button{border:1px solid #dbe6dc;background:#fffefa;color:#173c34;border-radius:13px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer;min-height:46px}'
-    + '#aya-visitor-directory .vd-chips button[aria-pressed="true"]{background:#103931;border-color:#103931;color:#fffefa}'
-    + '#aya-visitor-directory .directory-count{font-size:.8rem;margin:14px 0 10px;color:#48635a}'
+        + '#aya-visitor-directory .directory-count{font-size:.8rem;margin:14px 0 10px;color:#48635a}'
     + '#aya-visitor-directory .aya-doctor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));justify-content:stretch;gap:12px;margin:0 0 40px}'
     + '#aya-visitor-directory .directory-card{background:#fffefa;border:0;border-radius:24px;box-shadow:0 8px 28px #214f4510;padding:16px 15px 15px}'
     + '#aya-visitor-directory .aya-card-top{display:flex;align-items:center;gap:11px}'
