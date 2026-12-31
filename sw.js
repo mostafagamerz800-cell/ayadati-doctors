@@ -6,7 +6,7 @@
    Firestore, Google APIs, the invite endpoint or any other API is ever cached or served
    from a cache: a doctor must never see yesterday's queue because of us. */
 
-const SHELL_CACHE = 'aya-shell-2026-12-31-16';
+const SHELL_CACHE = 'aya-shell-2026-12-31-1543';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -59,6 +59,9 @@ self.addEventListener('activate', (event) => {
 
 function isShellRequest(url, request) {
   if (url.origin !== self.location.origin) return false;
+  // The build number must never come from a cache: it is how an open page learns a new
+  // build is live. Serving it from the shell cache would hide every deploy.
+  if (url.pathname === '/version.json') return false;
   if (NEVER_CACHE.some((h) => url.hostname.endsWith(h) || url.href.includes(h))) return false;
   if (request.mode === 'navigate') return true;
   return /\.(html|webmanifest|png|svg|ico|css|js|woff2?)$/i.test(url.pathname) || url.pathname === '/';

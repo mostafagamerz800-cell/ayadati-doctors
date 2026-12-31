@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-build="2026-12-31-1543">
   <head>
     <meta charset="UTF-8" />
     <script>
@@ -931,5 +931,51 @@ window.PF_ENV=(function(){
 <script src="/assets/book-no-account.js?v=6" defer></script>
 <script src="/assets/clinic-verified.js?v=3" defer></script>
 <script src="/assets/visit-rating.js?v=6" defer></script>
+
+<script id="aya-build-fresh">
+/* An installed app can sit on an old page for days: iOS keeps a standalone window alive and
+   resumes it without a navigation, so the worker updates but the page in front of the doctor
+   is still the previous build. On every resume, ask for the build number that is live now and
+   compare it with the one this page was served with (data-build on <html>). If they differ,
+   refresh once. Nothing is cleared, nothing is reinstalled, and a deploy reaches an installed
+   app the next time it is opened. */
+(function () {
+  if (window.__ayaBuildFresh) return; window.__ayaBuildFresh = 1;
+  var seen = document.documentElement.getAttribute('data-build') || '';
+  if (!seen) return;
+  var busy = false, lastCheck = 0;
+  function reloadFor(build) {
+    try { sessionStorage.removeItem('aya-sw-reloaded'); } catch (e) {}
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        navigator.serviceWorker.getRegistrations().then(function (rs) {
+          rs.forEach(function (r) { try { r.update(); } catch (e) {} });
+        }).catch(function () {});
+      }
+    } catch (e) {}
+    location.reload();
+  }
+  function check() {
+    if (busy) return;
+    var now = Date.now();
+    if (now - lastCheck < 5000) return;
+    lastCheck = now;
+    busy = true;
+    fetch('/version.json?cb=' + now, { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        busy = false;
+        if (j && j.build && j.build !== seen) reloadFor(j.build);
+      })
+      .catch(function () { busy = false; });
+  }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(); });
+  window.addEventListener('focus', check);
+  window.addEventListener('pageshow', function (e) { if (e.persisted) check(); });
+  window.addEventListener('online', check);
+  setInterval(check, 120000);
+  setTimeout(check, 2000);
+})();
+</script>
 </body>
 </html>
