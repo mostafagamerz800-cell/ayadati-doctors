@@ -904,7 +904,7 @@ window.PF_ENV=(function(){
   function show(){ if(shown) return; shown=true;
     var d=document.createElement('div'); d.id='aya-stopped-banner';
     d.style.cssText='position:fixed;top:0;inset-inline:0;z-index:99998;background:#fdecea;border-bottom:1px solid #f3c2bd;color:#8a1c12;padding:10px 16px;font-family:Tajawal,Tahoma,Arial,sans-serif;direction:rtl;text-align:center;font-size:.95rem';
-    d.textContent='عيادتك موقوفة. مش ظاهرة في الدليل ومفيش حجوزات جديدة، وبياناتك وحجوزاتك زي ما هي. كلّمنا لتفعيلها تاني.';
+    d.textContent='عيادتك موقوفة: لا تظهر في الدليل ولا تُستقبل حجوزات جديدة، وبياناتك وحجوزاتك كما هي. تواصل معنا لإعادة تفعيلها.';
     document.body.appendChild(d);
     document.body.style.paddingTop='44px'; }
   function hide(){ if(!shown) return; shown=false; var e=document.getElementById('aya-stopped-banner'); if(e&&e.parentNode) e.parentNode.removeChild(e); document.body.style.paddingTop=''; }
