@@ -22,6 +22,14 @@
     return (root.innerText || '').replace(/\s+/g, '').length > 60;
   }
 
+  var SPECIALTY = {
+    'internal-medicine': 'باطنة', 'allergy-immunology': 'حساسية ومناعة', 'pediatrics': 'أطفال',
+    'dermatology': 'جلدية', 'cardiology': 'قلب', 'orthopedics': 'عظام', 'ophthalmology': 'رمد',
+    'ent': 'أنف وأذن', 'dentistry': 'أسنان', 'gynecology': 'نساء وتوليد', 'neurology': 'مخ وأعصاب',
+    'psychiatry': 'نفسية', 'urology': 'مسالك', 'gastroenterology': 'جهاز هضمي', 'endocrinology': 'غدد',
+    'chest': 'صدر', 'surgery': 'جراحة', 'family-medicine': 'طب أسرة', 'other': 'تخصص آخر'
+  };
+
   function val(f) {
     if (!f) return '';
     if (f.stringValue != null) return f.stringValue;
@@ -39,7 +47,7 @@
 
   function cardHtml(r) {
     var price = r.pricePiastres ? '<span class="vd-price">' + Math.round(r.pricePiastres / 100) + ' ج.م</span>' : '';
-    var spec = r.specialtyCustom || r.specialtyId || '';
+    var spec = r.specialtyCustom || SPECIALTY[r.specialtyId] || '';
     var hours = (r.openFrom && r.openTo) ? r.openFrom + ' – ' + r.openTo : '';
     return '<article class="vd-card" data-id="' + esc(r.id) + '">'
       + '<div class="vd-card-top"><span class="vd-avatar">' + esc((r.name || '?').slice(0, 1)) + '</span>'
@@ -124,10 +132,10 @@
   css.textContent = ''
     + '#aya-visitor-directory{position:fixed;inset:0;z-index:9997;background:#f3f2ea;overflow:auto;display:none;font-family:Tajawal,system-ui,-apple-system,sans-serif;color:#16322c}'
     + '#aya-visitor-directory .vd-shell{max-width:960px;margin:0 auto;padding:18px 16px 40px}'
-    + '#aya-visitor-directory .vd-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}'
+    + '#aya-visitor-directory .vd-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:6px 0 16px}'
     + '#aya-visitor-directory .vd-kicker{margin:0;color:#0f7b4f;font-weight:800;font-size:.8rem;letter-spacing:.02em}'
-    + '#aya-visitor-directory h2{margin:2px 0 0;font-size:1.4rem;color:#103931}'
-    + '#aya-visitor-directory .vd-close{border:0;border-radius:999px;background:#103931;color:#fff;font:inherit;font-weight:700;padding:9px 16px;cursor:pointer}'
+    + '#aya-visitor-directory h2{margin:4px 0 0;font-size:1.35rem;line-height:1.35;color:#103931}'
+    + '#aya-visitor-directory .vd-close{flex:0 0 auto;border:0;border-radius:999px;background:#103931;color:#fff;font:inherit;font-weight:700;padding:9px 16px;cursor:pointer}'
     + '#aya-visitor-directory .vd-search input{width:100%;box-sizing:border-box;border:1px solid #e2e7e0;border-radius:14px;background:#fff;padding:12px 16px;font:inherit;color:#16322c}'
     + '#aya-visitor-directory .vd-list{display:grid;gap:12px;margin-top:14px}'
     + '@media(min-width:760px){#aya-visitor-directory .vd-list{grid-template-columns:1fr 1fr}}'
