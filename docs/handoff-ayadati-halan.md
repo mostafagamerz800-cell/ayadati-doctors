@@ -1402,3 +1402,14 @@ the fade; the signed-in detector was flipping true repeatedly on the directory a
 - Price gap: `clinicDirectory` documents have no price field (fields: name, specialtyId, specialtyCustom, bio, address, governorate, center, openFrom, openTo, slotMinutes, mapsUrl, updatedAt, id). The app shows a price only because it reads `clinics/{id}` as the doctor. A price on the public card needs the app to publish it into `clinicDirectory`; a hand-written value would be overwritten on the clinic's next save.
 - Script hunt: the doctor's account holds exactly two Apps Script projects (both untitled: one shared 11:41, one from 29 Dec) and Drive search for checkBookings and pushReminders returns nothing else. The clinic scripts live in another account or somewhere Drive does not index. Waiting on the parent to name the account before writing the sync job.
 - Cloud browser tip: `set-viewport` takes only `--lease-id` and `--preset`; it must be called on the lease, not with `--tab-id`, and a page reload is needed before the new width applies.
+
+## 2026-12-31 15:31 - price verified at 390 signed out, script hunt exhausted
+
+- Price on the visitor card is done and verified: `assets/aya-chrome.js?v=12` reads `doctorDirectory/{clinicId}.pricePiastres` over the public REST API (the same source `book.html` uses for «سعر الكشف»), and the signed-out directory at 390 shows two «الكشف 150 جنيه» chips, each sized to its text (`.vd-price{width:max-content}`). No price was copied into `clinicDirectory`, so a clinic save cannot overwrite it.
+- Screenshots: `cloud-browser-20261231-132931.png` (390 signed-out directory with the chip), `-132439.png` (same before the chip).
+- Script hunt is now exhausted on the two known accounts:
+  - mostafagamerz800@gmail.com: two untitled Apps Script projects, no checkBookings/pushReminders; Drive search finds neither name.
+  - ayadatihalan@gmail.com (the project admin and the address site mail comes from): script.google.com shows "No projects".
+  - Drive in ayadatihalan@gmail.com now answers with a device-verification prompt ("Google needs to verify some info about your device or phone number"). Not retried, per the user's instruction not to make him clear a security prompt twice.
+- So the sync job stays unwritten until the account (or the spreadsheet-bound project) that actually holds checkBookings/pushReminders is named. Everything it needs is ready: the `publicBookings` rule is in force, the ticket fields are fixed, and the cleanup policy is decided (delete on cancel/done/no-show, delete older than 30 days).
+- Still open: the doctor-path re-walk (needs a doctor login arranged with the user).
