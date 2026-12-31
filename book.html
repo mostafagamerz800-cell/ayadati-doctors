@@ -358,9 +358,9 @@ async function openDoctor(d) {
     '<div class="price">' + (d.pricePiastres === null ? "" : money(d.pricePiastres)) + '</div></div>'
     + '<div class="doc-extra">'
     + (visitLen ? '<span class="chip-soft">' + esc(visitLen) + '</span>' : '')
-    + (maps ? '<a class="chip-link" href="' + esc(maps) + '" target="_blank" rel="noopener">الاتجاهات</a>' : '')
+    + (maps ? '<a class="chip-link" href="' + esc(maps) + '" target="_blank" rel="noopener">موقع العيادة</a>' : '')
     + '</div>'
-    + '<p class="doc-note">تقدر تلغي الحجز أو تغيّر الميعاد من «حجوزاتي» في القائمة، قبل ميعاد الكشف.</p>';
+    + '<p class="doc-note">لتغيير الميعاد أو إلغاء الحجز، تواصل مع العيادة قبل ميعاد الكشف.</p>';
   renderDays();
   show("step-slots");
   await renderGrid();
@@ -522,7 +522,7 @@ async function confirmBooking() {
     batch.set(counterRef, { next: next, lastBookingId: id });
     if (skip.indexOf("alert") < 0) batch.set(alertRef, { clinicId: d.clinicId, bookingId: id, createdAt: now, status: "new", handledAt: null });
     if (skip.indexOf("slot") < 0) { /* slot already added above */ }
-    step("batch", [id, turn, next, s.slotId, phone].join("/"));
+    step("batch", [id, turn, next, s.slotId, String(phone).slice(0, 4) + "…"].join("/"));  /* never the whole number: this array is readable from the page */
     await batch.commit();
     step("committed");
 

@@ -19,7 +19,6 @@ window.PF_ENV=(function(){
     <title>عيادتي حالًا | نظام حجز وإدارة العيادات للأطباء في مصر</title>
     <meta name="description" content="عيادتي حالًا للأطباء في مصر: حجوزات إلكترونية، وشاشة استقبال وطابور مباشر، وإدارة المواعيد الملغاة وعدم الحضور، وتقارير وفروع متعددة من حساب واحد.">
     <link rel="canonical" href="https://ayadatihalan.com/">
-    <meta name="robots" content="noindex, follow">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="عيادتي حالًا">
     <meta property="og:locale" content="ar_EG">
@@ -58,14 +57,9 @@ window.PF_ENV=(function(){
         function isApp(){return !marketing||window.location.hash!==''}
         function el(id){return document.getElementById(id)}
         function cancel(){clearTimeout(timer);timer=null}
-        function delayed(failed){
-          if(!isApp()||(finished&&!failed))return;
-          var shell=el('clinic-boot');if(!shell)return;
-          shell.hidden=false;el('root').hidden=true;
-          el('boot-title').textContent=failed?'تعذّر فتح الصفحة':'انتهت مهلة التحميل';
-          el('boot-message').textContent='أعد المحاولة لفتح الصفحة.';
-          el('boot-mark').hidden=true;el('boot-recovery').hidden=false;shell.setAttribute('role','alert');
-        }
+        /* One boot screen owns the clock and the retry: #aya-boot-static. This shell only
+           carries the app's readiness signal, so it never draws a second error of its own. */
+        function delayed(){ return; }
         function show(){
           var styles=document.querySelectorAll('link[data-app-style]');
           for(var i=0;i<styles.length;i++)if(styles[i].getAttribute('data-ready')!=='true')return;
@@ -93,7 +87,7 @@ window.PF_ENV=(function(){
 <script src="/assets/boot-guard.js?v=4" defer></script>
 <script src="/assets/ux-fixes.js?v=2" defer></script>
 <script src="/assets/visitor-directory.js?v=12" defer></script>
-<script type="module" crossorigin src="/assets/app-33c57e374b.js?v=9"></script>
+<script type="module" crossorigin data-aya-app="1" src="/assets/app-33c57e374b.js?v=9"></script>
     
 
 
@@ -275,7 +269,7 @@ window.PF_ENV=(function(){
       <section id="boot-recovery" class="clinic-boot-recovery" hidden>
         <h1 id="boot-title">تعذّر فتح الصفحة</h1>
         <p id="boot-message">أعد المحاولة لفتح الصفحة.</p>
-        <button id="boot-retry" type="button" onclick="window.location.reload()">إعادة المحاولة</button>
+        <button id="boot-retry" type="button" onclick="window.__ayaRetry()">إعادة المحاولة</button>
       </section>
       <noscript><p>فعّل JavaScript لفتح الموقع.</p></noscript>
     </main>
@@ -285,7 +279,7 @@ window.PF_ENV=(function(){
     <p class="aya-boot-name">عيادتي حالًا</p>
     <p class="aya-boot-line">جارٍ فتح التطبيق… لحظات.</p>
     <div class="aya-boot-bar"><i></i></div>
-    <button type="button" class="aya-boot-retry" onclick="window.location.reload()">إعادة المحاولة</button>
+    <button type="button" class="aya-boot-retry" onclick="window.__ayaRetry()">إعادة المحاولة</button>
   </div>
 </div>
 <style>
@@ -329,22 +323,61 @@ window.PF_ENV=(function(){
 (function () {
   var el = document.getElementById('aya-boot-static');
   if (!el) return;
-  var openedAt = 0;
-  function appOpen() { return (location.hash || '').indexOf('#/') === 0; }
+  var openedAt = 0, slowAt = 0, failedAt = 0, ticks = 0, retried = 0;
+  var line = el.querySelector('.aya-boot-line');
+  function appOpen() { return true; }   /* the app's own shell decides what it draws */
+  function say(t) { if (line && line.textContent !== t) line.textContent = t; }
   function show() {
-    if (!appOpen()) { el.hidden = true; return; }
     if (el.hidden) { el.hidden = false; openedAt = Date.now(); }
-    setTimeout(function () { if (!el.hidden && Date.now() - openedAt > 8000) el.className = 'aya-slow'; }, 8200);
   }
   function hide() { el.hidden = true; }
-  window.addEventListener('hashchange', show);
+  function tick() {
+    if (el.hidden) return;
+    var ms = Date.now() - openedAt;
+    if (ms > 45000 && !failedAt) {
+      failedAt = Date.now();
+      el.className = 'aya-slow aya-failed';
+      say('الصفحة بطيئة في الفتح. يمكنك إعادة المحاولة، أو فتحها لاحقًا على اتصال أفضل.');
+    } else if (ms > 20000 && !slowAt) {
+      slowAt = Date.now();
+      el.className = 'aya-slow';
+      say('التحميل بطيء على هذا الاتصال… ما زلنا نحاول.');
+    }
+  }
+  /* The retry keeps what already arrived: it re-runs the app's own loader in this page instead
+     of reloading, so a 400 KB bundle that is already in the cache is not downloaded again. */
+  window.__ayaRetry = function () {
+    retried++;
+    failedAt = 0; slowAt = 0; openedAt = Date.now();
+    el.className = '';
+    say('جارٍ إعادة المحاولة…');
+    show();
+    var old = document.querySelectorAll('script[data-aya-app]');
+    for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
+    var src = (window.__ayaAppSrc || '/assets/app-33c57e374b.js?v=9');
+    var s = document.createElement('script');
+    s.src = src + (retried > 1 ? '&retry=' + retried : '');
+    s.type = 'module';
+    s.setAttribute('data-aya-app', '1');
+    s.onerror = function () { say('تعذّر تحميل التطبيق. تحقق من الاتصال ثم أعد المحاولة.'); el.className = 'aya-slow aya-failed'; };
+    document.body.appendChild(s);
+  };
   document.addEventListener('DOMContentLoaded', show);
   show();
   var iv = setInterval(function () {
+    ticks++;
     var root = document.getElementById('root');
-    var drawn = root && !root.hidden && (root.innerText || '').replace(/\s+/g, '').length > 40;
-    if (drawn) { hide(); clearInterval(iv); }
-  }, 400);
+    var shell = document.getElementById('clinic-boot');
+    if (shell && shell.hidden && root && !root.hidden) {
+      /* Hidden shell is the app's own "mounted" signal, but a mounted app can still be empty.
+         Keep the boot screen up until a real screen is on the page. */
+      var text = (root.innerText || '').replace(/\s+/g, '');
+      var screen = root.querySelector('header, nav, main, section, .app-menu-button, .portal, .page, .wrap');
+      var box = screen && screen.getBoundingClientRect();
+      if (text.length >= 60 && box && box.width >= 40 && box.height >= 40) { hide(); clearInterval(iv); return; }
+    }
+    if (ticks % 2 === 0) tick();
+  }, 500);
 })();
 </script>
   <script id="clinic-switch">
