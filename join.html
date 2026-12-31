@@ -258,7 +258,7 @@ button.primary:disabled{opacity:.6}
       .then(function (r) {
         if (!r.ok) throw new Error('تعذّر حفظ بيانات العيادة. راجع البيانات وحاول مرة أخرى.');
         return post(FS + '/users?documentId=' + state.uid + '&key=' + KEY,
-          { fields: { role: { stringValue: 'doctor' }, clinicId: { stringValue: id } } }, state.idToken);
+          { fields: { role: { stringValue: 'doctor' }, clinicId: { stringValue: id }, updatedAt: { integerValue: String(Date.now()) } } }, state.idToken);
       });
   }
 })();
