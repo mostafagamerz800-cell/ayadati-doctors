@@ -1280,4 +1280,4 @@ On his instruction, the rest of the test data came out of `clinic-f84r64g0eq`, a
 
 Read back after the change: the clinic document's subcollection list shows content, doctors, members, meta and patients only — `bookings` and `slots` no longer appear, which in Firestore means both collections are empty. The patient card `patients/twDRZw7wRWYwQljQ5aG1yt4Icou1` still appears in the list but opening it reports «This document does not exist», so it is a stale list entry, not a document.
 
-Untouched on purpose, and worth a decision later: the clinic's own document still carries the address «اسوان» and the bio «راجد جدع ومية مية» from the original setup.
+Untouched on purpose, and worth a decision later: the clinic's own document still carries the address «اسوان» and the bio «راجل جدع ومية مية» from the original setup.
