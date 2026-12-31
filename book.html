@@ -37,6 +37,10 @@
     border: 1px solid var(--line); background: #fff; border-radius: 12px;
     width: 40px; height: 40px; font-size: 1.2rem; line-height: 1; color: var(--ink); cursor: pointer;
   }
+  .doc-extra { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip-soft { display: inline-flex; align-items: center; min-height: 34px; border-radius: 999px; background: #f1f5ef; color: #47604f; padding: 0 12px; font-size: .82rem; font-weight: 700; }
+  .chip-link { display: inline-flex; align-items: center; min-height: 34px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 0 12px; font-size: .82rem; font-weight: 700; text-decoration: none; }
+  .doc-note { margin: 10px 0 0; font-size: .8rem; color: var(--dim); line-height: 1.6; }
   .menu {
     position: absolute; inset-inline-end: 16px; top: 60px; min-width: 210px;
     background: #fff; border: 1px solid var(--line); border-radius: 16px;
@@ -112,9 +116,10 @@
   <div class="brand"><b>عيادتي حالًا</b><small>AYADATI HALAN</small></div>
   <button class="menuBtn" id="menuBtn" aria-label="القائمة" aria-expanded="false">⋮</button>
   <div class="menu hidden" id="menu">
-    <a href="/#/doctor">عيادتي حالًا للدكاترة</a>
-    <a href="/#/">تسجيل حساب</a>
-    <span class="item">الآراء <span class="soon">قريبًا</span></span>
+    <a href="/#/portal">حجوزاتي / تابع حجزك</a>
+    <a href="/">دليل الأطباء</a>
+    <a href="/doctors/">عيادتي حالًا للدكاترة</a>
+    <a href="/#/join">تسجيل الدخول</a>
   </div>
 </header>
 
@@ -166,8 +171,11 @@
     </div>
     <div class="card">
       <b style="font-size:.94rem">حابب تتابع حجزك؟</b>
-      <div class="note">لو عملت حساب، تقدر تتابع دورك لايف، وتكلم العيادة من الشات، وتوصلك إشعارات على المتصفح، وتلاقي كل زياراتك في مكان واحد.</div>
-      <button class="ghost" id="saveProfile">احفظ ملفك</button>
+      <div class="note">تابع دورك في الطابور، وتواصل مع العيادة من الشات، وتصلك إشعارات على المتصفح، وتلاقي كل زياراتك في مكان واحد.</div>
+      <label for="trackPhone" style="display:block;font-size:.8rem;font-weight:700;color:var(--dim);margin:12px 0 6px">رقم الموبايل اللي حجزت بيه</label>
+      <input type="tel" id="trackPhone" placeholder="01xxxxxxxxx" inputmode="numeric" autocomplete="tel">
+      <button class="primary" id="trackBooking" style="margin-top:12px">تابع حجزك</button>
+      <div class="note" style="margin-top:10px">الحساب مش شرط للمتابعة. لو حابب تحفظ كل زياراتك، <a href="/#/join">اعمل حساب</a> بعد كده في أي وقت.</div>
     </div>
     <button class="ghost" id="bookAnother">احجز مع دكتور تاني</button>
   </section>
@@ -352,12 +360,19 @@ async function openDoctor(d) {
   state.doctor = d;
   state.day = dayList()[0];
   state.slot = null;
+  var maps = d.mapsUrl || "";
+  var visitLen = d.slotMinutes ? ('مدة الكشف ' + d.slotMinutes + ' دقيقة') : '';
   el("docHead").innerHTML =
     '<div class="doc"><div class="avatar">' + esc((d.doctorName || "د").charAt(0)) + '</div>' +
     '<div class="who"><div class="name">' + esc(d.doctorName) + '</div>' +
     '<div class="meta">' + esc(specialtyName(d.specialtyId, d.specialtyCustom)) + '</div>' +
     '<div class="meta">' + esc(d.address || "") + '</div></div>' +
-    '<div class="price">' + (d.pricePiastres === null ? "" : money(d.pricePiastres)) + '</div></div>';
+    '<div class="price">' + (d.pricePiastres === null ? "" : money(d.pricePiastres)) + '</div></div>'
+    + '<div class="doc-extra">'
+    + (visitLen ? '<span class="chip-soft">' + esc(visitLen) + '</span>' : '')
+    + (maps ? '<a class="chip-link" href="' + esc(maps) + '" target="_blank" rel="noopener">الاتجاهات</a>' : '')
+    + '</div>'
+    + '<p class="doc-note">تقدر تلغي الحجز أو تغيّر الميعاد من «حجوزاتي» في القائمة، قبل ميعاد الكشف.</p>';
   renderDays();
   show("step-slots");
   await renderGrid();
@@ -554,7 +569,12 @@ el("search").addEventListener("input", function () { renderDoctors(this.value); 
 el("backToList").addEventListener("click", function () { show("step-list"); });
 el("backToSlots").addEventListener("click", function () { show("step-slots"); });
 el("confirmBtn").addEventListener("click", confirmBooking);
-el("saveProfile").addEventListener("click", function () { location.href = "/#/"; });
+el("trackBooking").addEventListener("click", function () {
+  var p = (el("trackPhone").value || "").replace(/\D/g, "");
+  if (!/^01\d{9}$/.test(p)) { el("trackPhone").focus(); el("trackPhone").style.borderColor = "var(--danger)"; return; }
+  try { localStorage.setItem("aya-phone", p); } catch (e) {}
+  location.href = "/#/portal";
+});
 el("bookAnother").addEventListener("click", function () {
   state.doctor = null; state.slot = null; show("step-list"); renderDoctors("");
 });
