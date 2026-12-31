@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-build="2026-12-31-1547">
+<html lang="ar" dir="rtl" data-build="2026-12-31-1548">
   <head>
     <meta charset="UTF-8" />
     <script>
@@ -311,8 +311,10 @@ window.PF_ENV=(function(){
   navigator.serviceWorker.addEventListener('controllerchange', function () {
     if (reloaded) return;
     reloaded = true;
-    try { if (sessionStorage.getItem('aya-sw-reloaded') === '1') return; sessionStorage.setItem('aya-sw-reloaded', '1'); } catch (e) {}
-    location.reload();
+    /* SILENT: reloading here loses the route the doctor was on, and losing his place is worse
+       than a tab that is one build behind. Record that a new worker took over and stay put;
+       closing and reopening the app takes the new build. */
+    window.__ayaSwChanged = 1;
   });
   navigator.serviceWorker.ready.then(function (reg) {
     try { reg.update(); } catch (e) {}
@@ -608,14 +610,9 @@ window.PF_ENV=(function(){
     // One reload per browser session, and only when this page already had a worker. A worker
     // that activates and then fails cannot bounce the page: the guard survives the reload in
     // sessionStorage, so a broken deploy costs one refresh, not a loop.
-    if (!hadController || window.__ayaSwReloaded) return;
-    var key = 'aya.sw.reloaded';
-    try {
-      if (sessionStorage.getItem(key)) return;
-      sessionStorage.setItem(key, String(Date.now()));
-    } catch (e) { return; }
-    window.__ayaSwReloaded = 1;
-    location.reload();
+    if (!hadController) return;
+    // SILENT for now, same reason as aya-sw-update above: record the change, never reload.
+    window.__ayaSwChanged = 1;
   });
     });
   }
