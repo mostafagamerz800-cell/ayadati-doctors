@@ -1332,3 +1332,22 @@ Screenshots: `/downloads/cloud-browser-20261231-093323.png` (the guest booking f
   branch); scripts/build_bundle.py renames and hashes the bundle, it does not compile.
 - Open: the leftover audit (scribe tab, dead menu entries, empty cards) at 390 and 1366; the
   sign-out path is not verified on screen.
+
+## Launch list, approved order (main, 2026-12-31 13:20)
+
+1. «إضافة مريض» walk-in in the doctor's queue — plan complete in docs/walk-in-patient-plan.md.
+2. Spam guard on the booking form — book.html today has none: no honeypot, no rate limit, no
+   "same phone booked today" check.
+3. Booking policy text — nothing about no-shows, cancellation or arriving on time anywhere on
+   book.html.
+4. Per-day hours with breaks, last. A clinic with no schedule keeps the flat hours it has today,
+   so nothing changes until the doctor sets one. This one touches the clinic record and every
+   reader of the hours (queue, directory «مفتوح الآن», the reminder sender).
+
+Facts gathered for item 1 (from the deployed bundle):
+- the queue's counter row is written as `{next: <n>+1, lastBookingId: id}`; a new booking's
+  counter goes to `turn + 1`. A walk-in must read the same counter and take its next value.
+- test with the vault entry «Ayadati QA doctor 2026-12-25 (throwaway)», never the doctor's account.
+
+Fixed this run and live: the «تم تسجيل الدخول» toast (said once per page load, node removed after
+the fade; the signed-in detector was flipping true repeatedly on the directory and restarting it).
