@@ -86,7 +86,8 @@
     if (!r.count) return '<p class="vd-rating vd-rating-empty">لا يوجد تقييم بعد · يفتح التقييم بعد الزيارة</p>';
     var full = Math.round(r.avg);
     var stars = '';
-    for (var i = 1; i <= 5; i++) stars += '<span class="' + (i <= full ? 'on' : '') + '">★</span>';
+    var starIc = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>';
+    for (var i = 1; i <= 5; i++) stars += '<span class="' + (i <= full ? 'on' : '') + '">' + starIc + '</span>';
     return '<p class="vd-rating">' + stars + ' <b>' + r.avg.toFixed(1) + '</b> <span>(' + r.count + ' تقييمات من زوار)</span></p>';
   }
 
@@ -152,9 +153,9 @@
       + '<header class="vd-appbar">'
       +   '<a class="vd-brand" href="#/"><span>عيادتي حالًا</span><small>دليل الأطباء</small></a>'
       +   '<div class="vd-actions">'
-      +     '<button type="button" class="vd-icon" id="vd-menu" aria-label="القائمة" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>'
-      +     '<button type="button" class="vd-icon" id="vd-moon" aria-label="الوضع الليلي"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8Z"/></svg></button>'
-      +     '<button type="button" class="vd-icon" id="vd-bell" aria-label="الإشعارات"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>'
+      +     '<button type="button" class="vd-icon" id="vd-menu" aria-label="القائمة" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="18" height="18"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></button>'
+      +     '<button type="button" class="vd-icon" id="vd-moon" aria-label="الوضع الليلي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="18" height="18"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg></button>'
+      +     '<button type="button" class="vd-icon" id="vd-bell" aria-label="الإشعارات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="18" height="18"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg></button>'
       +   '</div>'
       + '</header>'
       + '<nav class="vd-sheet" id="vd-sheet" hidden>'
@@ -173,7 +174,7 @@
       +       '<a class="vd-ghost" href="#/">افتح التطبيق</a>'
       +     '</div>'
       +     '<div class="vd-hero-controls">'
-      +       '<label class="vd-search"><input id="vd-q" type="search" placeholder="اسم الطبيب أو المنطقة" aria-label="ابحث عن طبيب"><span class="vd-search-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span></label>'
+      +       '<label class="vd-search"><input id="vd-q" type="search" placeholder="اسم الطبيب أو المنطقة" aria-label="ابحث عن طبيب"><span class="vd-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="18" height="18"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg></span></label>'
       +       '<div class="vd-select-wrap"><select id="vd-spec" aria-label="التخصص">'
       +         '<option value="">كل التخصصات</option>'
       +         '<option value="internal-medicine">باطنة</option>'
@@ -315,6 +316,8 @@
     + '#aya-visitor-directory .vd-price{display:inline-block;width:max-content;align-self:flex-start;margin-top:10px;background:#fdf6e3;color:#8a5a00;border-radius:999px;padding:5px 12px;font-weight:800;font-size:.85rem}'
     + '#aya-visitor-directory .vd-rating{margin:8px 0 0;font-size:.84rem;color:#48635a}'
     + '#aya-visitor-directory .vd-rating span span{color:#d8cfba}'
+    + '#aya-visitor-directory .vd-rating span span svg{width:14px;height:14px;display:inline-block;vertical-align:-2px}'
+    + '#aya-visitor-directory .vd-rating span span.on svg{fill:currentColor}'
     + '#aya-visitor-directory .vd-rating span span.on{color:#e5bc62}'
     + '#aya-visitor-directory .vd-rating-empty{font-size:.8rem}'
     + '#aya-visitor-directory .vd-open-chip{align-self:flex-start;min-height:44px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fffefa;border-radius:999px;padding:0 18px;font:inherit;font-weight:700;cursor:pointer;margin-top:10px}'
