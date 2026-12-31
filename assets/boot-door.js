@@ -37,7 +37,7 @@
     a.href = '/';
     a.textContent = 'تصفح دليل الأطباء';
     a.setAttribute('dir', 'rtl');
-    a.setAttribute('style', 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(28px + env(safe-area-inset-bottom));z-index:10000;'
+    a.setAttribute('style', 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));z-index:2147483000;'
       + 'display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:14px;'
       + 'background:#103931;color:#fffefa;font-family:Tajawal,Tahoma,Arial,sans-serif;font-weight:700;font-size:.95rem;'
       + 'text-decoration:none;box-shadow:0 10px 26px rgba(16,57,49,.22)');
