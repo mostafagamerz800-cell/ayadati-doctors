@@ -6,7 +6,7 @@
    Firestore, Google APIs, the invite endpoint or any other API is ever cached or served
    from a cache: a doctor must never see yesterday's queue because of us. */
 
-const SHELL_CACHE = 'aya-shell-2026-12-31-14';
+const SHELL_CACHE = 'aya-shell-2026-12-31-15';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -49,8 +49,10 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
+    /* Every older cache goes, not only the ones with our prefix: a browser that carries the
+       previous build must not be able to serve its old HTML or its old scripts from anywhere. */
     const names = await caches.keys();
-    await Promise.all(names.filter((n) => n.startsWith('aya-shell-') && n !== SHELL_CACHE).map((n) => caches.delete(n)));
+    await Promise.all(names.filter((n) => n !== SHELL_CACHE).map((n) => caches.delete(n)));
     await self.clients.claim();
   })());
 });
@@ -75,7 +77,7 @@ self.addEventListener('fetch', (event) => {
         // Bypass the browser's HTTP cache: GitHub Pages sends max-age=600 on the HTML, and a
         // cache hit there would hand back the previous deploy for up to ten minutes even though
         // this handler is network-first.
-        const fresh = await timedFetch(new Request(request, { cache: 'no-store' }), 3000);
+        const fresh = await timedFetch(new Request(request, { cache: 'no-store' }), 1500);
         if (fresh && fresh.ok) {
           const cache = await caches.open(SHELL_CACHE);
           cache.put('/index.html', fresh.clone()).catch(() => {});

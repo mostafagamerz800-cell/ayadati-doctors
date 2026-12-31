@@ -279,6 +279,51 @@ window.PF_ENV=(function(){
       <noscript><p>فعّل JavaScript لفتح الموقع.</p></noscript>
     </main>
     <div id="root" hidden></div>
+<div id="aya-boot-static" hidden dir="rtl" aria-live="polite">
+  <div class="aya-boot-card">
+    <p class="aya-boot-name">عيادتي حالًا</p>
+    <p class="aya-boot-line">بنفتح التطبيق… ثانية واحدة.</p>
+    <div class="aya-boot-bar"><i></i></div>
+    <button type="button" class="aya-boot-retry" onclick="window.location.reload()">إعادة المحاولة</button>
+  </div>
+</div>
+<style>
+#aya-boot-static{position:fixed;inset:0;z-index:9998;background:#f3f2ea;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Tajawal,system-ui,-apple-system,sans-serif;color:#16322c}
+#aya-boot-static[hidden]{display:none}
+#aya-boot-static .aya-boot-card{max-width:340px;text-align:center}
+#aya-boot-static .aya-boot-name{font-size:1.25rem;font-weight:800;color:#103931;margin:0 0 6px}
+#aya-boot-static .aya-boot-line{font-size:.95rem;color:#5b6b66;margin:0;line-height:1.7}
+#aya-boot-static .aya-boot-bar{margin-top:16px;height:4px;border-radius:99px;background:#e2e7e0;overflow:hidden}
+#aya-boot-static .aya-boot-bar i{display:block;height:100%;width:35%;background:#103931;border-radius:99px;animation:ayaBootSlide 1.1s ease-in-out infinite alternate}
+@keyframes ayaBootSlide{from{transform:translateX(0)}to{transform:translateX(180%)}}
+#aya-boot-static .aya-boot-retry{display:none;margin-top:18px;border:0;border-radius:14px;background:#103931;color:#fff;padding:12px 26px;font:inherit;font-weight:800;cursor:pointer}
+#aya-boot-static.aya-slow .aya-boot-retry{display:inline-block}
+#aya-boot-static.aya-slow .aya-boot-line{color:#8a5a00}
+</style>
+<script id="aya-boot-static-js">
+/* This screen is in the page itself: it appears the instant the app is opened, before any
+   downloaded script runs, and it is what a person sees if those scripts never arrive. */
+(function () {
+  var el = document.getElementById('aya-boot-static');
+  if (!el) return;
+  var openedAt = 0;
+  function appOpen() { return (location.hash || '').indexOf('#/') === 0; }
+  function show() {
+    if (!appOpen()) { el.hidden = true; return; }
+    if (el.hidden) { el.hidden = false; openedAt = Date.now(); }
+    setTimeout(function () { if (!el.hidden && Date.now() - openedAt > 8000) el.className = 'aya-slow'; }, 8200);
+  }
+  function hide() { el.hidden = true; }
+  window.addEventListener('hashchange', show);
+  document.addEventListener('DOMContentLoaded', show);
+  show();
+  var iv = setInterval(function () {
+    var root = document.getElementById('root');
+    var drawn = root && !root.hidden && (root.innerText || '').replace(/\s+/g, '').length > 40;
+    if (drawn) { hide(); clearInterval(iv); }
+  }, 400);
+})();
+</script>
   <script id="clinic-switch">
 (function () {
   var bar = null, btn = null, list = null, lastKey = '';
