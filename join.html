@@ -128,13 +128,19 @@ button.primary:disabled{opacity:.6}
   GOVS.forEach(function (g) { var o = document.createElement('option'); o.value = g; o.textContent = g; el('j-gov').appendChild(o); });
 
   try {
-    var pending = JSON.parse(sessionStorage.getItem('ayaJoinDraft') || 'null');
+    var pending = null;
+    try { pending = JSON.parse(localStorage.getItem('ayaJoinDraft') || 'null'); } catch (e) { pending = null; }
     if (pending && pending.email) {
       state.draft = pending;
       document.addEventListener('DOMContentLoaded', function () {
         el('joinForm').classList.add('hidden');
         el('j-verify-mail').textContent = pending.email;
         el('j-verify').classList.remove('hidden');
+        if (window.__ayaAppUser) {
+          window.__ayaAppUser().then(function (u) {
+            var f = el('j-pass2'); if (f && u) { var lab = f.previousElementSibling; f.classList.add('hidden'); if (lab && lab.tagName === 'LABEL') lab.classList.add('hidden'); }
+          }).catch(function () {});
+        }
       });
     }
   } catch (e) {}
@@ -191,7 +197,10 @@ button.primary:disabled{opacity:.6}
           throw new Error('تعذّر إنشاء الحساب الآن. يُرجى المحاولة بعد قليل.');
         }
         state.idToken = r.body.idToken; state.uid = r.body.localId; state.email = email;
-        try { var keep = Object.assign({}, state.draft); delete keep.pass; sessionStorage.setItem('ayaJoinDraft', JSON.stringify(keep)); } catch (e) {}
+        try { var keep = Object.assign({}, state.draft); delete keep.pass; localStorage.setItem('ayaJoinDraft', JSON.stringify(keep)); } catch (e) {}
+        // Open the app session now, not at the end: the draft can then survive a reload, a new tab
+        // or a mail link opened on another device, and he never types his password twice.
+        if (window.__ayaAppSignIn) { try { window.__ayaAppSignIn(email, pass); } catch (e) {} }
         return post(AUTH + 'sendOobCode?key=' + KEY, { requestType: 'VERIFY_EMAIL', idToken: state.idToken });
       })
       .then(function () {
@@ -208,32 +217,44 @@ button.primary:disabled{opacity:.6}
     el('j-checked').disabled = true;
     el('j-checked').textContent = 'جارٍ التحقق…';
     var d = state.draft;
-    if (!d) { try { d = JSON.parse(sessionStorage.getItem('ayaJoinDraft') || 'null'); } catch (e) { d = null; } }
+    if (!d) { try { d = JSON.parse(localStorage.getItem('ayaJoinDraft') || 'null'); } catch (e) { d = null; } }
     if (!d) { say('افتح الصفحة من جديد وأكمل بيانات العيادة.', el('j-verify-msg')); return; }
     var pw = el('j-pass2').value || d.pass || '';
-    if (pw.length < 6) { say('اكتب كلمة المرور التي اخترتها.', el('j-verify-msg')); return; }
-    post(AUTH + 'signInWithPassword?key=' + KEY, { email: d.email, password: pw, returnSecureToken: true })
-      .then(function (r) {
-        if (!r.ok) throw new Error('تعذّر الدخول. تأكد من البريد وكلمة المرور.');
-        state.idToken = r.body.idToken; state.uid = r.body.localId;
-        return post(AUTH + 'lookup?key=' + KEY, { idToken: state.idToken });
+    // A session was opened when the account was created. If it is still there, use it: no second
+    // password prompt, and the draft no longer depends on this tab staying open.
+    var session = (window.__ayaAppUser ? window.__ayaAppUser() : Promise.resolve(null))
+      .then(function (u) {
+        if (!u) return null;
+        if (!u.verified) throw new Error('لم يُؤكَّد البريد بعد. افتح الرسالة واضغط الرابط، ثم حاول مرة أخرى.');
+        return { idToken: u.token, uid: u.uid };
+      });
+    session
+      .then(function (sess) {
+        if (sess) return sess;
+        if (pw.length < 6) throw new Error('اكتب كلمة المرور التي اخترتها.');
+        return post(AUTH + 'signInWithPassword?key=' + KEY, { email: d.email, password: pw, returnSecureToken: true })
+          .then(function (r) {
+            if (!r.ok) throw new Error('تعذّر الدخول. تأكد من البريد وكلمة المرور.');
+            return post(AUTH + 'lookup?key=' + KEY, { idToken: r.body.idToken }).then(function (r2) {
+              var u = (r2.body && r2.body.users && r2.body.users[0]) || {};
+              if (!u.emailVerified) throw new Error('لم يُؤكَّد البريد بعد. افتح الرسالة واضغط الرابط، ثم حاول مرة أخرى.');
+              return { idToken: r.body.idToken, uid: r.body.localId };
+            });
+          });
       })
-      .then(function (r) {
-        var u = (r.body && r.body.users && r.body.users[0]) || {};
-        if (!u.emailVerified) throw new Error('لم يُؤكَّد البريد بعد. افتح الرسالة واضغط الرابط، ثم حاول مرة أخرى.');
-        return writeClinic(d);
-      })
+      .then(function (sess) { state.idToken = sess.idToken; state.uid = sess.uid; return writeClinic(d); })
       .then(function () {
         el('j-verify').classList.add('hidden');
         el('j-review-mail').textContent = d.email;
         el('j-review').classList.remove('hidden');
         // The clinic exists; now open the app for him. The page's own sign-in is REST-only and
         // leaves no session for the app, so sign in through the app's own auth and go to his route.
-        if (window.__ayaAppSignIn) {
-          window.__ayaAppSignIn(d.email, pw).then(function () {
-            window.location.href = '/#/doctor';
-          }).catch(function () {});
-        }
+        try { localStorage.removeItem('ayaJoinDraft'); } catch (e) {}
+        if (window.__ayaAppUser) {
+          window.__ayaAppUser().then(function (u) { return u ? null : window.__ayaAppSignIn(d.email, pw); })
+            .then(function () { window.location.href = '/#/doctor'; })
+            .catch(function () { window.location.href = '/#/doctor'; });
+        } else { window.location.href = '/#/doctor'; }
       })
       .catch(function (e) { say(e.message, el('j-verify-msg')); })
       .then(function () { el('j-checked').disabled = false; el('j-checked').textContent = 'تحققت من بريدي'; });
@@ -282,6 +303,21 @@ button.primary:disabled{opacity:.6}
    The rest of this page talks to the REST API and leaves no session behind. */
 import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, signInWithEmailAndPassword, setPersistence, browserLocalPersistence } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+window.__ayaAppUser = async function () {
+  try {
+    var app = getApps()[0] || initializeApp({
+      apiKey: 'AIzaSyD8ugMGKT2g-Z2tOBvIKHim7R-FwLaU0Xo',
+      authDomain: 'ayadati-halan-site.firebaseapp.com',
+      projectId: 'ayadati-halan-site'
+    });
+    var auth = getAuth(app);
+    await auth.authStateReady();
+    var u = auth.currentUser;
+    if (!u) return null;
+    await u.reload();
+    return { uid: u.uid, email: u.email, verified: !!u.emailVerified, token: await u.getIdToken() };
+  } catch (e) { return null; }
+};
 window.__ayaAppSignIn = async function (email, password) {
   try {
     var app = getApps()[0] || initializeApp({
