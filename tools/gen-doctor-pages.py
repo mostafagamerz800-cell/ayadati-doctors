@@ -34,26 +34,27 @@ SITE='https://ayadatihalan.com'
 def esc(s): return html.escape(str(s or ''),quote=True)
 def page(d, slug):
     name=d.get('doctorName') or d.get('clinicName') or ''
+    clinic_name=d.get('clinicName') or ('عيادة د. '+name)
     spec=SPEC.get(d.get('specialtyId',''), d.get('specialtyCustom','') or '')
     price=int(d.get('pricePiastres') or 0)//100
     addr=d.get('address','') or ''
     hours=f"{d.get('openFrom','')} – {d.get('openTo','')}" if d.get('openFrom') else ''
+    slot=d.get('slotMinutes','') or ''
     clinic=d.get('clinicId','')
+    maps=d.get('mapsUrl','') or ''
+    initial=(name or '?').strip()[:1]
+    rating=d.get('ratingAvg'), d.get('ratingCount')
     url=f"{SITE}/d/{slug}/"
-    ld={
-      "@context":"https://schema.org","@type":"Physician",
-      "name":"د. "+name,
-      "url":url,
-      "medicalSpecialty":spec,
-      "address":{"@type":"PostalAddress","streetAddress":addr,"addressCountry":"EG"},
-      "areaServed":"مصر",
-      "priceRange":(f"{price} ج.م" if price else ""),
-      "availableService":{"@type":"MedicalProcedure","name":"كشف"}
-    }
-    if d.get('mapsUrl'): ld["hasMap"]=d['mapsUrl']
+    ld={"@context":"https://schema.org","@type":"Physician","name":"د. "+name,"url":url,
+        "medicalSpecialty":spec,"address":{"@type":"PostalAddress","streetAddress":addr,"addressCountry":"EG"},
+        "areaServed":"مصر","priceRange":(f"{price} ج.م" if price else ""),
+        "availableService":{"@type":"MedicalProcedure","name":"كشف"}}
+    if maps: ld["hasMap"]=maps
     ld=json.dumps({k:v for k,v in ld.items() if v},ensure_ascii=False)
     title=f"د. {name} — {spec} في {addr.split('،')[0] if addr else 'مصر'} | عيادتي حالًا"
-    desc=f"احجز مع د. {name}" + (f"، {spec}" if spec else "") + (f"، {addr}" if addr else "") + f". سعر الكشف {price} جنيه، والمواعيد {hours}. الحجز من غير حساب."
+    desc=f"احجز مع د. {name}" + (f"، {spec}" if spec else "") + (f"، {addr}" if addr else "") + (f". سعر الكشف {price} جنيه، والمواعيد {hours}. الحجز من غير حساب.")
+    star='<svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true" style="display:block"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" fill="#d3a63a" stroke="#ae8735" stroke-width="1.1"/></svg>'
+    capsule='<p class="vd-capsule"><span class="vd-cap-star">'+star+'</span><b>'+rating[0].toFixed(1)+'</b><i></i><span class="vd-cap-count">'+str(rating[1])+' تقييم</span></p>' if (rating[1] and rating[0]) else '<p class="vd-rating-empty">لا يوجد تقييم بعد · يفتح التقييم بعد الزيارة</p>'
     return f"""<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -68,49 +69,94 @@ def page(d, slug):
 <meta property="og:url" content="{url}">
 <meta property="og:locale" content="ar_EG">
 <link rel="preload" href="/assets/fonts/tajawal-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/tajawal-700-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{{font-family:Tajawal;font-style:normal;font-display:swap;font-weight:400;src:url(/assets/fonts/tajawal-400-arabic.woff2) format("woff2")}}
 @font-face{{font-family:Tajawal;font-style:normal;font-display:swap;font-weight:700;src:url(/assets/fonts/tajawal-700-arabic.woff2) format("woff2")}}
-:root{{--ink:#173B36;--gold:#ae8735;--gold-l:#e5bc62;--paper:#fbfaf6;--line:#e6e2d6;--muted:#7C8C85}}
+:root{{--ink:#173B36;--gold:#ae8735;--gold-l:#e5bc62;--paper:#fbfaf6;--line:#e6e2d6;--muted:#7C8C85;--card:#fffefa}}
 *{{box-sizing:border-box}}
-body{{margin:0;background:var(--paper);color:var(--ink);font-family:Tajawal,Tahoma,Arial,sans-serif;line-height:1.7}}
+body{{margin:0;background:var(--paper);color:var(--ink);font-family:Tajawal,Tahoma,Arial,sans-serif;line-height:1.75}}
+a{{color:inherit}}
 header{{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line);background:#fff}}
-header a{{color:var(--ink);text-decoration:none;font-weight:700}}
-main{{max-width:640px;margin:0 auto;padding:18px 16px 40px}}
-.crumb{{font-size:.82rem;color:var(--muted);margin:0 0 10px}}
-.crumb a{{color:var(--muted)}}
-h1{{font-size:1.5rem;margin:0 0 2px}}
-.spec{{color:var(--muted);margin:0 0 14px}}
-.card{{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 16px 18px;box-shadow:0 8px 24px rgba(23,59,54,.06)}}
-.row{{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:.95rem}}
-.row:last-of-type{{border-bottom:0}}
+header .brand{{font-weight:700;text-decoration:none;font-size:1.05rem}}
+header .dir{{text-decoration:none;font-size:.9rem;color:var(--muted)}}
+main{{max-width:660px;margin:0 auto;padding:16px 16px 44px}}
+.crumb{{font-size:.82rem;color:var(--muted);margin:0 0 12px}}
+.card{{background:var(--card);border:1px solid var(--line);border-radius:21px;box-shadow:0 8px 24px rgba(23,59,54,.06);padding:16px 15px 15px}}
+.top{{display:flex;align-items:center;gap:11px}}
+.aya-avatar{{color:#214a40;background:linear-gradient(140deg,#d0e5d7,#e9f2e4);border-radius:18px;flex:none;place-items:center;width:54px;height:54px;font-size:1.15rem;font-weight:700;display:grid;overflow:hidden}}
+.t h1{{font-size:1.2rem;line-height:1.35;margin:0}}
+.t p{{color:var(--muted);font-size:.9rem;margin:2px 0 0}}
+.price{{display:inline-block;background:#fdf3dc;color:#8a6a1f;border-radius:999px;padding:4px 13px;font-weight:700;font-size:.9rem;margin:12px 0 0}}
+.facts{{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;display:grid;gap:8px}}
+.row{{display:flex;justify-content:space-between;gap:14px;font-size:.93rem}}
 .row dt{{color:var(--muted);margin:0}}
-.row dd{{margin:0;font-weight:700}}
-.price{{display:inline-block;background:#fdf3dc;color:#8a6a1f;border-radius:999px;padding:3px 12px;font-weight:700;font-size:.9rem;margin:10px 0 0}}
-.cta{{display:block;text-align:center;background:var(--gold-l);color:#10221f;text-decoration:none;font-weight:700;border-radius:14px;padding:14px;margin-top:16px}}
-.cta:hover{{background:#d9ae4e}}
-.note{{font-size:.8rem;color:var(--muted);text-align:center;margin-top:10px}}
+.row dd{{margin:0;font-weight:700;text-align:left}}
+.vd-capsule{{display:inline-flex;align-items:center;gap:6px;height:22px;box-sizing:border-box;padding:3px 8px;border-radius:999px;border:1px solid rgba(174,135,53,.36);background:#fdf8ec;margin:4px 0 0}}
+.vd-capsule b{{font-size:12px;font-weight:700;color:#173B36;line-height:1}}
+.vd-capsule i{{display:block;width:1px;height:8px;background:rgba(174,135,53,.42)}}
+.vd-capsule .vd-cap-count{{font-size:9.5px;font-weight:600;color:#7C8C85;line-height:1}}
+.vd-cap-star{{display:flex;align-items:center}}
+.vd-rating-empty{{font-size:.82rem;color:var(--muted);margin:6px 0 0}}
+.cta{{display:block;text-align:center;background:var(--gold-l);color:#10221f;text-decoration:none;font-weight:700;border-radius:14px;padding:14px;margin-top:14px}}
+.cta:active{{transform:scale(.985)}}
+.note{{font-size:.78rem;color:var(--muted);text-align:center;margin:8px 0 0}}
+h2.sec{{font-size:1.05rem;margin:26px 0 10px}}
+.clinic{{background:var(--card);border:1px solid var(--line);border-radius:21px;padding:14px 15px}}
+.clinic h3{{margin:0;font-size:1rem}}
+.clinic p{{margin:4px 0 0;color:var(--muted);font-size:.9rem}}
+.maplink{{display:inline-flex;align-items:center;gap:6px;margin-top:10px;color:#8a6a1f;text-decoration:none;font-weight:700;font-size:.88rem;border:1px solid rgba(174,135,53,.4);border-radius:999px;padding:5px 12px}}
+.steps{{display:grid;gap:10px;counter-reset:s}}
+.step{{display:flex;gap:11px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}}
+.step b{{flex:none;width:24px;height:24px;border-radius:999px;background:#e4f0e6;color:#214a40;display:grid;place-items:center;font-size:.85rem}}
+.step span{{font-size:.92rem}}
+.hours{{background:var(--card);border:1px solid var(--line);border-radius:21px;padding:6px 15px}}
+.hours .row{{border-bottom:1px dashed var(--line);padding:9px 0}}
+.hours .row:last-child{{border-bottom:0}}
 footer{{border-top:1px solid var(--line);padding:16px;text-align:center;font-size:.8rem;color:var(--muted)}}
-footer a{{color:var(--muted)}}
+footer a{{text-decoration:none}}
 </style>
 <script type="application/ld+json">{ld}</script>
 </head>
 <body>
-<header><a href="/">عيادتي حالًا</a><a href="/doctors/" style="font-weight:400;font-size:.9rem">دليل الأطباء</a></header>
+<header><a class="brand" href="/">عيادتي حالًا</a><a class="dir" href="/doctors/">دليل الأطباء</a></header>
 <main>
 <p class="crumb"><a href="/">الرئيسية</a> › <a href="/doctors/">دليل الأطباء</a> › د. {esc(name)}</p>
-<h1>د. {esc(name)}</h1>
-<p class="spec">{esc(spec)}</p>
-<div class="card">
-<dl style="margin:0">
+<section class="card">
+<div class="top"><span class="aya-avatar">{esc(initial)}</span><div class="t"><h1>د. {esc(name)}</h1><p>{esc(spec)}</p></div></div>
+{f'<span class="price">الكشف {price} جنيه</span>' if price else ''}
+<div class="facts">
 {'<div class="row"><dt>العنوان</dt><dd>'+esc(addr)+'</dd></div>' if addr else ''}
 {'<div class="row"><dt>المواعيد</dt><dd dir="ltr">'+esc(hours)+'</dd></div>' if hours else ''}
-{'<div class="row"><dt>مدة الكشف</dt><dd>'+esc(d.get("slotMinutes",""))+' دقيقة</dd></div>' if d.get('slotMinutes') else ''}
-</dl>
-{f'<span class="price">الكشف {price} جنيه</span>' if price else ''}
-<a class="cta" href="/book.html?clinic={esc(clinic)}">احجز مع الطبيب</a>
-<p class="note">الحجز من غير حساب. تعرف دورك وموعدك من أي جهاز.</p>
+{'<div class="row"><dt>مدة الكشف</dt><dd>'+esc(slot)+' دقيقة</dd></div>' if slot else ''}
+<div class="row"><dt>الحجز</dt><dd>من غير حساب</dd></div>
 </div>
+{capsule}
+<a class="cta" href="/book.html?clinic={esc(clinic)}">احجز مع الطبيب</a>
+<p class="note">تعرف دورك وموعدك من أي جهاز.</p>
+</section>
+
+<h2 class="sec">العيادة</h2>
+<section class="clinic">
+<h3>{esc(clinic_name)}</h3>
+<p>{esc(addr)}</p>
+{f'<a class="maplink" href="{esc(maps)}" target="_blank" rel="noopener">الموقع على الخريطة ←</a>' if maps else ''}
+</section>
+
+<h2 class="sec">كيف تحجز</h2>
+<section class="steps">
+<div class="step"><b>1</b><span>اختر الميعاد المناسب من مواعيد العيادة.</span></div>
+<div class="step"><b>2</b><span>اكتب اسمك ورقم موبايلك، ويصلك رقم دورك في العيادة.</span></div>
+<div class="step"><b>3</b><span>تابع دورك من أي جهاز بالرابط الخاص الذي يصلك، من غير حساب.</span></div>
+</section>
+
+<h2 class="sec">المواعيد</h2>
+<section class="hours">
+<div class="row"><dt>أيام العمل</dt><dd>يوميًا</dd></div>
+<div class="row"><dt>من</dt><dd dir="ltr">{esc(d.get('openFrom','') or '—')}</dd></div>
+<div class="row"><dt>إلى</dt><dd dir="ltr">{esc(d.get('openTo','') or '—')}</dd></div>
+{f'<div class="row"><dt>مدة الكشف</dt><dd>'+esc(slot)+' دقيقة</dd></div>' if slot else ''}
+</section>
 </main>
 <footer>عيادتي حالًا — <a href="/doctors/">دليل الأطباء</a> · <a href="/">الرئيسية</a></footer>
 </body>
@@ -122,6 +168,7 @@ try:
     OVERRIDES=_j.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'doctor-slugs.json'),encoding='utf-8'))
 except Exception:
     OVERRIDES={}
+
 docs=get('doctorDirectory')
 out={}
 for d in docs:
