@@ -53,6 +53,7 @@ button.primary:disabled{opacity:.6}
   <form id="joinForm" novalidate>
     <label for="j-doctor">اسم الدكتور</label>
     <input id="j-doctor" type="text" autocomplete="name" placeholder="أحمد سامي" required>
+    <p class="msg" id="j-doctor-msg" role="alert"></p>
     <p class="hint">الاسم دون لقب. يضيف الموقع «د.» تلقائيًا، ويُعرض كـ «د. أحمد سامي».</p>
 
     <label for="j-specialty">التخصص</label>
@@ -182,18 +183,26 @@ button.primary:disabled{opacity:.6}
   el('joinForm').addEventListener('submit', function (ev) {
     ev.preventDefault();
     say('');
-    var doctor = bareName(latn(el('j-doctor').value));
+    var rawName = latn(el('j-doctor').value).trim();
+    var doctor = bareName(rawName);
     var phone = phoneNorm(el('j-phone').value);
     var price = pricePiastres(el('j-price').value);
     var email = el('j-email').value.trim();
     var pass = el('j-pass').value;
     var address = latn(el('j-address').value).trim();
     var center = latn(el('j-center').value).trim();
-    if (doctor.length < 3) { say('اكتب اسم الدكتور.'); return; }
-    if (!phone) { say('رقم الهاتف غير صحيح.'); return; }
+    // The clinic document may not carry the title in the name - the site adds «د.» when it shows
+    // the name, and the rules refuse a stored name that starts with one. Say so in the field itself
+    // instead of letting the save fail with a message that names nothing.
+    say('', el('j-doctor-msg'));
+    if (doctor.length < 3) { say('اكتب اسم الدكتور بدون اللقب، مثل: أحمد سامي.', el('j-doctor-msg')); el('j-doctor').focus(); return; }
+    if (doctor.length > 100) { say('الاسم طويل: ١٠٠ حرف على الأكثر.', el('j-doctor-msg')); el('j-doctor').focus(); return; }
+    if (doctor !== rawName) { say('سنكتب الاسم بدون اللقب: «' + doctor + '»، والموقع يضيف «د.» عند العرض.', el('j-doctor-msg')); }
+    if (!/^\+201[0125][0-9]{8}$/.test(phone)) { say('رقم الموبايل غير صحيح. اكتبه بالشكل 01xxxxxxxxx.', el('j-phone-msg') || el('j-msg')); el('j-phone').focus(); return; }
     if (!el('j-specialty').value) { say('اختر التخصص.'); return; }
     if (!price) { say('اكتب سعر الكشف.'); return; }
     if (!address) { say('اكتب عنوان العيادة.'); return; }
+    if (address.length > 200) { say('العنوان طويل: ٢٠٠ حرف على الأكثر.'); return; }
     if (!center) { say('اكتب المركز أو المدينة.'); return; }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { say('اكتب بريدًا إلكترونيًا صحيحًا.'); return; }
     if (pass.length < 6) { say('كلمة المرور قصيرة: ٦ أحرف على الأقل.'); return; }
@@ -300,7 +309,10 @@ button.primary:disabled{opacity:.6}
     if (d.maps) fields.mapsUrl = { stringValue: d.maps };
     return post(FS + '/clinics?documentId=' + encodeURIComponent(id) + '&key=' + KEY, { fields: fields }, state.idToken)
       .then(function (r) {
-        if (!r.ok) throw new Error('تعذّر حفظ بيانات العيادة. راجع البيانات وحاول مرة أخرى.');
+        if (!r.ok) {
+          try { console.error('[join] clinic write refused:', r.status, JSON.stringify(r.body).slice(0, 400)); } catch (e) {}
+          throw new Error('تعذّر حفظ بيانات العيادة (خطأ ' + r.status + '). راجع اسم الدكتور ورقم الموبايل والعنوان، ثم حاول مرة أخرى. وإن تكرر، أرسل لنا لقطة من هذه الرسالة.');
+        }
         // The owner's membership in their own clinic, written before the pointer: the pointer
         // rule reads it back and refuses a pointer that names a role the account does not hold.
         return post(FS + '/clinics/' + encodeURIComponent(id) + '/members?documentId=' + state.uid + '&key=' + KEY,
