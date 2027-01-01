@@ -192,7 +192,9 @@ var cfg = {
 };
 var app = initializeApp(cfg);
 // Its own visitor identity, so a doctor who is signed in on this browser never books as himself.
-var auth = initializeAuth(app, { persistence: browserLocalPersistence, persistenceKey: "book-preview" });
+/* The same browser session the site uses: a patient who is signed in books with his own
+   account, so the booking shows up in «حجوزاتي». A guest still gets an anonymous session. */
+var auth = initializeAuth(app, { persistence: browserLocalPersistence });
 var db = getFirestore(app);
 
 var el = function (id) { return document.getElementById(id); };
