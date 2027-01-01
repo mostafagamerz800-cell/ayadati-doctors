@@ -624,16 +624,17 @@ el("bookAnother").addEventListener("click", function () {
 /* A guest needs a session to book, but a real session must never be replaced:
    only sign in anonymously when there is no current user. Opening this page while
    signed in as a doctor or a patient leaves that session exactly as it was. */
-var anonTried = false;
-onAuthStateChanged(auth, function (u) {
-  state.uid = u ? u.uid : null;
-  if (!u && !anonTried) {
-    anonTried = true;
-    signInAnonymously(auth).catch(function () {
-      say("listMsg", "تعذّر فتح جلسة للزائر. يُرجى تحديث الصفحة.");
-    });
-  }
-});
+onAuthStateChanged(auth, function (u) { state.uid = u ? u.uid : null; });
+/* A guest needs a session to book, but a real session must never be replaced.
+   Wait for the stored session to resolve, then sign in anonymously only if there
+   is genuinely no user: opening this page as a doctor or a patient changes nothing. */
+var guestSession = auth.authStateReady ? auth.authStateReady() : Promise.resolve();
+guestSession.then(function () {
+  if (auth.currentUser) return;
+  return signInAnonymously(auth).catch(function () {
+    say("listMsg", "تعذّر فتح جلسة للزائر. يُرجى تحديث الصفحة.");
+  });
+}).catch(function () {});
 if (window.AyaChrome) AyaChrome.skeleton(document.getElementById("doctors"), 3);
 loadDoctors();
 </script>
