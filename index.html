@@ -90,7 +90,9 @@ window.PF_ENV=(function(){
           var shell=el('clinic-boot'),root=el('root');if(shell)shell.hidden=true;if(root)root.hidden=false;
         }
         function switchSurface(){
-          if(marketing)document.documentElement.dataset.ayadatiApp=isApp()?'on':'off';
+          /* The flag drives the CSS that shows #root and hides the marketing page, so it is set on
+             both hosts: on ayadatihalan.com there is no marketing page and the app is the page. */
+          document.documentElement.dataset.ayadatiApp=isApp()?'on':'off';
           if(!isApp()){cancel();return}
           if(mounted){show();return}
           if(timer===null)timer=setTimeout(function(){timer=null;delayed(false)},12000);
