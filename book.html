@@ -69,8 +69,8 @@
     width: 44px; height: 44px; border-radius: 14px; background: #e8efe6; color: var(--green);
     display: grid; place-items: center; font-weight: 700; flex: none;
   }
-  .days { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 10px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
-  .days > * { scroll-snap-align: start; flex: 0 0 auto; }
+  .days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; overflow: visible; padding: 4px 0 10px; }
+  .days > * { min-width: 0; }
   .day {
     flex: none; border: 1px solid var(--line); background: #fff; border-radius: 14px;
     padding: 8px 12px; font: inherit; font-size: .8rem; color: var(--ink); cursor: pointer; text-align: center;
