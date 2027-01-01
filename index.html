@@ -906,10 +906,12 @@ window.PF_ENV=(function(){
     return new Promise(function(res){
       var done=false, fin=function(v){ if(!done){done=true;res(v);} };
       setTimeout(function(){fin(null);},4000);
+      /* Never create this database. Firebase Auth creates it with its own schema; a plain open
+         here makes version 1 with no store, and the SDK's upgrade then waits on this connection
+         for ever, so sign-in never starts. Read it only when it already exists, and close it. */
+      function proceed(){
       var r=indexedDB.open('firebaseLocalStorageDb');
       r.onsuccess=function(){ var db=r.result;
-        /* Close the connection on every exit. This is the database Firebase Auth itself opens;
-           leaving a connection open on each poll (every 1.5s) blocks the SDK's own open. */
         fin=(function(orig){return function(v){try{db.close();}catch(e){}orig(v);};})(fin);
         if(!db.objectStoreNames.contains('firebaseLocalStorage')){fin(null);return;}
         var q=db.transaction('firebaseLocalStorage','readonly').objectStore('firebaseLocalStorage').getAll();
@@ -919,6 +921,13 @@ window.PF_ENV=(function(){
           fin(null); };
         q.onerror=function(){fin(null);}; };
       r.onerror=function(){fin(null);};
+      }
+      if(!indexedDB.databases){ fin(null); return; }
+      indexedDB.databases().then(function(list){
+        var has=false; for(var i=0;i<(list||[]).length;i++){ if(list[i].name==='firebaseLocalStorageDb'){has=true;break;} }
+        if(!has){ fin(null); return; }
+        proceed();
+      }).catch(function(){ fin(null); });
     });
   }
   function poll(){
@@ -967,14 +976,21 @@ window.PF_ENV=(function(){
   var shown=false, busy=false, lastCheck=0;
   function auth(){ return new Promise(function(res){ var done=false,f=function(v){if(!done){done=true;res(v);}};
     setTimeout(function(){f(null);},4000);
-    var r=indexedDB.open('firebaseLocalStorageDb');
+    /* Same rule as the join guard: never create Firebase Auth's database here. */
+    function proceed(){ var r=indexedDB.open('firebaseLocalStorageDb');
     r.onsuccess=function(){var db=r.result;
       f=(function(orig){return function(v){try{db.close();}catch(e){}orig(v);};})(f);
       if(!db.objectStoreNames.contains('firebaseLocalStorage')){f(null);return;}
       var q=db.transaction('firebaseLocalStorage','readonly').objectStore('firebaseLocalStorage').getAll();
       q.onsuccess=function(){var all=q.result||[]; for(var i=0;i<all.length;i++){var v=all[i]&&all[i].value; if(v&&v.stsTokenManager&&v.stsTokenManager.accessToken){f({uid:v.uid,token:v.stsTokenManager.accessToken});return;}} f(null);};
       q.onerror=function(){f(null);};};
-    r.onerror=function(){f(null);}; }); }
+    r.onerror=function(){f(null);}; }
+    if(!indexedDB.databases){ f(null); return; }
+    indexedDB.databases().then(function(list){
+      var has=false; for(var i=0;i<(list||[]).length;i++){ if(list[i].name==='firebaseLocalStorageDb'){has=true;break;} }
+      if(!has){ f(null); return; }
+      proceed();
+    }).catch(function(){ f(null); }); }); }
   function clinicRoutes(){ var h=String(location.hash||''); return h.indexOf('#/dashboard')===0||h.indexOf('#/doctor')===0||h.indexOf('#/clinic')===0||h.indexOf('#/subscription')===0; }
   function show(){ if(shown) return; shown=true;
     var d=document.createElement('div'); d.id='aya-stopped-banner';
