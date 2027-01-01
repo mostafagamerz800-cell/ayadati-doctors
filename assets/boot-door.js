@@ -39,10 +39,14 @@
     // The public directory is a finished page, not a stuck app: the door must not sit over a card.
     var vd = document.getElementById('aya-visitor-directory');
     if (vd && vd.offsetParent !== null) { remove(); return; }
+    /* The doctor's landing is a finished page too. A floating door over its hero and its
+       pricing is clutter, not help. */
+    var mk = document.getElementById('marketing-site');
+    if (mk && mk.offsetParent !== null) { remove(); return; }
     if (appDrawn() || document.getElementById(ID)) return;
     var a = document.createElement('a');
     a.id = ID;
-    a.href = '/';
+    a.href = '/#/directory';
     a.textContent = 'تصفح دليل الأطباء';
     a.setAttribute('dir', 'rtl');
     a.setAttribute('style', 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));z-index:2147483000;'
