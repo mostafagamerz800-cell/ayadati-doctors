@@ -59,6 +59,25 @@
       if (links[i].getAttribute('href') !== '/bookings.html') links[i].setAttribute('href', '/bookings.html');
     }
   }
+  /* Two doors, two sites. The patient site never offers a doctor signup or the doctor portal,
+     and the doctors site never offers the patient's sign-in or booking. */
+  var DOCTOR_DOOR = /^(سجّل عيادتك|سجل عيادتك|سجّل عيادتك وافتح بوابة الدكتور|دخول الأطباء|بوابة الدكتور|إنشاء حساب عيادة)$/;
+  var PATIENT_DOOR = /^(احجز مع دكتور|حجوزاتي|بوابة المريض|تسجيل دخول المريض)$/;
+  function separateDoors(){
+    var doctors = (location.hostname || '').indexOf('doctors.') === 0;
+    var rule = doctors ? PATIENT_DOOR : DOCTOR_DOOR;
+    var nodes = document.querySelectorAll('button, a, [role="button"]');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.closest && el.closest('.aya-app-nav')) continue;      /* the menu has its own rules */
+      var t = (el.textContent || '').trim();
+      if (!t || t.length > 42 || !rule.test(t)) continue;
+      if (el.getAttribute('data-aya-door-hidden') !== '1') {
+        el.setAttribute('data-aya-door-hidden', '1');
+        el.style.setProperty('display', 'none', 'important');
+      }
+    }
+  }
   function tidyNav(){
     var hash = location.hash || '';
     var links = document.querySelectorAll('.settings-link');
@@ -162,6 +181,7 @@
     try { hideCurrentPage(); } catch (e) {}
     try { hideRoleItems(); } catch (e) {}
     try { routeBookingsToPage(); } catch (e) {}
+    try { separateDoors(); } catch (e) {}
   }
   window.addEventListener('hashchange', run);
   document.addEventListener('DOMContentLoaded', run);
