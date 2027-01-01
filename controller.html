@@ -143,7 +143,7 @@ import {
   signInWithRedirect, getRedirectResult,
   signInWithEmailAndPassword, setPersistence, browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 var cfg = {
   apiKey: "AIzaSyD8ugMGKT2g-Z2tOBvIKHim7R-FwLaU0Xo",
@@ -162,7 +162,13 @@ var db = getFirestore(app);
 setPersistence(auth, browserLocalPersistence).catch(function () {});
 
 var el = function (id) { return document.getElementById(id); };
-var state = { uid: null, clinicId: "", clinicName: "", token: "", current: 0, busy: false };
+var state = { uid: null, clinicId: "", clinicName: "", token: "", current: null, next: null, busy: false };
+/* The screen shows the queue, not a counter of its own. The numbers come from the clinic's
+   bookings and the queue state the doctor's app writes, so the waiting room always sees the
+   turn the patient was actually given. */
+var queueRows = [];
+var queueCurrentId = null;
+var queueUnsub = null;
 
 function say(id, text, kind) {
   var box = el(id);
@@ -187,9 +193,14 @@ function screenUrl(token) {
   return location.origin + "/screen.html?t=" + encodeURIComponent(token);
 }
 
+function waitingRows() {
+  return queueRows.filter(function (r) { return r.status === "confirmed" || r.status === "arrived"; })
+    .sort(function (a, b) { return (Number(a.turn) || 0) - (Number(b.turn) || 0); });
+}
+
 function render() {
-  el("currentNum").textContent = state.current > 0 ? String(state.current) : "—";
-  el("nextLine").textContent = "التالي: " + (state.current + 1);
+  el("currentNum").textContent = state.current ? String(state.current) : "—";
+  el("nextLine").textContent = state.next ? ("التالي: " + state.next) : "لا يوجد دور في الانتظار";
   var url = state.token ? screenUrl(state.token) : "";
   el("screenUrl").value = url;
   el("openScreen").href = url || "#";
@@ -201,15 +212,46 @@ async function loadClinic(uid) {
   return (userDoc.data().clinicId || "").toString();
 }
 
+/* One source of truth: the clinic's own queue. `currentInConsult` names the patient in the
+   room; his booking carries the turn the patient was given. The next line is the smallest turn
+   still waiting. */
+function publishQueue() {
+  var waiting = waitingRows();
+  var inRoom = queueRows.filter(function (r) { return r.id === queueCurrentId; })[0] || null;
+  state.current = inRoom && Number(inRoom.turn) ? Number(inRoom.turn) : null;
+  state.next = waiting.length ? (Number(waiting[0].turn) || null) : null;
+  render();
+  if (!state.token) return;
+  setDoc(doc(db, "screens", state.token), {
+    clinicId: state.clinicId,
+    clinicName: state.clinicName || "",
+    current: state.current,
+    next: state.next,
+    note: "",
+    updatedAt: Date.now()
+  }, { merge: true }).catch(function () {});
+}
+
+function watchQueue() {
+  if (queueUnsub) { queueUnsub(); queueUnsub = null; }
+  queueRows = [];
+  queueUnsub = onSnapshot(collection(db, "clinics", state.clinicId, "bookings"), function (snap) {
+    var rows = [];
+    snap.forEach(function (d) { var v = d.data(); v.id = d.id; rows.push(v); });
+    queueRows = rows;
+    publishQueue();
+  }, function () {
+    say("panelMsg", "تعذّر قراءة الطابور الآن. تحقّق من الصلاحيات.", "warn");
+  });
+  onSnapshot(doc(db, "clinics", state.clinicId, "meta", "queueState"), function (snap) {
+    queueCurrentId = snap.exists() ? (snap.data().currentInConsult || null) : null;
+    publishQueue();
+  }, function () {});
+}
+
 async function loadScreen() {
-  if (!state.token) { state.current = 0; render(); return; }
-  try {
-    var snap = await getDoc(doc(db, "screens", state.token));
-    state.current = snap.exists() ? Number(snap.data().current || 0) : 0;
-    say("panelMsg", "", "");
-  } catch (e) {
-    say("panelMsg", "تعذّر قراءة الشاشة الآن. الحفظ قد يكون موقوفًا من إعدادات المشروع.", "warn");
-  }
+  if (!state.token) { render(); return; }
+  say("panelMsg", "", "");
   render();
 }
 
@@ -248,6 +290,7 @@ async function startSession(user) {
   if (!stored) { try { localStorage.setItem(tokenKey(), state.token); } catch (e) {} }
   render();
   await loadScreen();
+  watchQueue();
 }
 
 onAuthStateChanged(auth, function (user) {
@@ -307,19 +350,41 @@ el("emailBtn").addEventListener("click", async function () {
 
 el("signOut").addEventListener("click", function () { signOut(auth); });
 
+/* The button does what the doctor does in the app: it moves the next patient into the room,
+   with the same three writes in one transaction — the booking, the queue state and the history
+   entry the rules require — so the waiting room and the doctor never disagree. */
 el("nextBtn").addEventListener("click", async function () {
   if (state.busy) return;
+  var waiting = waitingRows();
+  if (!waiting.length) { say("panelMsg", "لا يوجد مريض في الانتظار.", "warn"); return; }
+  var target = waiting[0];
   state.busy = true;
   el("nextBtn").disabled = true;
-  var target = state.current + 1;
   try {
-    await writeScreen(target);
-    state.current = target;
-    say("panelMsg", "تم النداء على الدور " + target + ".", "ok");
+    await runTransaction(db, async function (tx) {
+      var qRef = doc(db, "clinics", state.clinicId, "meta", "queueState");
+      var bRef = doc(db, "clinics", state.clinicId, "bookings", target.id);
+      var qs = await tx.get(qRef);
+      var bs = await tx.get(bRef);
+      if (!bs.exists()) throw new Error("الطابور تغيّر. حاول مرة أخرى.");
+      if (qs.exists() && qs.data().currentInConsult) {
+        var curId = qs.data().currentInConsult;
+        var cur = queueRows.filter(function (r) { return r.id === curId; })[0];
+        if (cur && cur.status === "in-consult") throw new Error("فيه مريض في الغرفة بالفعل.");
+      }
+      var now = Date.now();
+      var from = String(bs.data().status || "");
+      tx.update(bRef, { status: "in-consult", lastActor: state.uid, updatedAt: now });
+      tx.set(qRef, { currentInConsult: target.id });
+      tx.set(doc(db, "clinics", state.clinicId, "bookings", target.id, "history", String(now)), {
+        at: now, actor: state.uid, actorRole: "doctor", from: from, to: "in-consult",
+        turn: bs.data().turn === undefined ? null : bs.data().turn
+      });
+    });
+    say("panelMsg", "تم النداء على الدور " + (target.turn || "") + ".", "ok");
   } catch (e) {
-    say("panelMsg", "لم تُحفظ الشاشة: " + (e && e.message ? e.message : e), "err");
+    say("panelMsg", "لم يُحفظ النداء: " + (e && e.message ? e.message : e), "err");
   }
-  render();
   state.busy = false;
   el("nextBtn").disabled = false;
 });
