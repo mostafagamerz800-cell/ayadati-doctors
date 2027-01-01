@@ -62,5 +62,8 @@
 
   timer = setTimeout(show, 6000);
   setInterval(function () { if (appDrawn()) hideShell(); }, 800);
+  // The public directory draws its own page without the app: as soon as it is there, the door
+  // has nothing to offer and must not sit over a doctor card.
+  setInterval(function () { if (document.getElementById('aya-visitor-directory')) remove(); }, 700);
   window.addEventListener('hashchange', function () { if (appDrawn()) remove(); });
 })();
