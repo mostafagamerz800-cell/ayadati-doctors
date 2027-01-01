@@ -29,6 +29,11 @@ window.PF_ENV=(function(){
         st.id = 'aya-host-split';
         st.textContent = '#marketing-site{display:none!important}';
         document.head.appendChild(st);
+        /* The patient site opens on the directory, not on a landing that needs the app.
+           visitor-directory.js draws it from one Firestore read. */
+        if (!location.hash) {
+          try { history.replaceState(null, '', location.pathname + location.search + '#/directory'); } catch (e) { location.hash = '#/directory'; }
+        }
       })();
     </script>
     <title>عيادتي حالًا | نظام حجز وإدارة العيادات للأطباء في مصر</title>
@@ -114,7 +119,7 @@ window.PF_ENV=(function(){
 <script src="/assets/notif-control.js?v=2" defer></script>
   <script src="/assets/ux-fixes.js?v=2" defer></script>
 <script src="/assets/doctor-slugs.js?v=1" defer></script>
-<script src="/assets/visitor-directory.js?v=33" defer></script>
+<script src="/assets/visitor-directory.js?v=34" defer></script>
 <script>
 /* The app bundle is 1.4 MB and the directory does not use any of it: on the directory's own
    routes the page is drawn by visitor-directory.js, and the bundle is loaded on idle (or on the
@@ -130,19 +135,13 @@ window.PF_ENV=(function(){
     s.src = appSrc;
     document.head.appendChild(s);
   }
-  var h = location.hash || '';
-  var appRoute = !(h === '' || h === '#/' || h.indexOf('#/directory') === 0);
-  if (appRoute) add();
-  else {
-    // Let the directory finish its own paint first: the app is not needed for it.
-    var later = function () {
-      if ('requestIdleCallback' in window) requestIdleCallback(add, { timeout: 4000 });
-      else setTimeout(add, 3000);
-    };
-    if (document.readyState === 'complete') later();
-    else window.addEventListener('load', later);
-  }
-  window.addEventListener('hashchange', add);
+  function appRoute(h) { return !(h === '' || h === '#/' || h.indexOf('#/directory') === 0); }
+  if (appRoute(location.hash || '')) add();
+  /* «افتح التطبيق» and the portals load it on the click; the directory never does, so a visitor
+     on a slow line sees doctors without waiting for 458 KB they do not need. */
+  window.addEventListener('hashchange', function () {
+    if (appRoute(location.hash || '')) add();
+  });
 })();
 </script>
     

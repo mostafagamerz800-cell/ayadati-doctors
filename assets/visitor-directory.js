@@ -387,15 +387,21 @@
   /* The patient door on the front page opens the directory in place. It does not use the hash:
      the app loads on the landing too, and it normalises an unknown route back to the root,
      which would throw the visitor out of the directory the moment they opened it. */
+  /* The boot screen belongs to the app. On the directory route the app is not loaded at all,
+     so nothing else would ever dismiss it: the directory does it as soon as it draws. */
+  function hideBoot() {
+    var b = document.getElementById('aya-boot-static');
+    if (b && !b.hidden) { b.hidden = true; b.style.display = 'none'; }
+  }
   window.__ayaOpenDirectory = function () {
     window.__vdOpen = 1;
     show(); load();
     return false;
   };
   function tick() {
-    if (window.__vdOpen) { show(); load(); return; }
+    if (window.__vdOpen) { show(); load(); hideBoot(); return; }
     if (appDrawn()) { hide(); return; }
-    if (onDirectoryRoute()) { show(); load(); return; }
+    if (onDirectoryRoute()) { show(); load(); hideBoot(); return; }
     hide();
     if (marketingShown()) {
       var boot = document.getElementById('aya-boot-static');
