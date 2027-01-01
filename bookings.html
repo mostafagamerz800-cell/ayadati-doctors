@@ -124,7 +124,7 @@ function cardHtml(b) {
   const w = whenText(b);
   const past = Number(b.slotAt || 0) < Date.now() - 3600e3;
   const price = Number(b.pricePiastres);
-  const money = Number.isFinite(price) && price > 0 ? num(Math.round(price / 100)) + ' ج.م' : '';
+  const money = Number.isFinite(price) && price > 0 ? Math.round(price / 100) + ' ج.م' : '';
   return '<article class="card' + (past ? ' past' : '') + '">'
     + '<div class="row">'
     +   '<div class="who"><b>' + esc(b.doctorName || 'عيادة') + '</b>'
