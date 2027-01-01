@@ -153,6 +153,15 @@ button.primary:disabled{opacity:.6}
       return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(c));
     });
   }
+  // The rules refuse a clinic whose doctorName carries the title («د. أحمد»), because the site adds
+  // the title itself when it shows the name. A doctor typing his name the natural way would be told
+  // only «تعذّر حفظ بيانات العيادة», so the title is stripped here, before validation and storage.
+  function bareName(v) {
+    return String(v == null ? '' : v)
+      .replace(/^\s*(دكتور|دكتورة|د|Doctor|doctor|DR|Dr|dr)\s*[.]?\s+/, '')
+      .replace(/^\s*(دكتور|دكتورة|د|Doctor|doctor|DR|Dr|dr)\s*[.]?\s*$/, '')
+      .trim();
+  }
   function phoneNorm(v) {
     var d = latn(v).replace(/[^0-9]/g, '');
     if (d.indexOf('0020') === 0) d = d.slice(4);
@@ -173,7 +182,7 @@ button.primary:disabled{opacity:.6}
   el('joinForm').addEventListener('submit', function (ev) {
     ev.preventDefault();
     say('');
-    var doctor = latn(el('j-doctor').value).trim();
+    var doctor = bareName(latn(el('j-doctor').value));
     var phone = phoneNorm(el('j-phone').value);
     var price = pricePiastres(el('j-price').value);
     var email = el('j-email').value.trim();
