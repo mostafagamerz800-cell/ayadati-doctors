@@ -102,7 +102,7 @@ window.PF_ENV=(function(){
    routes the page is drawn by visitor-directory.js, and the bundle is loaded on idle (or on the
    first hash change) instead of blocking the first paint. Any other route loads it at once. */
 (function () {
-  var appSrc = '/assets/app-217e078af3.js?v=43';
+  var appSrc = '/assets/app-217e078af3.js?v=44';
   window.__ayaAppSrc = appSrc;
   function add() {
     if (document.querySelector('script[data-aya-app]')) return;
@@ -409,7 +409,7 @@ window.PF_ENV=(function(){
     show();
     var old = document.querySelectorAll('script[data-aya-app]');
     for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
-    var src = (window.__ayaAppSrc || (window.__ayaAppSrc || '/assets/app-217e078af3.js?v=43'));
+    var src = (window.__ayaAppSrc || (window.__ayaAppSrc || '/assets/app-217e078af3.js?v=44'));
     var s = document.createElement('script');
     s.src = src + (retried > 1 ? '&retry=' + retried : '');
     s.type = 'module';
