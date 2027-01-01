@@ -73,7 +73,12 @@
     var target = ROUTES[(m[1] || '').trim()];
     if (!target || location.hash === target) return;
     bounced = true;
-    try { sessionStorage.setItem('aya-open-own-door', '1'); } catch (e) {}
+    /* One redirect per browser session. Without this, a page that lands on a refusal again
+       reloads forever, and the person sees a splash that never ends. */
+    try {
+      if (sessionStorage.getItem('aya-own-door-done') === '1') return;
+      sessionStorage.setItem('aya-own-door-done', target);
+    } catch (e) {}
     location.replace(location.pathname + location.search + target);
     location.reload();
   }
