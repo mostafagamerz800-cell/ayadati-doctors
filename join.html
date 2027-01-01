@@ -288,10 +288,13 @@ button.primary:disabled{opacity:.6}
   function writeClinic(d) {
     var id = 'clinic-' + Math.random().toString(36).slice(2, 12);
     var now = Date.now();
+    // Strip the title here as well: a draft saved before the field was cleaned still carries «د.»
+    // and the rules refuse the clinic for it.
+    var bare = bareName(d.doctor);
     var fields = {
       id: { stringValue: id },
-      name: { stringValue: 'عيادة د. ' + d.doctor },
-      doctorName: { stringValue: d.doctor },
+      name: { stringValue: 'عيادة د. ' + bare },
+      doctorName: { stringValue: bare },
       phone: { stringValue: d.phone },
       specialtyId: { stringValue: d.specialtyId },
       address: { stringValue: d.address },
