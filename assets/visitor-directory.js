@@ -369,7 +369,16 @@
     var mk = document.getElementById('marketing-site');
     return !!(mk && mk.offsetParent !== null);
   }
+  /* The patient door on the front page opens the directory in place. It does not use the hash:
+     the app loads on the landing too, and it normalises an unknown route back to the root,
+     which would throw the visitor out of the directory the moment they opened it. */
+  window.__ayaOpenDirectory = function () {
+    window.__vdOpen = 1;
+    show(); load();
+    return false;
+  };
   function tick() {
+    if (window.__vdOpen) { show(); load(); return; }
     if (appDrawn()) { hide(); return; }
     if (onDirectoryRoute()) { show(); load(); return; }
     hide();

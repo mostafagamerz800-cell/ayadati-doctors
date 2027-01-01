@@ -31,7 +31,15 @@
       if (t === 'احجز مع دكتور') {
         var el2 = nodes[k];
         if (el2.tagName === 'A') {
-          if ((el2.getAttribute('href') || '') !== '#/directory') el2.setAttribute('href', '#/directory');
+          if (el2.getAttribute('href') !== '#/directory') el2.setAttribute('href', '#/directory');
+          if (el2.getAttribute('data-vd-door') !== '1') {
+            el2.setAttribute('data-vd-door', '1');
+            el2.addEventListener('click', function (ev) {
+              if (typeof window.__ayaOpenDirectory === 'function') {
+                ev.preventDefault(); ev.stopPropagation(); window.__ayaOpenDirectory();
+              }
+            }, true);
+          }
         } else if (el2.getAttribute('data-vd-door') !== '1') {
           el2.setAttribute('data-vd-door', '1');
           el2.addEventListener('click', function (ev) {
