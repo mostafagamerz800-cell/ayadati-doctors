@@ -25,8 +25,10 @@
     var nodes = document.querySelectorAll('button,a,[role="button"]');
     for (var k = 0; k < nodes.length; k++){
       var t = (nodes[k].textContent || '').trim();
+      /* One patient entry: the directory search. The hero keeps the doctor call to action. */
       if (t === 'احجز مع دكتور') nodes[k].style.setProperty('display','none','important');
-      if (t === 'سجّل عيادتك') nodes[k].textContent = 'عيادتي حالًا للأطباء';
+      /* The sign-in form's own doctor line stays, worded for the moment: someone already at the form. */
+      if (t === 'سجّل عيادتك وافتح بوابة الدكتور') nodes[k].textContent = 'ليس لديك حساب؟ سجّل عيادتك';
     }
   }
   function tidy(){
