@@ -1,0 +1,10 @@
+/* Narrow-width fixes, loaded last so they win.
+   1. The doctor metrics row must fit a phone instead of running off both edges.
+   2. Nothing floats over the page: the clinic switch goes into the page flow,
+      the sign-in toast moves to the bottom above the nav bar. */
+@media (max-width:900px){
+  .portal-metrics{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;overflow:visible!important;margin:0 0 18px!important}
+  .portal-metrics>.portal-metric{min-width:0!important;width:auto!important;max-width:none!important;flex:none!important;padding:12px 10px!important}
+}
+.clinic-switch{position:static!important;top:auto!important;left:auto!important;right:auto!important;inset:auto!important;z-index:auto!important;margin:0 0 10px!important;direction:rtl}
+#pf-toast{top:auto!important;bottom:calc(96px + env(safe-area-inset-bottom))!important}
