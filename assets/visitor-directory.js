@@ -115,6 +115,18 @@
   }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
+  // The verification claim is the badge and its date, never the syndicate number.
+  function verifiedBadge(r) {
+    if (!r.verified) return '';
+    var label = 'موثّق — تحققنا من قيد النقابة';
+    if (r.verifiedAt > 0) {
+      try {
+        label += ' · ' + new Date(r.verifiedAt).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
+      } catch (e) {}
+    }
+    return '<span class="aya-verified-badge">' + esc(label) + '</span>';
+  }
+
   function cardHtml(r) {
     var spec = r.specialtyCustom || SPECIALTY[r.specialtyId] || '';
     var hours = (r.openFrom && r.openTo) ? r.openFrom + ' – ' + r.openTo : '';
@@ -125,7 +137,7 @@
       + '<a class="vd-card-link" href="book.html?clinic=' + encodeURIComponent(r.id) + '">'
       + '<div class="aya-card-top">'
       + '<span class="aya-avatar">' + esc(initial) + '</span>'
-      + '<div class="aya-card-title"><h2>د. ' + esc(r.name) + '</h2>'
+      + '<div class="aya-card-title"><h2>د. ' + esc(r.name) + verifiedBadge(r) + '</h2>'
       + (spec ? '<p>' + esc(spec) + '</p>' : '') + '</div>'
       + '</div>'
       + price
@@ -291,6 +303,8 @@
           specialtyId: val(f.specialtyId), specialtyCustom: val(f.specialtyCustom),
           openFrom: val(f.openFrom), openTo: val(f.openTo),
           pricePiastres: prices[id] || null,
+          verified: !!(f.verified && f.verified.booleanValue === true),
+          verifiedAt: (f.verifiedAt && f.verifiedAt.integerValue != null) ? Number(f.verifiedAt.integerValue) : 0,
           test: !!(f.test && f.test.booleanValue === true) || !!(f.hidden && f.hidden.booleanValue === true)
         };
       }).filter(function (r) { return r.name && !r.test; });

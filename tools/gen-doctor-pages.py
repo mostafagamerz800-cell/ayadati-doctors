@@ -182,6 +182,7 @@ footer a{{text-decoration:none}}
 </section>
 </main>
 <footer>عيادتي حالًا — <a href="/doctors/">دليل الأطباء</a> · <a href="/">الرئيسية</a></footer>
+<script src="/assets/verified-badge.js?v=1" defer></script>
 </body>
 </html>"""
 
