@@ -129,7 +129,7 @@
     card.id = 'aya-notif-card';
     card.setAttribute('dir', 'rtl');
     card.setAttribute('style', 'margin:14px 0 18px;padding:18px;border-radius:20px;background:linear-gradient(135deg,#f7f4ea,#eef6f1);border:1px solid #e3ece5;box-shadow:0 10px 26px rgba(16,57,49,.07);display:flex;gap:14px;align-items:center;flex-wrap:wrap');
-    var icon = '<span style="flex:0 0 46px;width:46px;height:46px;border-radius:14px;background:#103931;color:#f7f4ea;display:flex;align-items:center;justify-content:center">'
+    var icon = '<span style="flex:0 0 46px;width:46px;height:46px;border-radius:14px;background:#fdf6e3;border:1px solid #e4d6ac;color:#8a6a1f;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(174,135,53,.12)">'
       + '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>';
     var title = st === 'blocked' ? 'الإشعارات موقوفة لهذا الموقع'
       : st === 'unsupported' ? 'هذا المتصفح لا يدعم الإشعارات'
@@ -150,11 +150,11 @@
     if (st === 'ready') {
       var on = document.createElement('button');
       on.type = 'button';
-      on.setAttribute('style', 'min-height:44px;padding:0 22px;border:0;border-radius:999px;background:#103931;color:#fffefa;font:700 .92rem Tajawal,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 16px rgba(16,57,49,.22)');
+      on.setAttribute('style', 'min-height:44px;padding:0 22px;border:1px solid #e4d6ac;border-radius:999px;background:#fdf6e3;color:#7a5a13;font:700 .92rem Tajawal,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 16px rgba(174,135,53,.16)');
       on.textContent = 'فعّل الإشعارات';
       var off = document.createElement('button');
       off.type = 'button';
-      off.setAttribute('style', 'min-height:44px;padding:0 18px;border:1px solid #cfdcd4;border-radius:999px;background:#fff;color:#4a6157;font:700 .88rem Tajawal,system-ui,sans-serif;cursor:pointer');
+      off.setAttribute('style', 'min-height:44px;padding:0 18px;border:1px solid #e2e8e2;border-radius:999px;background:#ffffff;color:#5b7268;font:700 .88rem Tajawal,system-ui,sans-serif;cursor:pointer');
       off.textContent = 'إيقاف';
       off.style.display = 'none';
       on.onclick = async function () {
