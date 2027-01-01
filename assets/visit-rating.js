@@ -140,10 +140,24 @@
     return back;
   }
 
+  /* The card is drawn on #/patient, where the hash carries no clinic. The patient's own booking
+     document names the clinic it belongs to, so read it from there rather than from the route. */
+  function clinicFromBooking(s, bookingKey) {
+    return fetch('https://firestore.googleapis.com/v1/projects/' + DB + '/databases/(default)/documents/bookings/'
+      + encodeURIComponent(bookingKey) + '?key=' + KEY, { headers: { Authorization: 'Bearer ' + s.t } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        var f = d && d.fields && d.fields.clinicId;
+        return f && f.stringValue ? f.stringValue : '';
+      })
+      .catch(function () { return ''; });
+  }
+
   function send(bookingKey, payload) {
     return token().then(function (s) {
       if (!s) return false;
-      var clinic = clinicId();
+      var direct = clinicId();
+      return (direct ? Promise.resolve(direct) : clinicFromBooking(s, bookingKey)).then(function (clinic) {
       if (!clinic) return false;
       var url = 'https://firestore.googleapis.com/v1/projects/' + DB + '/databases/(default)/documents/clinics/'
         + encodeURIComponent(clinic) + '/ratings/' + encodeURIComponent(bookingKey) + '?key=' + KEY;
@@ -154,6 +168,7 @@
         headers: { Authorization: 'Bearer ' + s.t, 'content-type': 'application/json' },
         body: JSON.stringify(body)
       }).then(function (r) { return r.ok; }).catch(function () { return false; });
+      });
     });
   }
 
