@@ -31,6 +31,9 @@ window.PF_ENV=(function(){
         document.head.appendChild(st);
         /* The patient site opens on the directory, not on a landing that needs the app.
            visitor-directory.js draws it from one Firestore read. */
+        /* On the patient site this page's one button is the patient door, not the doctor door. */
+        var enter = document.getElementById('marketing-enter');
+        if (enter) enter.setAttribute('href', '#/patient');
         if (!location.hash) {
           try { history.replaceState(null, '', location.pathname + location.search + '#/directory'); } catch (e) { location.hash = '#/directory'; }
         }
@@ -119,7 +122,7 @@ window.PF_ENV=(function(){
 <script src="/assets/notif-control.js?v=2" defer></script>
   <script src="/assets/ux-fixes.js?v=2" defer></script>
 <script src="/assets/doctor-slugs.js?v=1" defer></script>
-<script src="/assets/visitor-directory.js?v=35" defer></script>
+<script src="/assets/visitor-directory.js?v=36" defer></script>
 <script>
 /* The app bundle is 1.4 MB and the directory does not use any of it: on the directory's own
    routes the page is drawn by visitor-directory.js, and the bundle is loaded on idle (or on the
