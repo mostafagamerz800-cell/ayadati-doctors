@@ -25,8 +25,22 @@
     var nodes = document.querySelectorAll('button,a,[role="button"]');
     for (var k = 0; k < nodes.length; k++){
       var t = (nodes[k].textContent || '').trim();
-      /* One patient entry: the directory search. The hero keeps the doctor call to action. */
-      if (t === 'احجز مع دكتور') nodes[k].style.setProperty('display','none','important');
+      /* The patient half of the front page: the hero's own «احجز مع دكتور», wired to the
+         directory route. It was hidden when the directory lived at the root; now that the
+         directory has its own route, the button is the way in and stays. */
+      if (t === 'احجز مع دكتور') {
+        var el2 = nodes[k];
+        if (el2.tagName === 'A') {
+          if ((el2.getAttribute('href') || '') !== '#/directory') el2.setAttribute('href', '#/directory');
+        } else if (el2.getAttribute('data-vd-door') !== '1') {
+          el2.setAttribute('data-vd-door', '1');
+          el2.addEventListener('click', function (ev) {
+            ev.preventDefault(); ev.stopPropagation();
+            location.hash = '#/directory';
+          }, true);
+        }
+        continue;
+      }
       /* The sign-in form's own doctor line stays, worded for the moment: someone already at the form. */
       if (t === 'سجّل عيادتك وافتح بوابة الدكتور') nodes[k].textContent = 'ليس لديك حساب؟ سجّل عيادتك';
     }
