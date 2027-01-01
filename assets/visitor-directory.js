@@ -363,9 +363,20 @@
     + '#aya-visitor-directory .directory-container{width:calc(100% - 24px)}}';
   document.head.appendChild(css);
 
+  /* The doctor's landing is a finished page, not a stuck app. Nothing may sit over it:
+     not the directory, and not the app's own boot screen, which only the app can dismiss. */
+  function marketingShown() {
+    var mk = document.getElementById('marketing-site');
+    return !!(mk && mk.offsetParent !== null);
+  }
   function tick() {
     if (appDrawn()) { hide(); return; }
-    if (onDirectoryRoute()) { show(); load(); } else hide();
+    if (onDirectoryRoute()) { show(); load(); return; }
+    hide();
+    if (marketingShown()) {
+      var boot = document.getElementById('aya-boot-static');
+      if (boot && !boot.hidden) boot.hidden = true;
+    }
   }
   window.addEventListener('hashchange', function () { setTimeout(tick, 120); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { tick(); setTimeout(tick, 900); });
