@@ -57,7 +57,26 @@
       location.hash = '#/directory';
     }
   }
-  function run(){ forwardFromChooser(); tidy(); tidyNav(); afterSignOut(); }
+  /* One form, and the app opens the door the account belongs to.
+     When the app refuses the portal we asked for, it says which portal the account really has;
+     take the person there instead of leaving them on a refusal wall. */
+  var ROUTES = { 'بوابة المريض': '#/patient', 'بوابة الدكتور': '#/doctor', 'بوابة الاستقبال': '#/reception' };
+  var bounced = false;
+  function openOwnDoor(){
+    if (bounced) return;
+    var el = document.querySelector('.portal-access');
+    if (!el) return;
+    var t = el.innerText || '';
+    if (t.indexOf('هذه البوابة غير متاحة لحسابك') < 0) return;
+    var m = t.match(/الصلاحية الحالية لحسابك هي\s*([^\n.]+)/);
+    if (!m) return;
+    var target = ROUTES[(m[1] || '').trim()];
+    if (!target || location.hash === target) return;
+    bounced = true;
+    location.hash = target;
+    setTimeout(function(){ bounced = false; }, 3000);
+  }
+  function run(){ forwardFromChooser(); tidy(); tidyNav(); afterSignOut(); openOwnDoor(); }
   window.addEventListener('hashchange', run);
   document.addEventListener('DOMContentLoaded', run);
   setInterval(run, 250);
