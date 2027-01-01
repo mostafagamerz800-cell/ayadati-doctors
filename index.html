@@ -141,6 +141,12 @@ window.PF_ENV=(function(){
   #root{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
 }
 </style>
+<style>
+/* The front page has two sides: a doctor opens the app, a patient books a doctor. */
+.marketing-hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 4px}
+.marketing-cta.alt{background:transparent;color:#fffefa;border:1.5px solid rgba(255,254,250,.55)}
+.marketing-cta.alt:hover{background:rgba(255,254,250,.14);color:#fffefa}
+</style>
 </head>
   <body>
 <main class="doctor-marketing" id="marketing-site" dir="rtl" lang="ar">
@@ -154,7 +160,10 @@ window.PF_ENV=(function(){
         <p class="marketing-kicker">من الحجز إلى الكشف</p>
         <h1 id="marketing-title">نظّم مواعيد عيادتك <strong>ودور كل مريض.</strong></h1>
         <p class="marketing-intro">يحجز المريض إلكترونيًا ويعرف رقم دوره. يسجّل الاستقبال وصوله، وتتابع أنت تحديث الطابور من شاشة العيادة.</p>
-        <a class="marketing-cta" id="marketing-enter" href="#/">افتح التطبيق <span aria-hidden="true">←</span></a>
+        <div class="marketing-hero-actions">
+          <a class="marketing-cta" id="marketing-enter" href="#/">افتح التطبيق <span aria-hidden="true">←</span></a>
+          <a class="marketing-cta alt" id="marketing-patient" href="#/directory">احجز مع دكتور <span aria-hidden="true">←</span></a>
+        </div>
         <noscript><p>يتطلب فتح التطبيق تشغيل JavaScript.</p></noscript>
       </div>
       <div class="marketing-flow" aria-hidden="true">
