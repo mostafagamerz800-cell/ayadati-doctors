@@ -73,8 +73,9 @@
     var target = ROUTES[(m[1] || '').trim()];
     if (!target || location.hash === target) return;
     bounced = true;
-    location.hash = target;
-    setTimeout(function(){ bounced = false; }, 3000);
+    try { sessionStorage.setItem('aya-open-own-door', '1'); } catch (e) {}
+    location.replace(location.pathname + location.search + target);
+    location.reload();
   }
   /* Each step isolated: a DOM change the app re-renders over must not stop the others,
      and the door a signed-in account belongs to is the first thing we settle. */
