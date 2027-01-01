@@ -336,7 +336,7 @@
     + '#aya-visitor-directory .aya-card-facts dt{color:#48635a;font-size:.8rem}'
     + '#aya-visitor-directory .aya-card-facts dd{margin:0;font-size:.86rem;color:#173c34;text-align:left}'
     + '#aya-visitor-directory .aya-card-facts .ltr{direction:ltr;unicode-bidi:isolate}'
-    + '#aya-visitor-directory .vd-capsule{display:inline-flex;align-items:center;gap:6px;height:22px;box-sizing:border-box;padding:3px 8px;border-radius:999px;border:1px solid rgba(174,135,53,.36);background:#fdf8ec;margin:7px 0 0}'
+    + '#aya-visitor-directory .directory-card p.vd-capsule{display:inline-flex;width:auto;max-width:100%;align-items:center;gap:6px;height:22px;box-sizing:border-box;padding:3px 8px;border-radius:999px;border:1px solid rgba(174,135,53,.36);background:#fdf8ec;margin:7px 0 0;line-height:1}'
     + '#aya-visitor-directory .vd-capsule b{font-size:12px;font-weight:700;color:#173B36;line-height:1}'
     + '#aya-visitor-directory .vd-capsule i{display:block;width:1px;height:8px;background:rgba(174,135,53,.42)}'
     + '#aya-visitor-directory .vd-capsule .vd-cap-count{font-size:9.5px;font-weight:600;color:#7C8C85;line-height:1}'
