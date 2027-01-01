@@ -1864,8 +1864,8 @@ function hV({onBack:e}){
  (0,IL.useEffect)(()=>{void load()},[]);
  let approve=async(c)=>{setBusy(c.id);setErr(``);try{
    let uid=ET.currentUser.uid,now=Date.now();
-   await Hw(P(V,`clinics/${c.id}`),{verified:!0,verifiedBy:uid,verifiedAt:now,verificationStatus:`approved`,updatedAt:now},{merge:!0});
-    try{await hD(c.id)}catch(e){}
+   await Hw(P(V,`clinics/${c.id}`),{verified:!0,verifiedBy:uid,verifiedAt:now,verificationStatus:`approved`,status:`active`,updatedAt:now},{merge:!0});
+    let __pub;try{__pub=await hD(c.id)}catch(e){__pub={listed:!1,reason:String((e&&e.message)||e||``)}}if(__pub&&__pub.listed===!1){setErr(`لم تُنشر البطاقة في الدليل. السبب: `+String(__pub.reason||`غير معروف`))}
     setRows(function(rs){return rs.map(function(r){return r.id===c.id?Object.assign({},r,{verified:!0,status:`approved`}):r})});
     await load();
  }catch(e){setErr(`تعذّر اعتماد العيادة. حاول مرة أخرى.`)}finally{setBusy(``)}};
