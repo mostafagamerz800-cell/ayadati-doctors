@@ -82,15 +82,17 @@
     a.rel = 'noopener';
     a.textContent = 'شاشة العيادة';
     a.setAttribute('dir', 'rtl');
+    // It belongs with the page's own actions, not floating over the queue: it sits at the top of
+    // the portal workspace, in the flow, and never covers a patient row.
     a.setAttribute('style', [
-      'position:fixed', 'inset-inline-start:14px', 'bottom:96px', 'z-index:8400',
-      'display:inline-flex', 'align-items:center', 'gap:6px',
+      'display:inline-flex', 'align-items:center', 'gap:6px', 'margin:0 0 12px',
       'padding:10px 14px', 'border-radius:999px',
       'background:#103931', 'color:#f4efe2', 'text-decoration:none',
       'font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif',
-      'font-size:.82rem', 'font-weight:600', 'box-shadow:0 6px 18px rgba(16,57,49,.28)'
+      'font-size:.82rem', 'font-weight:600', 'box-shadow:0 6px 18px rgba(16,57,49,.18)'
     ].join(';'));
-    document.body.appendChild(a);
+    var host = document.querySelector('main.portal-workspace') || document.body;
+    host.insertBefore(a, host.firstChild);
   }
 
   // The modular SDK keeps its session in IndexedDB, the older one in localStorage. Both are
