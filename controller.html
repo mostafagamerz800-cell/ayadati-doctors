@@ -227,10 +227,11 @@ function publishQueue() {
     clinicId: state.clinicId,
     clinicName: state.clinicName || "",
     current: state.current,
-    next: state.next,
     note: "",
     updatedAt: Date.now()
-  }, { merge: true }).catch(function () {});
+  }, { merge: true }).catch(function (e) {
+    say("panelMsg", "تعذّر تحديث الشاشة: " + (e && e.message ? e.message : e), "warn");
+  });
 }
 
 function watchQueue() {
