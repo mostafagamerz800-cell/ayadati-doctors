@@ -153,7 +153,10 @@ var cfg = {
   messagingSenderId: "198592345670",
   appId: "1:198592345670:web:bfb5edfb1e3ed00a683c47"
 };
-var app = initializeApp(cfg);
+// A separate Firebase app for this page, on purpose. With the default app it shared the doctor's
+// saved sign-in with the main app, and merely opening this page reset that shared auth state, which
+// signed him out of the app mid-clinic. A named app keeps its own storage key, so the two never touch.
+var app = initializeApp(cfg, "aya-controller");
 var auth = getAuth(app);
 var db = getFirestore(app);
 setPersistence(auth, browserLocalPersistence).catch(function () {});
