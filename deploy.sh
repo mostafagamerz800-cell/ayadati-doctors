@@ -10,6 +10,9 @@ MSG="${1:-deploy}"
 TOKEN=$(git remote get-url origin | sed 's|https://x-access-token:\([^@]*\)@.*|\1|')
 DOCTORS="https://x-access-token:$TOKEN@github.com/mostafagamerz800-cell/ayadati-doctors.git"
 
+# Every deploy gets a new shell cache name, so a returning browser cannot keep an older build.
+STAMP=$(date +%Y-%m-%d-%H%M)
+sed -i "s/^const SHELL_CACHE = 'aya-shell-[^']*';/const SHELL_CACHE = 'aya-shell-$STAMP';/" sw.js
 printf 'ayadatihalan.com' > CNAME
 git add -A
 git commit -m "$MSG" || true

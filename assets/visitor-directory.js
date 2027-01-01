@@ -254,7 +254,7 @@
   }
 
   function show() {
-    if (appDrawn() || !onDirectoryRoute()) { hide(); return; }
+    if (!window.__vdOpen && (appDrawn() || !onDirectoryRoute())) { hide(); return; }
     if (!panel) build();
     panel.style.display = 'block';
     var boot = document.getElementById('aya-boot-static');

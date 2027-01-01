@@ -96,7 +96,7 @@ window.PF_ENV=(function(){
 <script src="/assets/latn-digits.js?v=1" defer></script>
   <script src="/assets/ux-fixes.js?v=2" defer></script>
 <script src="/assets/doctor-slugs.js?v=1" defer></script>
-<script src="/assets/visitor-directory.js?v=28" defer></script>
+<script src="/assets/visitor-directory.js?v=29" defer></script>
 <script>
 /* The app bundle is 1.4 MB and the directory does not use any of it: on the directory's own
    routes the page is drawn by visitor-directory.js, and the bundle is loaded on idle (or on the
@@ -354,10 +354,16 @@ window.PF_ENV=(function(){
   navigator.serviceWorker.addEventListener('controllerchange', function () {
     if (reloaded) return;
     reloaded = true;
-    /* SILENT: reloading here loses the route the doctor was on, and losing his place is worse
-       than a tab that is one build behind. Record that a new worker took over and stay put;
-       closing and reopening the app takes the new build. */
+    /* A new worker has taken over, so the code in this tab is a build behind. Reload once so
+       the person is looking at the build that is actually live. A reload keeps the address
+       including its route, so the doctor lands back on the screen he was on; once per session,
+       so a worker that keeps changing cannot trap the page in a reload loop. */
     window.__ayaSwChanged = 1;
+    try {
+      if (sessionStorage.getItem('aya-sw-reloaded') === '1') return;
+      sessionStorage.setItem('aya-sw-reloaded', '1');
+    } catch (e) { return; }
+    location.reload();
   });
   navigator.serviceWorker.ready.then(function (reg) {
     try { reg.update(); } catch (e) {}

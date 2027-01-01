@@ -6,7 +6,7 @@
    Firestore, Google APIs, the invite endpoint or any other API is ever cached or served
    from a cache: a doctor must never see yesterday's queue because of us. */
 
-const SHELL_CACHE = 'aya-shell-2027-01-01-1515';
+const SHELL_CACHE = 'aya-shell-2027-01-01-1922';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -80,7 +80,7 @@ self.addEventListener('fetch', (event) => {
         // Bypass the browser's HTTP cache: GitHub Pages sends max-age=600 on the HTML, and a
         // cache hit there would hand back the previous deploy for up to ten minutes even though
         // this handler is network-first.
-        const fresh = await timedFetch(new Request(request, { cache: 'no-store' }), 1500);
+        const fresh = await timedFetch(new Request(request, { cache: 'no-store' }), 6000);
         if (fresh && fresh.ok) {
           const cache = await caches.open(SHELL_CACHE);
           cache.put('/index.html', fresh.clone()).catch(() => {});
