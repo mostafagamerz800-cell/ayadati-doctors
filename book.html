@@ -621,10 +621,19 @@ el("bookAnother").addEventListener("click", function () {
   state.doctor = null; state.slot = null; show("step-list"); renderDoctors("");
 });
 
-signInAnonymously(auth).catch(function () {
-  say("listMsg", "تعذّر فتح جلسة للزائر. يُرجى تحديث الصفحة.");
+/* A guest needs a session to book, but a real session must never be replaced:
+   only sign in anonymously when there is no current user. Opening this page while
+   signed in as a doctor or a patient leaves that session exactly as it was. */
+var anonTried = false;
+onAuthStateChanged(auth, function (u) {
+  state.uid = u ? u.uid : null;
+  if (!u && !anonTried) {
+    anonTried = true;
+    signInAnonymously(auth).catch(function () {
+      say("listMsg", "تعذّر فتح جلسة للزائر. يُرجى تحديث الصفحة.");
+    });
+  }
 });
-onAuthStateChanged(auth, function (u) { state.uid = u ? u.uid : null; });
 if (window.AyaChrome) AyaChrome.skeleton(document.getElementById("doctors"), 3);
 loadDoctors();
 </script>
