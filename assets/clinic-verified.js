@@ -20,19 +20,21 @@
   function isVerified(f) { return !!(f && f.verified && f.verified.booleanValue === true); }
   function regNumber(f) { return (f && f.regNumber && f.regNumber.stringValue) || ''; }
 
-  function badge() {
+  // The badge is the whole public claim: verified, and when. The syndicate number itself is
+  // never printed on a public page.
+  function badge(f) {
     var b = document.createElement('span');
     b.className = 'aya-verified-badge';
     b.setAttribute('style', 'display:inline-flex;align-items:center;gap:4px;margin-inline-start:6px;padding:1px 9px;border-radius:999px;background:#f4ecd6;color:#7a5a13;border:1px solid #e4d6ac;font:700 11.5px/1.9 Tajawal,system-ui,sans-serif;vertical-align:middle;white-space:nowrap');
-    b.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span>موثّق</span>';
+    var when = 0;
+    try { when = Number((f && f.verifiedAt && f.verifiedAt.integerValue) || 0); } catch (e) { when = 0; }
+    var label = 'موثّق — تحققنا من قيد النقابة';
+    if (when > 0) {
+      try { label += ' · ' + new Date(when).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) {}
+    }
+    b.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span></span>';
+    b.lastChild.textContent = label;
     return b;
-  }
-  function syndicate(reg, light) {
-    var p = document.createElement('p');
-    p.className = 'aya-syndicate-number';
-    p.setAttribute('style', 'margin:6px 0 0;font:500 12.5px/1.8 Tajawal,system-ui,sans-serif;color:' + (light ? '#cfe0d8' : '#5c6f66'));
-    p.textContent = 'رقم القيد بالنقابة: ' + reg;
-    return p;
   }
 
 
@@ -53,12 +55,7 @@
       if (!host || !f) return;
       if (isVerified(f) && !host.querySelector('.aya-verified-badge')) {
         var cat = host.querySelector('.aya-profile-specialty');
-        if (cat) cat.appendChild(badge());
-      }
-      var reg = regNumber(f);
-      if (reg && !document.querySelector('.aya-syndicate-number')) {
-        var h1 = host.querySelector('h1');
-        if (h1) h1.insertAdjacentElement('afterend', syndicate(reg, true));
+        if (cat) cat.appendChild(badge(f));
       }
       honorific(host.querySelector('h1'));
     });
@@ -76,12 +73,7 @@
           if (!f) return;
           honorific(card.querySelector('h2'));
           var cat = card.querySelector('.aya-card-category');
-          if (isVerified(f) && cat && !cat.querySelector('.aya-verified-badge')) cat.appendChild(badge());
-          var reg = regNumber(f);
-          if (reg && !card.querySelector('.aya-syndicate-number')) {
-            var top = card.querySelector('.aya-card-top');
-            if (top) top.insertAdjacentElement('afterend', syndicate(reg));
-          }
+          if (isVerified(f) && cat && !cat.querySelector('.aya-verified-badge')) cat.appendChild(badge(f));
         });
       })(cards[i]);
     }
