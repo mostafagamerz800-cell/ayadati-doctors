@@ -183,6 +183,7 @@
       +   '</div>'
       + '</header>'
       + '<nav class="vd-sheet" id="vd-sheet" hidden>'
+      +   '<a href="#/patient">تسجيل الدخول</a>'
       +   '<a href="#/patient">حجوزاتي</a>'
       +   '<a href="#/directory">دليل الأطباء</a>'
       + '</nav>'

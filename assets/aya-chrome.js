@@ -4,7 +4,7 @@
     ['/', 'دليل الأطباء'],
     ['/book.html', 'احجز موعدًا'],
     ['/#/patient', 'حجوزاتي'],
-    ['/#/join', 'تسجيل الدخول']
+    ['/#/patient', 'تسجيل الدخول']
   ];
   function build() {
     var host = document.getElementById('aya-chrome');
