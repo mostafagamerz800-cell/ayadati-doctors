@@ -1184,10 +1184,13 @@ function pfNotifWant() {
   if ((st.shown || 0) >= 2) return null;
   return st;
 }
-function pfNotifClose() { var el = document.getElementById('pf-notif'); if (el) el.remove(); }
+function pfNotifClose() { var el = document.getElementById('pf-notif'); if (el) el.remove();
+  var _ib = document.getElementById('pf-install-bar'); if (_ib && _ib.getAttribute('data-pf-hid') === '1') { _ib.removeAttribute('data-pf-hid'); _ib.style.display = ''; } }
 function pfNotifShow(text) {
   if (document.getElementById('pf-notif')) return;
   pfStyle();
+  var _ib = document.getElementById('pf-install-bar');
+  if (_ib && _ib.getAttribute('data-pf-hid') !== '1') { _ib.setAttribute('data-pf-hid', '1'); _ib.style.display = 'none'; }
   var el = document.createElement('div');
   el.id = 'pf-notif';
   el.setAttribute('dir', 'rtl');
