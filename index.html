@@ -1012,5 +1012,21 @@ window.PF_ENV=(function(){
   setTimeout(check, 2000);
 })();
 </script>
+<script>
+/* The install bar and the notification prompt both sit at the bottom of the app home and used to
+   cover each other, hiding the login card. Keep them stacked with a gap, whichever appears first. */
+(function () {
+  function fix() {
+    var bar = document.getElementById('pf-install-bar');
+    var notif = document.getElementById('pf-notif');
+    if (!notif) return;
+    if (!bar) { notif.style.bottom = ''; return; }
+    var h = bar.getBoundingClientRect().height || 0;
+    if (h) notif.style.bottom = (h + 12) + 'px';
+  }
+  setInterval(fix, 700);
+  window.addEventListener('resize', fix);
+})();
+</script>
 </body>
 </html>
