@@ -243,6 +243,10 @@
       this.setAttribute('aria-pressed', on ? 'false' : 'true');
       rowsFilter(panel.querySelector('#vd-spec').value, !on);
     });
+    /* The bell is a real door: it opens the notifications screen, which is part of the app.
+       The app is not loaded on the directory route, so the click is what fetches it. */
+    var bell = panel.querySelector('#vd-bell');
+    if (bell) bell.addEventListener('click', function () { location.hash = '#/notifications'; });
   }
 
   var specFilter = '', openOnly = false;
