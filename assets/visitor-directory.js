@@ -124,7 +124,7 @@
         label += ' · ' + new Date(r.verifiedAt).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
       } catch (e) {}
     }
-    return '<span class="aya-verified-badge">' + esc(label) + '</span>';
+    return '<span class="aya-verified-badge" style="display:inline-flex;align-items:center;gap:4px;margin-inline-start:6px;padding:1px 9px;border-radius:999px;background:#f4ecd6;color:#7a5a13;border:1px solid #e4d6ac;font:700 11px/1.9 Tajawal,system-ui,sans-serif;vertical-align:middle;white-space:nowrap">' + esc(label) + '</span>';
   }
 
   function cardHtml(r) {
