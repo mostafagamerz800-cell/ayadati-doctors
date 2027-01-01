@@ -312,6 +312,12 @@ window.PF_ENV=(function(){
 @keyframes ayaBootSlide{from{transform:translateX(0)}to{transform:translateX(180%)}}
 .pf-msg{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#fdecec;color:#a13838;font-weight:700;font-size:.9rem;line-height:1.6}
 .pf-msg:empty{display:none}
+/* The three dashboard metrics share one row at every width: a fixed two-column template pushed
+   the third card out of the row, which is what read as «the page is wider than the phone». */
+.portal-metrics{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;overflow:visible!important}
+.portal-metrics>.portal-metric{min-width:0!important}
+/* The icon glyphs only: the pale mint tiles behind them are untouched. */
+.icon-tile{color:#0b8073!important}
 #aya-boot-static .aya-boot-mark{display:block;margin:0 auto 12px;width:96px;height:auto;animation:ayaBootReveal .54s cubic-bezier(.2,.75,.3,1) both,ayaBootBreathe 2.4s ease-in-out .54s infinite}
 @keyframes ayaBootReveal{0%{opacity:0;transform:translateY(7px) scale(.93)}to{opacity:1;transform:none}}
 @keyframes ayaBootBreathe{0%,to{opacity:1;transform:scale(1)}50%{opacity:.74;transform:scale(.96)}}
