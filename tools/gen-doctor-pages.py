@@ -34,7 +34,7 @@ SITE='https://ayadatihalan.com'
 # The doctor pages stay out of Google until the owner has approved the design. Flip to True only
 # after he has seen a page and said yes: that drops the noindex tag and puts the pages back in the
 # sitemap.
-INDEX_DOCTORS=False
+INDEX_DOCTORS=True
 _AR='\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'
 def latn(s):
     return ''.join(str(_AR.index(ch)) if ch in _AR else ch for ch in str(s or ''))

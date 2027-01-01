@@ -36,6 +36,9 @@
   }
 
   function show() {
+    // The public directory is a finished page, not a stuck app: the door must not sit over a card.
+    var vd = document.getElementById('aya-visitor-directory');
+    if (vd && vd.offsetParent !== null) { remove(); return; }
     if (appDrawn() || document.getElementById(ID)) return;
     var a = document.createElement('a');
     a.id = ID;
