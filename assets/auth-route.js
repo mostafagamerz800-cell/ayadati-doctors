@@ -51,6 +51,14 @@
       }
     }
   }
+  /* «حجوزاتي» is its own page: a patient sees his bookings there, on the site's own design,
+     instead of the account screen the app draws. */
+  function routeBookingsToPage(){
+    var links = document.querySelectorAll('.aya-app-nav a[href="#/patient"], .aya-app-nav a[href="#/bookings"], .settings-link[href="#/patient"]');
+    for (var i = 0; i < links.length; i++) {
+      if (links[i].getAttribute('href') !== '/bookings.html') links[i].setAttribute('href', '/bookings.html');
+    }
+  }
   function tidyNav(){
     var hash = location.hash || '';
     var links = document.querySelectorAll('.settings-link');
@@ -153,6 +161,7 @@
     try { tidyNav(); } catch (e) {}
     try { hideCurrentPage(); } catch (e) {}
     try { hideRoleItems(); } catch (e) {}
+    try { routeBookingsToPage(); } catch (e) {}
   }
   window.addEventListener('hashchange', run);
   document.addEventListener('DOMContentLoaded', run);

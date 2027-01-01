@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حجوزاتي | عيادتي حالًا</title>
+<meta name="description" content="مواعيدك في عيادتي حالًا: الطبيب، العيادة، اليوم والساعة، وحالة كل حجز ورقم دورك.">
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/img-2a7c3b9df4.png">
+<link rel="preload" href="/assets/fonts/tajawal-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/tajawal-700-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Tajawal;src:url(/assets/fonts/tajawal-400-arabic.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Tajawal;src:url(/assets/fonts/tajawal-700-arabic.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--ink:#123f35;--deep:#103931;--cream:#fdf6e3;--gold:#d3a63a;--gold-deep:#7a5a13;--line:#e4d6ac;--muted:#5b7268;--bg:#f6f7f0}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,system-ui,-apple-system,sans-serif}
+a{color:inherit}
+.bar{display:flex;align-items:center;gap:12px;padding:14px 20px;background:#fffdf6;border-bottom:1px solid #e8e3d3;position:sticky;top:0;z-index:5}
+.bar .brand{display:flex;align-items:center;gap:9px;text-decoration:none;font-weight:700;color:var(--deep)}
+.bar .brand img{width:34px;height:34px;border-radius:10px}
+.bar .brand small{display:block;font-weight:400;font-size:.72rem;color:var(--muted)}
+.bar .spacer{flex:1}
+.bar .ghost{border:1px solid var(--line);background:var(--cream);color:var(--gold-deep);border-radius:999px;padding:9px 16px;text-decoration:none;font-weight:700;font-size:.9rem;cursor:pointer;font-family:inherit}
+.wrap{max-width:820px;margin:0 auto;padding:26px 18px 60px}
+h1{font-size:1.6rem;margin:0 0 6px;color:var(--deep)}
+.lead{margin:0 0 22px;color:var(--muted);line-height:1.8;font-size:.98rem}
+.card{background:#fff;border:1px solid #eae5d6;border-radius:18px;padding:18px 18px 16px;margin:0 0 14px;box-shadow:0 8px 22px rgba(16,57,49,.05);position:relative;overflow:hidden}
+.card:before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:5px;background:var(--gold)}
+.card.past:before{background:#cfd8d2}
+.row{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.who{flex:1 1 220px;min-width:0}
+.who b{display:block;font-size:1.08rem;color:var(--deep)}
+.who span{display:block;color:var(--muted);font-size:.9rem;margin-top:3px}
+.when{text-align:center;background:var(--cream);border:1px solid var(--line);border-radius:14px;padding:8px 14px;min-width:118px}
+.when b{display:block;color:var(--gold-deep);font-size:1.05rem}
+.when span{display:block;font-size:.78rem;color:var(--muted);margin-top:2px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-size:.8rem;font-weight:700;border:1px solid #e6e1d2;background:#f7f6f0;color:var(--muted)}
+.chip.ok{background:#eaf3ee;border-color:#cfe3d6;color:#17604d}
+.chip.live{background:#fdf6e3;border-color:var(--line);color:var(--gold-deep)}
+.chip.done{background:#eef1ef;border-color:#dfe5e1;color:#4a6157}
+.chip.bad{background:#fdecea;border-color:#f5cfc9;color:#a3352a}
+.turn{font-weight:700;color:var(--deep)}
+.empty{background:#fff;border:1px dashed #d9d3c1;border-radius:18px;padding:34px 22px;text-align:center;color:var(--muted);line-height:1.9}
+.empty b{display:block;color:var(--deep);font-size:1.05rem;margin-bottom:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid var(--line);background:var(--cream);color:var(--gold-deep);font:700 .92rem Tajawal,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.btn.primary{background:var(--deep);border-color:var(--deep);color:#fffefa}
+form.signin{background:#fff;border:1px solid #eae5d6;border-radius:18px;padding:22px;max-width:420px;margin:0 auto}
+form.signin h2{margin:0 0 4px;font-size:1.15rem;color:var(--deep)}
+form.signin p{margin:0 0 16px;color:var(--muted);font-size:.9rem}
+label{display:block;font-size:.85rem;font-weight:700;margin:0 0 6px;color:var(--deep)}
+input{width:100%;min-height:46px;border:1px solid #ddd8c8;border-radius:12px;padding:0 14px;font:inherit;background:#fffdf8;margin:0 0 14px}
+input:focus{outline:2px solid #cfe3d6;border-color:#bcd4c6}
+.err{color:#a3352a;font-size:.86rem;margin:0 0 12px;min-height:18px}
+.hint{font-size:.85rem;color:var(--muted);margin-top:12px;text-align:center}
+.hint a{color:var(--gold-deep)}
+.skeleton{height:96px;border-radius:18px;background:linear-gradient(90deg,#efece2,#f7f5ee,#efece2);background-size:200% 100%;animation:sk 1.2s linear infinite;margin-bottom:14px}
+@keyframes sk{from{background-position:200% 0}to{background-position:-200% 0}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="brand" href="/#/directory"><img src="/assets/img-2a7c3b9df4.png" alt=""><span>عيادتي حالًا<small>حجوزاتي</small></span></a>
+  <div class="spacer"></div>
+  <a class="ghost" href="/#/directory">دليل الأطباء</a>
+  <button class="ghost" id="out" type="button" hidden>خروج</button>
+</div>
+<main class="wrap" id="view">
+  <h1>حجوزاتي</h1>
+  <p class="lead">مواعيدك في العيادات، وحالة كل حجز، ورقم دورك.</p>
+  <div id="body"><div class="skeleton"></div><div class="skeleton"></div></div>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeAuth, browserLocalPersistence, indexedDBLocalPersistence, onAuthStateChanged,
+         signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { initializeFirestore, collectionGroup, query, where, getDocs, doc, getDoc }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyD8ugMGKT2g-Z2tOBvIKHim7R-FwLaU0Xo",
+  authDomain: "login.ayadatihalan.com",
+  projectId: "ayadati-halan-site",
+  storageBucket: "ayadati-halan-site.firebasestorage.app",
+  messagingSenderId: "198592345670",
+  appId: "1:198592345670:web:bfb5edfb1e3ed00a683c47"
+});
+/* The same browser storage the app uses, so a patient who signed in once is already in. */
+const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
+const db = initializeFirestore(app, {});
+
+const body = document.getElementById('body');
+const outBtn = document.getElementById('out');
+const STATUS = {
+  new: { t: 'محجوز', c: 'ok' },
+  confirmed: { t: 'مؤكد', c: 'ok' },
+  arrived: { t: 'تم الوصول', c: 'live' },
+  'in-consult': { t: 'في الكشف', c: 'live' },
+  done: { t: 'تم الكشف', c: 'done' },
+  cancelled: { t: 'ملغي', c: 'bad' },
+  'no-show': { t: 'لم يحضر', c: 'bad' },
+  noshow: { t: 'لم يحضر', c: 'bad' }
+};
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function num(n) { return String(n == null ? '' : n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]); }
+function latn(s) { return String(s == null ? '' : s).replace(/[\u0660-\u0669]/g, c => String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(c))); }
+
+function whenText(b) {
+  const at = Number(b.slotAt) || (b.slotId ? new Date(b.slotId).getTime() : 0);
+  if (!at) return { day: '—', time: '' };
+  const d = new Date(at);
+  let day = '';
+  try { day = d.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) { day = d.toLocaleDateString(); }
+  const time = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  return { day: day, time: time };
+}
+
+function cardHtml(b) {
+  const st = STATUS[b.status] || { t: b.status || '—', c: '' };
+  const w = whenText(b);
+  const past = Number(b.slotAt || 0) < Date.now() - 3600e3;
+  const price = Number(b.pricePiastres);
+  const money = Number.isFinite(price) && price > 0 ? num(Math.round(price / 100)) + ' ج.م' : '';
+  return '<article class="card' + (past ? ' past' : '') + '">'
+    + '<div class="row">'
+    +   '<div class="who"><b>' + esc(b.doctorName || 'عيادة') + '</b>'
+    +     '<span>' + esc(b.clinicName || '') + '</span></div>'
+    +   '<div class="when"><b>' + esc(latn(w.time)) + '</b><span>' + esc(w.day) + '</span></div>'
+    + '</div>'
+    + '<div class="meta">'
+    +   '<span class="chip ' + st.c + '">' + esc(st.t) + '</span>'
+    +   (b.turn ? '<span class="chip">رقم الدور <span class="turn">' + esc(latn(b.turn)) + '</span></span>' : '')
+    +   (money ? '<span class="chip">' + money + '</span>' : '')
+    + '</div>'
+    + '</article>';
+}
+
+async function clinicNames(ids) {
+  const out = {};
+  await Promise.all(ids.map(async id => {
+    try {
+      const snap = await getDoc(doc(db, 'clinicDirectory', id));
+      if (snap.exists()) {
+        const d = snap.data();
+        out[id] = d.name || d.clinicName || '';
+      }
+    } catch (e) {}
+  }));
+  return out;
+}
+
+async function showBookings(user) {
+  body.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>';
+  let docs = [];
+  try {
+    const q = query(collectionGroup(db, 'bookings'), where('createdBy', '==', user.uid));
+    const snap = await getDocs(q);
+    docs = snap.docs.map(d => d.data());
+  } catch (e) {
+    body.innerHTML = '<div class="empty"><b>تعذّر تحميل حجوزاتك</b>حاول تحديث الصفحة بعد لحظات.</div>';
+    return;
+  }
+  if (!docs.length) {
+    body.innerHTML = '<div class="empty"><b>لا توجد حجوزات بعد</b>اختر طبيبك من الدليل، واحجز في الصفحة نفسها.'
+      + '<div style="margin-top:16px"><a class="btn primary" href="/#/directory">تصفّح دليل الأطباء</a></div></div>';
+    return;
+  }
+  docs.sort((a, b) => (Number(b.slotAt) || 0) - (Number(a.slotAt) || 0));
+  const names = await clinicNames([...new Set(docs.map(d => d.clinicId).filter(Boolean))]);
+  docs.forEach(d => { if (d.clinicId && names[d.clinicId]) d.clinicName = names[d.clinicId]; });
+  body.innerHTML = docs.map(cardHtml).join('');
+}
+
+function signInForm() {
+  body.innerHTML = '<form class="signin" id="f">'
+    + '<h2>ادخل لحسابك</h2><p>بحسابك تشوف حجوزاتك وحالة كل موعد.</p>'
+    + '<label for="e">البريد الإلكتروني</label><input id="e" type="email" autocomplete="email" required>'
+    + '<label for="p">كلمة المرور</label><input id="p" type="password" autocomplete="current-password" required>'
+    + '<p class="err" id="err"></p>'
+    + '<button class="btn primary" type="submit" style="width:100%">تسجيل الدخول</button>'
+    + '<p class="hint">ليس لديك حساب؟ <a href="#" id="new">أنشئ حسابًا</a> · <a href="#" id="forgot">نسيت كلمة المرور</a></p>'
+    + '</form>';
+  const f = document.getElementById('f');
+  const err = document.getElementById('err');
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    err.textContent = '';
+    try {
+      await signInWithEmailAndPassword(auth, document.getElementById('e').value.trim(), document.getElementById('p').value);
+    } catch (e) { err.textContent = 'البريد أو كلمة المرور غير صحيحة.'; }
+  });
+  document.getElementById('new').addEventListener('click', async ev => {
+    ev.preventDefault();
+    err.textContent = '';
+    try {
+      await createUserWithEmailAndPassword(auth, document.getElementById('e').value.trim(), document.getElementById('p').value);
+    } catch (e) {
+      err.textContent = /email-already-in-use/.test(String(e.code || e.message)) ? 'هذا البريد مسجل بالفعل، سجّل الدخول.' : 'تعذّر إنشاء الحساب. تحقق من البريد وكلمة المرور (6 أحرف على الأقل).';
+    }
+  });
+  document.getElementById('forgot').addEventListener('click', async ev => {
+    ev.preventDefault();
+    const email = document.getElementById('e').value.trim();
+    if (!email) { err.textContent = 'اكتب بريدك أولًا.'; return; }
+    try { await sendPasswordResetEmail(auth, email); err.textContent = 'أرسلنا رابط إعادة التعيين إلى بريدك.'; }
+    catch (e) { err.textContent = 'تعذّر إرسال الرابط.'; }
+  });
+}
+
+outBtn.addEventListener('click', () => signOut(auth));
+
+onAuthStateChanged(auth, user => {
+  outBtn.hidden = !user;
+  if (user) showBookings(user);
+  else signInForm();
+});
+</script>
+</body>
+</html>

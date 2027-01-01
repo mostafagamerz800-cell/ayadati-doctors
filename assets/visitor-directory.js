@@ -184,7 +184,7 @@
       + '</header>'
       + '<nav class="vd-sheet" id="vd-sheet" hidden>'
       +   '<a href="#/patient">تسجيل الدخول</a>'
-      +   '<a href="#/patient">حجوزاتي</a>'
+      +   '<a href="/bookings.html">حجوزاتي</a>'
       +   '<a href="#/directory">دليل الأطباء</a>'
       + '</nav>'
       + '<div class="aya-directory"><div class="directory-container">'
