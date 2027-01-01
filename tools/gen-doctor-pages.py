@@ -35,7 +35,10 @@ SITE='https://ayadatihalan.com'
 # after he has seen a page and said yes: that drops the noindex tag and puts the pages back in the
 # sitemap.
 INDEX_DOCTORS=False
-def esc(s): return html.escape(str(s or ''),quote=True)
+_AR='\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'
+def latn(s):
+    return ''.join(str(_AR.index(ch)) if ch in _AR else ch for ch in str(s or ''))
+def esc(s): return html.escape(latn(s),quote=True)
 def page(d, slug):
     name=d.get('doctorName') or d.get('clinicName') or ''
     clinic_name=d.get('clinicName') or ('عيادة د. '+name)

@@ -42,7 +42,14 @@
   var token = (new URLSearchParams(location.search).get("t") || "").replace(/[^a-f0-9]/gi, "");
 
   function val(f) { if (!f) return ""; if (f.stringValue != null) return f.stringValue; if (f.integerValue != null) return f.integerValue; if (f.doubleValue != null) return f.doubleValue; return ""; }
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
+  // Western digits everywhere: doctors type addresses with Arabic-Indic numerals («شارع ١٠»), and
+  // the rule on this site is Western digits on every surface, so every printed string is normalised.
+  function latnDigits(s) {
+    return String(s == null ? "" : s).replace(/[\u0660-\u0669]/g, function (c) {
+      return String("\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669".indexOf(c));
+    });
+  }
+  function esc(s) { return latnDigits(String(s == null ? "" : s)).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
   function fail(text) { host.innerHTML = '<div class="card"><div class="msg">' + text + "</div></div>"; }
 
   if (!token) { fail("الرابط غير مكتمل. افتح الرابط الذي ظهر لك بعد الحجز."); return; }
