@@ -78,6 +78,19 @@
       }
     }
   }
+  /* The doctors' door lives on the doctors' site. On the patient site a doctor route sends the
+     person to doctors.ayadatihalan.com instead of drawing the clinic inside the patient site. */
+  function patientHostKeepsDoctorsOut(){
+    var host = location.hostname || '';
+    if (host.indexOf('doctors.') === 0) return;
+    var hash = location.hash || '';
+    if (hash.indexOf('#/doctor') !== 0 && hash.indexOf('#/dashboard') !== 0 && hash.indexOf('#/portal') !== 0) return;
+    try {
+      if (sessionStorage.getItem('aya-to-doctors-site') === '1') return;
+      sessionStorage.setItem('aya-to-doctors-site', '1');
+    } catch (e) { return; }
+    location.replace('https://doctors.ayadatihalan.com/');
+  }
   function tidyNav(){
     var hash = location.hash || '';
     var links = document.querySelectorAll('.settings-link');
@@ -182,6 +195,7 @@
     try { hideRoleItems(); } catch (e) {}
     try { routeBookingsToPage(); } catch (e) {}
     try { separateDoors(); } catch (e) {}
+    try { patientHostKeepsDoctorsOut(); } catch (e) {}
   }
   window.addEventListener('hashchange', run);
   document.addEventListener('DOMContentLoaded', run);
