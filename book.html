@@ -600,10 +600,16 @@ el("bookAnother").addEventListener("click", function () {
   state.doctor = null; state.slot = null; show("step-list"); renderDoctors("");
 });
 
-signInAnonymously(auth).catch(function () {
-  say("listMsg", "تعذّر فتح جلسة للزائر. يُرجى تحديث الصفحة.");
+/* A guest gets an anonymous session so the booking can be written without an account. It must only
+   happen when there is no session at all: calling it unconditionally replaces whatever session the
+   browser already had, which signed a doctor out of the app just by opening this page. */
+onAuthStateChanged(auth, function (u) {
+  state.uid = u ? u.uid : null;
+  if (u) return;
+  signInAnonymously(auth).catch(function () {
+    say("listMsg", "تعذّر فتح جلسة للزائر. يُرجى تحديث الصفحة.");
+  });
 });
-onAuthStateChanged(auth, function (u) { state.uid = u ? u.uid : null; });
 if (window.AyaChrome) AyaChrome.skeleton(document.getElementById("doctors"), 3);
 loadDoctors();
 </script>
