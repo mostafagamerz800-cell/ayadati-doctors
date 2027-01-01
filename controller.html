@@ -226,7 +226,8 @@ function publishQueue() {
   setDoc(doc(db, "screens", state.token), {
     clinicId: state.clinicId,
     clinicName: state.clinicName || "",
-    current: state.current,
+    /* The rules require an integer here, so "nobody in the room" is 0, not null. */
+    current: Number(state.current) || 0,
     note: "",
     updatedAt: Date.now()
   }, { merge: true }).catch(function (e) {

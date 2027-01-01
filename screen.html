@@ -86,7 +86,8 @@
     last = data;
     if (data.clinicName) elClinic.textContent = data.clinicName;
     var current = data.current;
-    if (current === null || current === undefined) {
+    /* 0 is "nobody in the room", not a turn number. */
+    if (current === null || current === undefined || current === 0) {
       elCurrent.textContent = 'لا يوجد دور';
       elCurrent.className = 'empty';
     } else {
