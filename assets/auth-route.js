@@ -28,7 +28,7 @@
       /* The patient half of the front page: the hero's own «احجز مع دكتور», wired to the
          directory route. It was hidden when the directory lived at the root; now that the
          directory has its own route, the button is the way in and stays. */
-      if (t === 'احجز مع دكتور') {
+      if (/^احجز مع دكتور/.test(t)) {
         var el2 = nodes[k];
         if (el2.tagName === 'A') {
           if (el2.getAttribute('href') !== '#/directory') el2.setAttribute('href', '#/directory');
