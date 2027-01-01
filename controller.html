@@ -194,8 +194,9 @@ function screenUrl(token) {
 }
 
 function waitingRows() {
-  return queueRows.filter(function (r) { return r.status === "confirmed" || r.status === "arrived"; })
-    .sort(function (a, b) { return (Number(a.turn) || 0) - (Number(b.turn) || 0); });
+  return queueRows.filter(function (r) {
+    return (r.status === "confirmed" || r.status === "arrived") && r.id !== queueCurrentId;
+  }).sort(function (a, b) { return (Number(a.turn) || 0) - (Number(b.turn) || 0); });
 }
 
 function render() {
