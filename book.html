@@ -230,7 +230,7 @@ function specialtyName(id, custom) {
 }
 function money(piastres) {
   if (typeof piastres !== "number" || !isFinite(piastres)) return "—";
-  return (piastres / 100).toLocaleString("ar-EG") + " جنيه";
+  return (piastres / 100).toLocaleString("ar-EG") + " ج.م";
 }
 function show(id) { ["step-list", "step-slots", "step-form", "step-done"].forEach(function (s) { el(s).classList.add("hidden"); }); el(id).classList.remove("hidden"); window.scrollTo(0, 0); }
 function say(id, text, kind) {
