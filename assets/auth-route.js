@@ -8,6 +8,27 @@
     if (!isPortal(location.hash)) return;
     location.hash = '#/doctor';
   }
+  /* One label per destination.
+     - the settings quick-link list never offers the page you are standing on;
+     - «بيانات العيادة» lives in the ☰ menu only, not again in settings;
+     - the landing keeps one patient entry (the directory search) and one doctor entry. */
+  function tidyNav(){
+    var hash = location.hash || '';
+    var links = document.querySelectorAll('.settings-link');
+    for (var i = 0; i < links.length; i++){
+      var el = links[i];
+      var href = el.getAttribute('href') || '';
+      var label = (el.textContent || '').trim();
+      if (href && href === hash) { el.style.setProperty('display','none','important'); continue; }
+      if (label === 'بيانات العيادة') el.style.setProperty('display','none','important');
+    }
+    var nodes = document.querySelectorAll('button,a,[role="button"]');
+    for (var k = 0; k < nodes.length; k++){
+      var t = (nodes[k].textContent || '').trim();
+      if (t === 'احجز مع دكتور') nodes[k].style.setProperty('display','none','important');
+      if (t === 'سجّل عيادتك') nodes[k].textContent = 'عيادتي حالًا للأطباء';
+    }
+  }
   function tidy(){
     var nodes = document.querySelectorAll('button,a,[role="button"]');
     for (var i = 0; i < nodes.length; i++){
@@ -34,7 +55,7 @@
       location.hash = '#/directory';
     }
   }
-  function run(){ forwardFromChooser(); tidy(); afterSignOut(); }
+  function run(){ forwardFromChooser(); tidy(); tidyNav(); afterSignOut(); }
   window.addEventListener('hashchange', run);
   document.addEventListener('DOMContentLoaded', run);
   setInterval(run, 250);
