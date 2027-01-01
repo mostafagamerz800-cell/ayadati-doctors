@@ -76,7 +76,15 @@
     location.hash = target;
     setTimeout(function(){ bounced = false; }, 3000);
   }
-  function run(){ forwardFromChooser(); tidy(); tidyNav(); afterSignOut(); openOwnDoor(); }
+  /* Each step isolated: a DOM change the app re-renders over must not stop the others,
+     and the door a signed-in account belongs to is the first thing we settle. */
+  function run(){
+    try { openOwnDoor(); } catch (e) {}
+    try { forwardFromChooser(); } catch (e) {}
+    try { afterSignOut(); } catch (e) {}
+    try { tidy(); } catch (e) {}
+    try { tidyNav(); } catch (e) {}
+  }
   window.addEventListener('hashchange', run);
   document.addEventListener('DOMContentLoaded', run);
   setInterval(run, 250);
