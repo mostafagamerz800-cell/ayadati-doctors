@@ -45,7 +45,9 @@
     var path = location.pathname;
     if (path !== '/' && path !== '/index.html') return false; /* the visitor directory lives at the site root only */
     var h = location.hash || '';
-    return h === '' || h === '#' || h === '#/' || h.indexOf('#/directory') === 0;
+    /* The site root is the doctor's front page: how it works, pricing, the FAQ, the footer.
+       It must stay readable. The directory has its own route and never covers the landing. */
+    return h.indexOf('#/directory') === 0;
   }
 
   /* The overlay must not step aside until the app has drawn a screen of its own. A character
