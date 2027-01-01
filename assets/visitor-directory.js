@@ -88,6 +88,9 @@
   }
 
   function starsHtml(id) {
+    // No rating on a directory listing: a rating belongs to the patient's own visit, not to a page
+    // that only shows doctors. The card carries no rating line at all now.
+    if (true) return '';
     var r = ratings[id] || { count: 0, avg: 0 };
     if (!r.count) return '<p class="vd-rating vd-rating-empty">لا يوجد تقييم بعد · يفتح التقييم بعد الزيارة</p>';
     // «الختم الرقيق»: a cream capsule with a hairline gold border, one gold star, the score and a
