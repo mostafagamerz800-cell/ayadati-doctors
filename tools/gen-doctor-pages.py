@@ -31,6 +31,10 @@ def slugify(name):
     return s or 'doctor'
 SPEC={'general':'طب عام','family':'طب الأسرة','internal-medicine':'باطنة','pediatrics':'أطفال','cardiology':'قلب','dermatology':'جلدية','orthopedics':'عظام','ophthalmology':'عيون','ent':'أنف وأذن وحنجرة','dentistry':'أسنان','neurology':'مخ وأعصاب','psychiatry':'طب نفسي','urology':'مسالك بولية','nephrology':'كلى','gastroenterology':'جهاز هضمي وكبد','endocrinology':'غدد صماء وسكر','pulmonology':'صدر','rheumatology':'روماتيزم','vascular':'أوعية دموية','general-surgery':'جراحة عامة','plastic-surgery':'تجميل','oncology':'أورام','hematology':'دم','allergy-immunology':'حساسية ومناعة','other':'تخصص آخر'}
 SITE='https://ayadatihalan.com'
+# The doctor pages stay out of Google until the owner has approved the design. Flip to True only
+# after he has seen a page and said yes: that drops the noindex tag and puts the pages back in the
+# sitemap.
+INDEX_DOCTORS=False
 def esc(s): return html.escape(str(s or ''),quote=True)
 def page(d, slug):
     name=d.get('doctorName') or d.get('clinicName') or ''
@@ -63,6 +67,7 @@ def page(d, slug):
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{url}">
+{"" if INDEX_DOCTORS else '<meta name="robots" content="noindex,follow">'}
 <meta property="og:type" content="profile">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
@@ -183,7 +188,7 @@ for slug,d in out.items():
     open(os.path.join(p,'index.html'),'w',encoding='utf-8').write(page(d,slug))
     print(slug,'->',d.get('doctorName'))
 # sitemap
-urls=['/','/doctors/','/book.html']+[f'/d/{s}/' for s in out]
+urls=['/','/doctors/','/book.html']+([f'/d/{s}/' for s in out] if INDEX_DOCTORS else [])
 today=datetime.date.today().isoformat()
 sm=['<?xml version="1.0" encoding="UTF-8"?>','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
 for u in urls:
