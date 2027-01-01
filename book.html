@@ -69,7 +69,7 @@
     width: 44px; height: 44px; border-radius: 14px; background: #e8efe6; color: var(--green);
     display: grid; place-items: center; font-weight: 700; flex: none;
   }
-  .days { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 10px; min-height: 46px; }
+  .days { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 10px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
   .days > * { scroll-snap-align: start; flex: 0 0 auto; }
   .day {
     flex: none; border: 1px solid var(--line); background: #fff; border-radius: 14px;
@@ -173,7 +173,7 @@
   </section>
 </main>
 
-<script src="/assets/aya-chrome.js?v=2"></script>
+<script src="/assets/aya-chrome.js?v=1"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { initializeAuth, browserLocalPersistence, signInAnonymously, onAuthStateChanged }
@@ -218,7 +218,7 @@ function specialtyName(id, custom) {
 }
 function money(piastres) {
   if (typeof piastres !== "number" || !isFinite(piastres)) return "—";
-  return (piastres / 100).toLocaleString("ar-EG-u-nu-latn") + " جنيه";
+  return (piastres / 100).toLocaleString("ar-EG") + " جنيه";
 }
 function show(id) { ["step-list", "step-slots", "step-form", "step-done"].forEach(function (s) { el(s).classList.add("hidden"); }); el(id).classList.remove("hidden"); window.scrollTo(0, 0); }
 function say(id, text, kind) {
@@ -306,14 +306,8 @@ function renderDoctors(q) {
   });
 }
 
-// Western digits everywhere: an address typed as «شارع ١٠» prints as «شارع 10».
-function latnDigits(s) {
-  return String(s == null ? "" : s).replace(/[\u0660-\u0669]/g, function (c) {
-    return String("\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669".indexOf(c));
-  });
-}
 function esc(s) {
-  return latnDigits(String(s == null ? "" : s)).replace(/[&<>"']/g, function (c) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
   });
 }
@@ -364,9 +358,9 @@ async function openDoctor(d) {
     '<div class="price">' + (d.pricePiastres === null ? "" : money(d.pricePiastres)) + '</div></div>'
     + '<div class="doc-extra">'
     + (visitLen ? '<span class="chip-soft">' + esc(visitLen) + '</span>' : '')
-    + (maps ? '<a class="chip-link" href="' + esc(maps) + '" target="_blank" rel="noopener">موقع العيادة</a>' : '')
+    + (maps ? '<a class="chip-link" href="' + esc(maps) + '" target="_blank" rel="noopener">الاتجاهات</a>' : '')
     + '</div>'
-    + '<p class="doc-note">لتغيير الميعاد أو إلغاء الحجز، تواصل مع العيادة قبل ميعاد الكشف.</p>';
+    + '<p class="doc-note">تقدر تلغي الحجز أو تغيّر الميعاد من «حجوزاتي» في القائمة، قبل ميعاد الكشف.</p>';
   renderDays();
   show("step-slots");
   await renderGrid();
@@ -379,8 +373,8 @@ function renderDays() {
     var b = document.createElement("button");
     b.className = "day";
     b.setAttribute("aria-pressed", state.day && ymd(state.day) === ymd(d) ? "true" : "false");
-    b.innerHTML = "<b>" + d.toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "short" }) + "</b>" +
-      d.toLocaleDateString("ar-EG-u-nu-latn", { weekday: "short" });
+    b.innerHTML = "<b>" + d.toLocaleDateString("ar-EG", { day: "numeric", month: "short" }) + "</b>" +
+      d.toLocaleDateString("ar-EG", { weekday: "short" });
     b.addEventListener("click", function () { state.day = d; state.slot = null; renderDays(); renderGrid(); });
     box.appendChild(b);
   });
@@ -406,7 +400,6 @@ async function renderGrid() {
   var doc0 = state.doctor;
   if (!doc0 || !state.day) return;
   var dateStr = ymd(state.day);
-  say("slotMsg", "جارٍ تحميل المواعيد…", "");
   var res = await takenSlots(doc0, dateStr);
   var grid = el("grid");
   grid.innerHTML = "";
@@ -495,6 +488,15 @@ async function confirmBooking() {
     // booking is turn = counter.next and the counter moves to counter.next + 1. A clinic whose
     // counter does not exist yet starts at 2, which makes its first booking turn 1.
     step("uid", state.uid);
+    // The page decides the slot question itself, so the message the patient reads is only
+    // about the slot when the slot really is taken.
+    var slotSnap = await getDoc(slotRef);
+    step("slotLock", slotSnap.exists() ? "taken" : "free");
+    if (slotSnap.exists()) {
+      var takenErr = new Error("slot already locked");
+      takenErr.code = "slot-unavailable";
+      throw takenErr;
+    }
     var counterSnap = await getDoc(counterRef);
     step("counter", counterSnap.exists() ? String(counterSnap.data().next) : "none");
     var hasCounter = counterSnap.exists();
@@ -529,7 +531,7 @@ async function confirmBooking() {
     batch.set(counterRef, { next: next, lastBookingId: id });
     if (skip.indexOf("alert") < 0) batch.set(alertRef, { clinicId: d.clinicId, bookingId: id, createdAt: now, status: "new", handledAt: null });
     if (skip.indexOf("slot") < 0) { /* slot already added above */ }
-    step("batch", [id, turn, next, s.slotId, String(phone).slice(0, 4) + "…"].join("/"));  /* never the whole number: this array is readable from the page */
+    step("batch", [id, turn, next, s.slotId, phone].join("/"));
     await batch.commit();
     step("committed");
 
@@ -572,15 +574,16 @@ async function confirmBooking() {
     var raw = (e && e.message) || String(e);
     step("error", code + " " + raw);
     window.__bookDiagText = diag.join(" | ");
-    if (code === "permission-denied") {
-      say("formMsg", "لم يُسجَّل الحجز. ربما حُجز هذا الميعاد، فعُد إلى المواعيد واختر غيره.");
-    } else if (code === "unavailable" || code === "deadline-exceeded") {
-      say("formMsg", "انقطع الاتصال. يُرجى إعادة تأكيد الحجز.");
+    // What the patient reads never carries the technical error: no code, no uid, no batch id,
+    // and never a claim about the slot unless the page itself found the slot taken.
+    if (code === "slot-unavailable") {
+      say("formMsg", "هذا الميعاد لم يعد متاحًا. اختَر ميعادًا آخر من القائمة.");
+    } else if (code === "unavailable" || code === "deadline-exceeded" || code === "network-request-failed") {
+      say("formMsg", "انقطع الاتصال قبل تأكيد الحجز. يُرجى إعادة تأكيد الحجز.");
     } else {
-      say("formMsg", "لم يُسجَّل الحجز. يُرجى المحاولة مرة أخرى، وإن تكرر ذلك فتواصل مع العيادة.");
+      say("formMsg", "تعذّر تأكيد الحجز الآن، ولم يُسجَّل شيء. يُرجى المحاولة مرة أخرى، وإن تكرر ذلك فتواصل مع العيادة.");
     }
-    var box = el("formMsg");
-    box.textContent = box.textContent + "\n[" + code + "] " + raw + "\n" + diag.join(" | ");
+    try { console.warn("[book] " + code + " " + raw + " | " + diag.join(" | ")); } catch (e2) {}
   } finally {
     state.busy = false;
     el("confirmBtn").disabled = false;
@@ -606,16 +609,10 @@ el("bookAnother").addEventListener("click", function () {
   state.doctor = null; state.slot = null; show("step-list"); renderDoctors("");
 });
 
-/* A guest gets an anonymous session so the booking can be written without an account. It must only
-   happen when there is no session at all: calling it unconditionally replaces whatever session the
-   browser already had, which signed a doctor out of the app just by opening this page. */
-onAuthStateChanged(auth, function (u) {
-  state.uid = u ? u.uid : null;
-  if (u) return;
-  signInAnonymously(auth).catch(function () {
-    say("listMsg", "تعذّر فتح جلسة للزائر. يُرجى تحديث الصفحة.");
-  });
+signInAnonymously(auth).catch(function () {
+  say("listMsg", "تعذّر فتح جلسة للزائر. يُرجى تحديث الصفحة.");
 });
+onAuthStateChanged(auth, function (u) { state.uid = u ? u.uid : null; });
 if (window.AyaChrome) AyaChrome.skeleton(document.getElementById("doctors"), 3);
 loadDoctors();
 </script>
