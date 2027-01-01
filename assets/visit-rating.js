@@ -45,7 +45,7 @@
   // inside the same .portal-booking-list container, so the container alone does not identify whose
   // screen this is: the patient's list is the one headed «حجوزاتي», and the route is #/patient.
   function patientRoute() {
-    return /^#\/patient(\/|$)/.test(location.hash || '');
+    return /^#\/patient(\/|$|\?)/.test(location.hash || '');
   }
 
   function examinedRow() {
