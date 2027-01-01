@@ -232,6 +232,13 @@ function money(piastres) {
   if (typeof piastres !== "number" || !isFinite(piastres)) return "—";
   return (piastres / 100).toLocaleString("ar-EG") + " ج.م";
 }
+function arDate(iso) {
+  try {
+    var d = new Date(String(iso) + "T00:00:00");
+    if (isNaN(d.getTime())) return String(iso);
+    return d.toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" });
+  } catch (e) { return String(iso); }
+}
 function show(id) { ["step-list", "step-slots", "step-form", "step-done"].forEach(function (s) { el(s).classList.add("hidden"); }); el(id).classList.remove("hidden"); window.scrollTo(0, 0); }
 function say(id, text, kind) {
   var box = el(id);
@@ -559,7 +566,7 @@ async function confirmBooking() {
           turn: turn,
           status: "confirmed",
           doctorName: d.doctorName || "",
-          timeLabel: s.date + " — " + s.label,
+          timeLabel: arDate(s.date) + " — " + s.label,
           clinicName: d.clinicName || "",
           address: d.address || "",
           mapsUrl: d.mapsUrl || "",
@@ -578,7 +585,7 @@ async function confirmBooking() {
     }
     el("doneTurn").textContent = String(turn);
     el("dDoctor").textContent = d.doctorName;
-    el("dSlot").textContent = s.date + " — " + s.label;
+    el("dSlot").textContent = arDate(s.date) + " — " + s.label;
     el("dName").textContent = name;
     show("step-done");
   } catch (e) {
