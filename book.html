@@ -444,8 +444,11 @@ async function renderGrid() {
     grid.appendChild(b);
   });
   if (!any) {
+    grid.innerHTML = "";
+    grid.setAttribute("hidden", "");
     say("slotMsg", "لا توجد مواعيد متاحة في هذا اليوم. يُرجى اختيار يوم آخر.", "err");
   } else {
+    grid.removeAttribute("hidden");
     say("slotMsg", "");
   }
   el("availNote").textContent = res.known ? "" : "تعذّر التأكد من المواعيد المحجوزة الآن، فيُرجى التأكد من الاستقبال قبل الحضور.";
