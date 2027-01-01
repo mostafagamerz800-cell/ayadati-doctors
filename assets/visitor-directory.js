@@ -286,9 +286,10 @@
           name: val(f.name), address: val(f.address),
           specialtyId: val(f.specialtyId), specialtyCustom: val(f.specialtyCustom),
           openFrom: val(f.openFrom), openTo: val(f.openTo),
-          pricePiastres: prices[id] || null
+          pricePiastres: prices[id] || null,
+          test: !!(f.test && f.test.booleanValue === true) || !!(f.hidden && f.hidden.booleanValue === true)
         };
-      }).filter(function (r) { return r.name; });
+      }).filter(function (r) { return r.name && !r.test; });
       rows.forEach(function (r) { loadRatings(r.id); });
       if (panel) { if (specFilter || openOnly) rowsFilter(specFilter, openOnly); else render(panel.querySelector('#vd-q').value); }
     }).catch(function () {

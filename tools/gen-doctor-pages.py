@@ -178,6 +178,9 @@ except Exception:
     OVERRIDES={}
 
 docs=get('doctorDirectory')
+# A test or hidden clinic is never given a public page: its rows are skipped here, and the
+# directory skips the same flag, so the two surfaces cannot disagree.
+docs=[d for d in docs if not (d.get('test') is True or d.get('hidden') is True)]
 out={}
 for d in docs:
     slug=OVERRIDES.get(d.get('doctorId','')) or slugify(d.get('doctorName') or d.get('clinicName') or '')
