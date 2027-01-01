@@ -146,7 +146,6 @@
       + (hours ? '<div><dt>المواعيد</dt><dd class="ltr">' + esc(hours) + '</dd></div>' : '')
       + (slot ? '<div><dt>الحجز</dt><dd>' + esc(slot) + '</dd></div>' : '')
       + '</dl>'
-      + starsHtml(r.id)
       + '</a>'
       + '<div class="directory-actions">'
       + '<a class="clinic-button primary" href="book.html?clinic=' + encodeURIComponent(r.id) + '">احجز مع الطبيب</a>'
@@ -308,7 +307,6 @@
           test: !!(f.test && f.test.booleanValue === true) || !!(f.hidden && f.hidden.booleanValue === true)
         };
       }).filter(function (r) { return r.name && !r.test; });
-      rows.forEach(function (r) { loadRatings(r.id); });
       if (panel) { if (specFilter || openOnly) rowsFilter(specFilter, openOnly); else render(panel.querySelector('#vd-q').value); }
     }).catch(function () {
       loaded = false;

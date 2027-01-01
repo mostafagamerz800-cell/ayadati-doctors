@@ -1617,7 +1617,7 @@ async function bioPanel(){
  placeDegree();
  placeVerified();
 }
-function tick(){build();adminBadge();ratingsPanel();bioPanel();cardRating();cardPhoto();cardSort();starFix();try{pfSiteReviews()}catch(e){}}
+function tick(){build();adminBadge();ratingsPanel();bioPanel();cardPhoto();starFix();try{pfSiteReviews()}catch(e){}}
 try{var mo=new MutationObserver(function(){clearTimeout(window.__ayaVerifyT);window.__ayaVerifyT=setTimeout(tick,700)});mo.observe(document.documentElement,{childList:!0,subtree:!0})}catch(e){}
 try{Zi(ET,function(u){if(u&&!u.isAnonymous)setTimeout(tick,1200)})}catch(e){}
 })();
