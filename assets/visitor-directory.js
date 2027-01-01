@@ -341,8 +341,6 @@
     + '#aya-visitor-directory .vd-capsule i{display:block;width:1px;height:8px;background:rgba(174,135,53,.42)}'
     + '#aya-visitor-directory .vd-capsule .vd-cap-count{font-size:9.5px;font-weight:600;color:#7C8C85;line-height:1}'
     + '#aya-visitor-directory .vd-cap-star{display:flex;align-items:center}'
-    + '#aya-visitor-directory #vd-list{min-height:520px}'
-    + '@media(min-width:760px){#aya-visitor-directory #vd-list{min-height:560px}}'
     + '#aya-visitor-directory .directory-actions{display:flex;gap:8px;margin-top:12px}'
     + '#aya-visitor-directory .clinic-button{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:46px;border-radius:14px;padding:0 16px;text-decoration:none;font-weight:700;border:1px solid #dbe6dc;background:#fffefa;color:#173c34}'
     + '#aya-visitor-directory .clinic-button.primary{flex:1;background:#e5bc62;border-color:#e5bc62;color:#10221f}'
