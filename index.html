@@ -16,6 +16,21 @@ window.PF_ENV=(function(){
 </script>
     <script>window.__platformFee=function(freeUntil,rows,feePiastres){var booked=rows.filter(function(r){return r.outcome==="booked";});var attended=booked.filter(function(r){return Number(r.attendedAt||0)>0;});var known=typeof freeUntil==="number"&&isFinite(freeUntil)&&freeUntil>0;if(!known){return {booked:booked.length,attended:attended.length,charged:0,amount:0,startUnknown:true};}var charged=attended.filter(function(r){return r.appointmentAt>=freeUntil;}).length;return {booked:booked.length,attended:attended.length,charged:charged,amount:charged*feePiastres,startUnknown:false};};window.__ar=function(v){return String(v).replace(/[\u0660-\u0669]/g,function(c){return String("\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669".indexOf(c));});};</script>
     <meta name="ayadati-marketing" content="enabled">
+    <script>
+      /* Two sites, one build.
+         doctors.ayadatihalan.com is the doctors site and keeps this page.
+         ayadatihalan.com is the patient site: the same address opens the patient app, and this
+         page is not part of it. The flag is read by the boot shell below (it looks for this meta). */
+      (function(){
+        if ((location.hostname || '').indexOf('doctors.') === 0) return;
+        var m = document.querySelector('meta[name="ayadati-marketing"]');
+        if (m && m.parentNode) m.parentNode.removeChild(m);
+        var st = document.createElement('style');
+        st.id = 'aya-host-split';
+        st.textContent = '#marketing-site{display:none!important}';
+        document.head.appendChild(st);
+      })();
+    </script>
     <title>عيادتي حالًا | نظام حجز وإدارة العيادات للأطباء في مصر</title>
     <meta name="description" content="عيادتي حالًا للأطباء في مصر: حجوزات إلكترونية، وشاشة استقبال وطابور مباشر، وإدارة المواعيد الملغاة وعدم الحضور، وتقارير وفروع متعددة من حساب واحد.">
     <link rel="canonical" href="https://ayadatihalan.com/">
@@ -43,7 +58,7 @@ window.PF_ENV=(function(){
     <script src="/assets/doctor-portal-guard.js?v=2" defer></script>
     <script src="/assets/signout-route.js?v=1" defer></script>
     <script src="/assets/auth-route.js?v=9" defer></script>
-    <script src="/assets/doctors-entry.js?v=2" defer></script>
+    <script src="/assets/doctors-entry.js?v=3" defer></script>
     <meta name="theme-color" content="#103931" />
 <link rel="manifest" href="/manifest.webmanifest" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -103,7 +118,7 @@ window.PF_ENV=(function(){
    routes the page is drawn by visitor-directory.js, and the bundle is loaded on idle (or on the
    first hash change) instead of blocking the first paint. Any other route loads it at once. */
 (function () {
-  var appSrc = '/assets/app-217e078af3.js?v=50';
+  var appSrc = '/assets/app-217e078af3.js?v=51';
   window.__ayaAppSrc = appSrc;
   function add() {
     if (document.querySelector('script[data-aya-app]')) return;
@@ -162,8 +177,7 @@ window.PF_ENV=(function(){
         <h1 id="marketing-title">نظّم مواعيد عيادتك <strong>ودور كل مريض.</strong></h1>
         <p class="marketing-intro">يحجز المريض إلكترونيًا ويعرف رقم دوره. يسجّل الاستقبال وصوله، وتتابع أنت تحديث الطابور من شاشة العيادة.</p>
         <div class="marketing-hero-actions">
-          <a class="marketing-cta" id="marketing-enter" href="#/">افتح التطبيق <span aria-hidden="true">←</span></a>
-          <a class="marketing-cta alt" id="marketing-patient" href="#/directory">احجز مع دكتور <span aria-hidden="true">←</span></a>
+          <a class="marketing-cta" id="marketing-enter" href="#/doctor">افتح التطبيق <span aria-hidden="true">←</span></a>
         </div>
         <noscript><p>يتطلب فتح التطبيق تشغيل JavaScript.</p></noscript>
       </div>
@@ -410,7 +424,7 @@ window.PF_ENV=(function(){
     show();
     var old = document.querySelectorAll('script[data-aya-app]');
     for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
-    var src = (window.__ayaAppSrc || (window.__ayaAppSrc || '/assets/app-217e078af3.js?v=50'));
+    var src = (window.__ayaAppSrc || (window.__ayaAppSrc || '/assets/app-217e078af3.js?v=51'));
     var s = document.createElement('script');
     s.src = src + (retried > 1 ? '&retry=' + retried : '');
     s.type = 'module';
