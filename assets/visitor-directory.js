@@ -84,11 +84,12 @@
   function starsHtml(id) {
     var r = ratings[id] || { count: 0, avg: 0 };
     if (!r.count) return '<p class="vd-rating vd-rating-empty">لا يوجد تقييم بعد · يفتح التقييم بعد الزيارة</p>';
-    var full = Math.round(r.avg);
-    var stars = '';
-    var starIc = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/></svg>';
-    for (var i = 1; i <= 5; i++) stars += '<span class="' + (i <= full ? 'on' : '') + '">' + starIc + '</span>';
-    return '<p class="vd-rating">' + stars + ' <b>' + r.avg.toFixed(1) + '</b> <span>(' + r.count + ' تقييمات من زوار)</span></p>';
+    // «الختم الرقيق»: a cream capsule with a hairline gold border, one gold star, the score and a
+    // hairline divider, then the count. 22 px tall, 3x8 padding, radius 999.
+    var star = '<svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true" style="display:block"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" fill="#d3a63a" stroke="#ae8735" stroke-width="1.1"/></svg>';
+    return '<p class="vd-capsule"><span class="vd-cap-star">' + star + '</span>'
+      + '<b>' + r.avg.toFixed(1) + '</b><i></i>'
+      + '<span class="vd-cap-count">' + window.__ar(r.count) + ' تقييم</span></p>';
   }
 
   function nearestSlot(r) {
@@ -335,6 +336,11 @@
     + '#aya-visitor-directory .aya-card-facts dt{color:#48635a;font-size:.8rem}'
     + '#aya-visitor-directory .aya-card-facts dd{margin:0;font-size:.86rem;color:#173c34;text-align:left}'
     + '#aya-visitor-directory .aya-card-facts .ltr{direction:ltr;unicode-bidi:isolate}'
+    + '#aya-visitor-directory .vd-capsule{display:inline-flex;align-items:center;gap:6px;height:22px;box-sizing:border-box;padding:3px 8px;border-radius:999px;border:1px solid rgba(174,135,53,.36);background:#fdf8ec;margin:7px 0 0}'
+    + '#aya-visitor-directory .vd-capsule b{font-size:12px;font-weight:700;color:#173B36;line-height:1}'
+    + '#aya-visitor-directory .vd-capsule i{display:block;width:1px;height:8px;background:rgba(174,135,53,.42)}'
+    + '#aya-visitor-directory .vd-capsule .vd-cap-count{font-size:9.5px;font-weight:600;color:#7C8C85;line-height:1}'
+    + '#aya-visitor-directory .vd-cap-star{display:flex;align-items:center}'
     + '#aya-visitor-directory .directory-actions{display:flex;gap:8px;margin-top:12px}'
     + '#aya-visitor-directory .clinic-button{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:46px;border-radius:14px;padding:0 16px;text-decoration:none;font-weight:700;border:1px solid #dbe6dc;background:#fffefa;color:#173c34}'
     + '#aya-visitor-directory .clinic-button.primary{flex:1;background:#e5bc62;border-color:#e5bc62;color:#10221f}'
