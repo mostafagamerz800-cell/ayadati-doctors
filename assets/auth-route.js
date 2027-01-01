@@ -32,6 +32,25 @@
       }
     }
   }
+  /* A patient's account is a patient's account: the doctor's subscription, the clinic screen
+     and the platform's admin pages are not theirs to see. The rail names the account's role,
+     so the menu follows that rather than guessing. */
+  var PATIENT_HIDDEN = /^(اشتراكك|واجهة العيادة|لوحة الإدارة|محاسبة المنصة|الحسابات|الفريق|الاستقبال)$/;
+  function hideRoleItems(){
+    var rail = document.querySelector('.aya-rail-user');
+    if (!rail) return;
+    var role = (rail.querySelector('small') ? rail.querySelector('small').textContent : '').trim();
+    if (role.indexOf('المريض') < 0) return;
+    var items = document.querySelectorAll('.aya-app-nav a, .aya-app-nav button');
+    for (var i = 0; i < items.length; i++) {
+      var label = (items[i].textContent || '').trim();
+      if (!PATIENT_HIDDEN.test(label)) continue;
+      if (items[i].getAttribute('data-aya-role-hidden') !== '1') {
+        items[i].setAttribute('data-aya-role-hidden', '1');
+        items[i].style.setProperty('display', 'none', 'important');
+      }
+    }
+  }
   function tidyNav(){
     var hash = location.hash || '';
     var links = document.querySelectorAll('.settings-link');
@@ -133,6 +152,7 @@
     try { tidy(); } catch (e) {}
     try { tidyNav(); } catch (e) {}
     try { hideCurrentPage(); } catch (e) {}
+    try { hideRoleItems(); } catch (e) {}
   }
   window.addEventListener('hashchange', run);
   document.addEventListener('DOMContentLoaded', run);
