@@ -7,7 +7,7 @@
   var host = location.hostname || '';
   if (host.indexOf('doctors.') !== 0) return;
   var hash = location.hash || '';
-  if (hash === '' || hash === '#/') return;                       /* the doctors page itself */
+  if (hash === '') return;                                       /* the doctors page itself */
   if (hash.indexOf('#/doctor') === 0 || hash.indexOf('#/dashboard') === 0
       || hash.indexOf('#/notifications') === 0 || hash.indexOf('#/portal') === 0) return;
   try {
