@@ -8,6 +8,21 @@ def get(coll):
     for doc in d.get('documents',[]):
         out.append({k:list(v.values())[0] for k,v in doc.get('fields',{}).items()})
     return out
+# Governorate and center names for the two shapes the data comes in: codes (EG19, EG1903) on the
+# older clinics, plain names on clinics created by the current join form. The public page prints
+# the governorate and the city only; the street address and the map link are never on it.
+_GOV=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'gov-centers.json'),encoding='utf-8'))
+def place(d):
+    g=str(d.get('governorate') or '').strip()
+    c=str(d.get('center') or '').strip()
+    g=_GOV['governorates'].get(g,g)
+    c=_GOV['centers'].get(c,c)
+    parts=[x for x in (g,c) if x]
+    if parts: return ' — '.join(parts)
+    # Nothing structured: fall back to the first segment of the address, never the full street.
+    addr=str(d.get('address') or '')
+    return addr.split('،')[0].strip()
+
 TR={'ا':'a','أ':'a','إ':'i','آ':'a','ب':'b','ت':'t','ث':'th','ج':'j','ح':'h','خ':'kh','د':'d','ذ':'dh','ر':'r','ز':'z','س':'s','ش':'sh','ص':'s','ض':'d','ط':'t','ظ':'z','ع':'a','غ':'gh','ف':'f','ق':'q','ك':'k','ل':'l','م':'m','ن':'n','ه':'h','و':'w','ي':'y','ى':'a','ة':'a','ء':'','ؤ':'o','ئ':'e','ً':'','ٌ':'','ٍ':'','َ':'','ُ':'','ِ':'','ّ':'','ْ':'','ـ':''}
 def slugify(name):
     name=re.sub(r'^(د\.?|dr\.?)\s*','',name.strip(),flags=re.I)
@@ -44,11 +59,11 @@ def page(d, slug):
     clinic_name=d.get('clinicName') or ('عيادة د. '+name)
     spec=SPEC.get(d.get('specialtyId',''), d.get('specialtyCustom','') or '')
     price=int(d.get('pricePiastres') or 0)//100
-    addr=d.get('address','') or ''
+    addr=place(d)
     hours=f"{d.get('openFrom','')} – {d.get('openTo','')}" if d.get('openFrom') else ''
     slot=d.get('slotMinutes','') or ''
     clinic=d.get('clinicId','')
-    maps=d.get('mapsUrl','') or ''
+    maps=''
     initial=(name or '?').strip()[:1]
     rating=d.get('ratingAvg'), d.get('ratingCount')
     url=f"{SITE}/d/{slug}/"
