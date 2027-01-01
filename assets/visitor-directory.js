@@ -119,9 +119,10 @@
     var spec = r.specialtyCustom || SPECIALTY[r.specialtyId] || '';
     var hours = (r.openFrom && r.openTo) ? r.openFrom + ' – ' + r.openTo : '';
     var slot = nearestSlot(r);
-    var price = r.pricePiastres ? '<span class="vd-price">الكشف ' + Math.round(r.pricePiastres / 100) + ' جنيه</span>' : '';
+    var price = r.pricePiastres ? '<span class="vd-price">الكشف ' + Math.round(r.pricePiastres / 100) + ' ج.م</span>' : '';
     var initial = (r.name || '?').trim().slice(0, 1);
     return '<article class="clinic-card directory-card">'
+      + '<a class="vd-card-link" href="book.html?clinic=' + encodeURIComponent(r.id) + '">'
       + '<div class="aya-card-top">'
       + '<span class="aya-avatar">' + esc(initial) + '</span>'
       + '<div class="aya-card-title"><h2>د. ' + esc(r.name) + '</h2>'
@@ -134,6 +135,7 @@
       + (slot ? '<div><dt>الحجز</dt><dd>' + esc(slot) + '</dd></div>' : '')
       + '</dl>'
       + starsHtml(r.id)
+      + '</a>'
       + '<div class="directory-actions">'
       + '<a class="clinic-button primary" href="book.html?clinic=' + encodeURIComponent(r.id) + '">احجز مع الطبيب</a>'
       + ((window.__AYA_DOCTOR_SLUGS || {})[r.id] ? '<a class="clinic-button secondary" href="/d/' + (window.__AYA_DOCTOR_SLUGS || {})[r.id] + '/">صفحة الطبيب</a>' : '')
@@ -338,6 +340,7 @@
     + '#aya-visitor-directory .vd-search input{border:1px solid #dfe6e1;border-radius:16px;padding:14px 16px;padding-inline-start:44px;font:inherit;font-size:.95rem;background:#fff;width:100%;box-sizing:border-box;color:#173c34}'
         + '#aya-visitor-directory .directory-count{font-size:.8rem;margin:14px 0 10px;color:#48635a}'
     + '#aya-visitor-directory .aya-doctor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));justify-content:stretch;gap:12px;margin:0 0 40px}'
+    + '#aya-visitor-directory .vd-card-link{display:block;color:inherit;text-decoration:none}'
     + '#aya-visitor-directory .directory-card{background:#fffefa;border:0;border-radius:24px;box-shadow:0 8px 28px #214f4510;padding:16px 15px 15px}'
     + '#aya-visitor-directory .aya-card-top{display:flex;align-items:center;gap:11px}'
     + '#aya-visitor-directory .aya-avatar{width:44px;height:44px;border-radius:14px;background:#e5efe3;color:#246353;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;flex:0 0 auto}'
