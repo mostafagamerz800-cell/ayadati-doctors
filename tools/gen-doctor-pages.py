@@ -61,7 +61,7 @@ def page(d, slug):
     title=f"د. {name} — {spec} في {addr.split('،')[0] if addr else 'مصر'} | عيادتي حالًا"
     desc=f"احجز مع د. {name}" + (f"، {spec}" if spec else "") + (f"، {addr}" if addr else "") + (f". سعر الكشف {price} جنيه، والمواعيد {hours}. الحجز من غير حساب.")
     star='<svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true" style="display:block"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" fill="#d3a63a" stroke="#ae8735" stroke-width="1.1"/></svg>'
-    capsule='<p class="vd-capsule"><span class="vd-cap-star">'+star+'</span><b>'+rating[0].toFixed(1)+'</b><i></i><span class="vd-cap-count">'+str(rating[1])+' تقييم</span></p>' if (rating[1] and rating[0]) else '<p class="vd-rating-empty">لا يوجد تقييم بعد · يفتح التقييم بعد الزيارة</p>'
+    capsule='<p class="vd-capsule"><span class="vd-cap-star">'+star+'</span><b>'+rating[0].toFixed(1)+'</b><i></i><span class="vd-cap-count">'+str(rating[1])+' تقييم</span></p>' if (rating[1] and rating[0]) else ''  # no rating: no line at all. A display page never promises a rating is coming.
     return f"""<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
