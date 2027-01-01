@@ -96,7 +96,7 @@ window.PF_ENV=(function(){
    routes the page is drawn by visitor-directory.js, and the bundle is loaded on idle (or on the
    first hash change) instead of blocking the first paint. Any other route loads it at once. */
 (function () {
-  var appSrc = '/assets/app-217e078af3.js?v=20';
+  var appSrc = '/assets/app-217e078af3.js?v=21';
   window.__ayaAppSrc = appSrc;
   function add() {
     if (document.querySelector('script[data-aya-app]')) return;
@@ -310,6 +310,8 @@ window.PF_ENV=(function(){
 #aya-boot-static .aya-boot-bar{margin-top:16px;height:4px;border-radius:99px;background:#e2e7e0;overflow:hidden}
 #aya-boot-static .aya-boot-bar i{display:block;height:100%;width:35%;background:#103931;border-radius:99px;animation:ayaBootSlide 1.1s ease-in-out infinite alternate}
 @keyframes ayaBootSlide{from{transform:translateX(0)}to{transform:translateX(180%)}}
+.pf-msg{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#fdecec;color:#a13838;font-weight:700;font-size:.9rem;line-height:1.6}
+.pf-msg:empty{display:none}
 #aya-boot-static .aya-boot-mark{display:block;margin:0 auto 12px;width:96px;height:auto;animation:ayaBootReveal .54s cubic-bezier(.2,.75,.3,1) both,ayaBootBreathe 2.4s ease-in-out .54s infinite}
 @keyframes ayaBootReveal{0%{opacity:0;transform:translateY(7px) scale(.93)}to{opacity:1;transform:none}}
 @keyframes ayaBootBreathe{0%,to{opacity:1;transform:scale(1)}50%{opacity:.74;transform:scale(.96)}}
@@ -377,7 +379,7 @@ window.PF_ENV=(function(){
     show();
     var old = document.querySelectorAll('script[data-aya-app]');
     for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
-    var src = (window.__ayaAppSrc || (window.__ayaAppSrc || '/assets/app-217e078af3.js?v=20'));
+    var src = (window.__ayaAppSrc || (window.__ayaAppSrc || '/assets/app-217e078af3.js?v=21'));
     var s = document.createElement('script');
     s.src = src + (retried > 1 ? '&retry=' + retried : '');
     s.type = 'module';

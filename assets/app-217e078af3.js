@@ -476,13 +476,14 @@ function pfRender() {
         '<li>الزيارات <b>' + pfNum(st.visits.length) + '</b></li>' +
       '</ul><p class="pf-note" style="margin-top:10px">هذا الملف لا يظهر إلا لأطباء هذه العيادة، ولا يظهر في أي إشعار.</p></section>' +
       '<section class="pf-card"><h3>زيارة جديدة</h3>' +
+        '<p class="pf-msg" id="pf-msg" role="alert"></p>' +
         '<label class="pf-field"><span>التشخيص</span><textarea id="pf-dx" rows="2" placeholder="ما وجدته في الكشف"></textarea></label>' +
         '<label class="pf-field"><span>ملاحظات الزيارة</span><textarea id="pf-notes" rows="3" placeholder="ما قاله المريض، والفحص، وما طلبت إعادته"></textarea></label>' +
         '<label class="pf-field"><span>الروشتة (الوصفة)</span><textarea id="pf-rx" rows="3" placeholder="الدواء، الجرعة، ومدة الاستخدام"></textarea></label>' +
         '<label class="pf-field"><span>متابعة بعد (أيام) — اختياري</span><input id="pf-fu" type="text" inputmode="numeric" placeholder="اتركه فارغًا إن لم تطلب متابعة"></label>' +
         '<div class="pf-actions"><button class="pf-btn primary" type="button" id="pf-save">حفظ الزيارة</button>' +
         '<button class="pf-btn ghost" type="button" id="pf-print-blank">طباعة الروشتة</button>' +
-        '<span class="pf-note" id="pf-msg"></span></div></section>' +
+        '</div></section>' +
       '<section class="pf-card"><h3>الزيارات <span class="pf-count">' + pfNum(st.visits.length) + '</span></h3>' + visitsHtml + '</section>' +
     '</div>';
 
@@ -515,7 +516,7 @@ async function pfSave() {
   var fuDays = fuRaw ? Math.round(Number(fuRaw)) : 0;
   if (fuRaw && (!isFinite(fuDays) || fuDays < 1 || fuDays > 365)) { if (msg) msg.textContent = 'اكتب عدد أيام المتابعة بالأرقام، من يوم إلى ٣٦٥ يومًا.'; return; }
   dx = dx.trim().slice(0, 1000); notes = notes.trim().slice(0, 4000); rx = rx.trim().slice(0, 2000);
-  if (!dx && !notes && !rx) { if (msg) msg.textContent = 'اكتب التشخيص أو الملاحظات أو الوصفة قبل الحفظ.'; return; }
+  if (!dx && !notes && !rx) { if (msg) msg.textContent = 'قبل ما تحفظ: اكتب واحد من تلاتة — التشخيص، أو ملاحظات الزيارة، أو الروشتة. واحد منهم يكفي.'; return; }
   if (btn) { btn.disabled = true; }
   if (msg) msg.textContent = 'جارٍ الحفظ…';
   var now = Date.now();
