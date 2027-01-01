@@ -12,6 +12,26 @@
      - the settings quick-link list never offers the page you are standing on;
      - «بيانات العيادة» lives in the ☰ menu only, not again in settings;
      - the landing keeps one patient entry (the directory search) and one doctor entry. */
+  /* The menu never offers the page the person is standing on: it lists the other pages.
+     Marks what it hides, so a move to another page puts the old entry back. */
+  function hideCurrentPage(){
+    var hash = (location.hash || '#/').replace(/\/+$/, '') || '#/';
+    var links = document.querySelectorAll('.aya-app-nav a[href^="#/"], .settings-link[href^="#/"]');
+    for (var i = 0; i < links.length; i++) {
+      var el = links[i];
+      var href = (el.getAttribute('href') || '').replace(/\/+$/, '') || '#/';
+      var here = href === hash;
+      if (here) {
+        if (el.getAttribute('data-aya-current') !== '1') {
+          el.setAttribute('data-aya-current', '1');
+          el.style.setProperty('display', 'none', 'important');
+        }
+      } else if (el.getAttribute('data-aya-current') === '1') {
+        el.removeAttribute('data-aya-current');
+        el.style.removeProperty('display');
+      }
+    }
+  }
   function tidyNav(){
     var hash = location.hash || '';
     var links = document.querySelectorAll('.settings-link');
@@ -112,6 +132,7 @@
     try { afterSignOut(); } catch (e) {}
     try { tidy(); } catch (e) {}
     try { tidyNav(); } catch (e) {}
+    try { hideCurrentPage(); } catch (e) {}
   }
   window.addEventListener('hashchange', run);
   document.addEventListener('DOMContentLoaded', run);
