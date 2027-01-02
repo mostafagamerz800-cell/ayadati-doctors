@@ -202,6 +202,23 @@
 
   function tick() {
     if ((location.hash || '').indexOf('#/notifications') !== 0) return;
+    /* The page around the card is part of the same brand: cream ground, the site's green for
+       the title with its gold rule, and the back button in the cream-and-gold pair. */
+    if (!document.getElementById('aya-notif-brand')) {
+      var st = document.createElement('style');
+      st.id = 'aya-notif-brand';
+      st.textContent = ''
+        + 'main.notifications{background:#f6f7f0!important;min-height:100vh}'
+        + 'main.notifications .clinic-profile-head{background:#fffdf6;border:1px solid #e8e3d3;border-radius:18px;padding:16px 18px;margin-bottom:16px;box-shadow:0 8px 22px rgba(16,57,49,.05)}'
+        + 'main.notifications .clinic-profile-head h1{color:#103931;font-size:1.35rem;font-weight:800;margin:0;line-height:1.5}'
+        + 'main.notifications .clinic-profile-head h1:after{content:"";display:block;width:46px;height:3px;border-radius:99px;background:#d3a63a;margin-top:9px}'
+        + 'main.notifications .clinic-profile-head p{color:#5b7268;margin:8px 0 0;font-size:.92rem;line-height:1.8}'
+        + 'main.notifications button.portal-button{border:1px solid #e4d6ac!important;background:#fdf6e3!important;color:#7a5a13!important;border-radius:999px!important;padding:8px 20px!important;font-weight:700!important;box-shadow:0 4px 12px rgba(174,135,53,.14)}'
+        + 'main.notifications button.portal-button:hover{background:#f8eed3!important}'
+        + 'main.notifications .clinic-profile-body,main.notifications .notif-list{background:transparent}'
+        + 'main.notifications .notif-empty,main.notifications p.empty{color:#5b7268}';
+      document.head.appendChild(st);
+    }
     build();
   }
   setInterval(tick, 1200);
