@@ -5,25 +5,89 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>تأكيد البريد | عيادتي حالًا</title>
 <meta name="robots" content="noindex">
-<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f6f7f0;color:#123f35;font-family:Tajawal,system-ui,-apple-system,sans-serif;text-align:center;padding:24px}
-.card{background:#fff;border:1px solid #eae5d6;border-radius:18px;padding:26px 24px;max-width:380px}
-b{display:block;font-size:1.1rem;margin-bottom:8px;color:#103931}
-p{color:#5b7268;line-height:1.8;margin:0 0 14px}
-a{display:inline-block;min-height:44px;line-height:44px;padding:0 22px;border-radius:999px;background:#103931;color:#fffefa;text-decoration:none;font-weight:700}</style>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f6f7f0;color:#123f35;font-family:Tajawal,system-ui,-apple-system,sans-serif;text-align:center;padding:24px}
+.card{background:#fffefa;border:1px solid #eae5d6;border-radius:20px;padding:28px 24px;max-width:400px;width:100%;box-shadow:0 18px 44px rgba(16,57,49,.10)}
+.mark{display:inline-flex;align-items:center;justify-content:center;width:62px;height:62px;border-radius:20px;background:#eaf3ee;margin-bottom:14px}
+b{display:block;font-size:1.15rem;margin-bottom:8px;color:#103931}
+p{color:#5b7268;line-height:1.85;margin:0 0 16px;font-size:15px}
+a.btn{display:inline-block;min-height:46px;line-height:46px;padding:0 22px;border-radius:999px;background:#103931;color:#fffefa;text-decoration:none;font-weight:700;margin:4px 4px 0}
+a.quiet{background:#eaf3ee;color:#103931}
+.err{color:#8a1c1c}
+</style>
 </head>
 <body>
 <div class="card">
-  <b>جارٍ تأكيد بريدك…</b>
-  <p>لحظات وتفتح صفحة التأكيد.</p>
-  <a id="go" href="https://login.ayadatihalan.com/__/auth/action">متابعة</a>
+  <div class="mark" aria-hidden="true">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#103931" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="4.8" width="18.4" height="14.4" rx="3.4"/><path d="m3.6 7.2 8.4 6.2 8.4-6.2"/><path d="m15.4 16.2 1.6 1.6 3-3.2"/></svg>
+  </div>
+  <b id="title">جارٍ تأكيد بريدك…</b>
+  <p id="line">لحظات ويتم التأكيد.</p>
+  <div id="actions"></div>
 </div>
 <script>
-/* Firebase sends the verification link to the site's own domain. The handler that can read the
-   code lives on the auth domain, so this page forwards the whole link there, query and all. */
+/* The verification email links to the site's own domain. Firebase's own handler page is English
+   whatever lang=ar says, so this page does the one thing the email asks for, in Arabic: it hands
+   the code to Firebase's REST API and reports the result. Any other action (a password reset, for
+   example) is forwarded whole to the auth domain, which can carry it through. */
 (function () {
-  var target = 'https://login.ayadatihalan.com/__/auth/action' + (location.search || '') + (location.hash || '');
-  document.getElementById('go').setAttribute('href', target);
-  location.replace(target);
+  var KEY = 'AIzaSyD8ugMGKT2g-Z2tOBvIKHim7R-FwLaU0Xo';
+  var SITE = 'https://ayadatihalan.com/';
+  var DOCTOR = 'https://doctors.ayadatihalan.com/#/join';
+  var title = document.getElementById('title');
+  var line = document.getElementById('line');
+  var actions = document.getElementById('actions');
+
+  function param(name) {
+    var q = new URLSearchParams(location.search || '');
+    var v = q.get(name);
+    if (!v && location.hash) v = new URLSearchParams(location.hash.replace(/^#/, '')).get(name);
+    return v || '';
+  }
+  function buttons(primary, secondary) {
+    var html = '';
+    if (primary) html += '<a class="btn" href="' + primary.href + '">' + primary.label + '</a>';
+    if (secondary) html += ' <a class="btn quiet" href="' + secondary.href + '">' + secondary.label + '</a>';
+    actions.innerHTML = html;
+  }
+  function fail(msg) {
+    title.textContent = 'لم يتم التأكيد';
+    line.className = 'err';
+    line.textContent = msg;
+    buttons({ href: DOCTOR, label: 'متابعة إلى بوابة الدكتور' }, { href: SITE, label: 'فتح الموقع' });
+  }
+
+  var mode = param('mode');
+  var code = param('oobCode');
+  var key = param('apiKey') || KEY;
+
+  if (mode && mode !== 'verifyEmail') {
+    location.replace('https://login.ayadatihalan.com/__/auth/action' + (location.search || '') + (location.hash || ''));
+    return;
+  }
+  if (!code) { fail('الرابط ناقص. افتح الرسالة واضغط الرابط كما هو، أو اطلب رسالة جديدة من صفحة حسابك.'); return; }
+
+  fetch('https://identitytoolkit.googleapis.com/v1/accounts:update?key=' + encodeURIComponent(key), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ oobCode: code })
+  }).then(function (r) {
+    return r.json().then(function (j) { return { ok: r.ok, body: j || {} }; });
+  }).then(function (res) {
+    if (res.ok && res.body.email) {
+      title.textContent = 'تم تأكيد بريدك';
+      line.textContent = 'بريد ' + res.body.email + ' مؤكد الآن. تقدر تكمّل تسجيل عيادتك أو تدخل حسابك.';
+      buttons({ href: DOCTOR, label: 'متابعة إلى بوابة الدكتور' }, { href: SITE, label: 'فتح الموقع' });
+      return;
+    }
+    var e = String((res.body.error && res.body.error.message) || '');
+    if (e.indexOf('EXPIRED_OOB_CODE') >= 0) { fail('الرابط انتهت صلاحيته. اطلب رسالة تأكيد جديدة من صفحة حسابك.'); return; }
+    if (e.indexOf('INVALID_OOB_CODE') >= 0) { fail('الرابط غير صالح أو استُخدم من قبل. لو بريدك اتأكد بالفعل، سجّل الدخول عادي.'); return; }
+    if (e.indexOf('USER_DISABLED') >= 0) { fail('هذا الحساب موقوف. كلّم الدعم.'); return; }
+    fail('تعذّر التأكيد الآن. حاول مرة أخرى بعد قليل.');
+  }).catch(function () {
+    fail('تعذّر الوصول للإنترنت الآن. حاول مرة أخرى بعد قليل.');
+  });
 })();
 </script>
 </body>

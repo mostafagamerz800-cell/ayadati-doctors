@@ -122,13 +122,13 @@ window.PF_ENV=(function(){
 <script src="/assets/notif-control.js?v=3" defer></script>
   <script src="/assets/ux-fixes.js?v=2" defer></script>
 <script src="/assets/doctor-slugs.js?v=1" defer></script>
-<script src="/assets/visitor-directory.js?v=39" defer></script>
+<script src="/assets/visitor-directory.js?v=40" defer></script>
 <script>
 /* The app bundle is 1.4 MB and the directory does not use any of it: on the directory's own
    routes the page is drawn by visitor-directory.js, and the bundle is loaded on idle (or on the
    first hash change) instead of blocking the first paint. Any other route loads it at once. */
 (function () {
-  var appSrc = '/assets/app-217e078af3.js?v=51';
+  var appSrc = '/assets/app-217e078af3.js?v=52';
   window.__ayaAppSrc = appSrc;
   function add() {
     if (document.querySelector('script[data-aya-app]')) return;
@@ -428,7 +428,7 @@ window.PF_ENV=(function(){
     show();
     var old = document.querySelectorAll('script[data-aya-app]');
     for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
-    var src = (window.__ayaAppSrc || (window.__ayaAppSrc || '/assets/app-217e078af3.js?v=51'));
+    var src = (window.__ayaAppSrc || (window.__ayaAppSrc || '/assets/app-217e078af3.js?v=52'));
     var s = document.createElement('script');
     s.src = src + (retried > 1 ? '&retry=' + retried : '');
     s.type = 'module';
@@ -1054,7 +1054,7 @@ window.PF_ENV=(function(){
 
 <script src="/assets/clinic-billing-defaults.js?v=1" defer></script>
 <script src="/assets/book-no-account.js?v=6" defer></script>
-<script src="/assets/clinic-verified.js?v=4" defer></script>
+<script src="/assets/clinic-verified.js?v=5" defer></script>
 <script src="/assets/visit-rating.js?v=9" defer></script>
 <script src="/assets/clinic-tools.js?v=3" defer></script>
 

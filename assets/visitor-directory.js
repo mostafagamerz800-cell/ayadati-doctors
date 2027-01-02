@@ -117,13 +117,8 @@
 
   // The verification claim is the badge and its date, never the syndicate number.
   function verifiedBadge(r) {
-    if (!r.verified) return '';
+    if (!r.verified || !r.regNumber) return '';
     var label = 'موثّق — تحققنا من قيد النقابة';
-    if (r.verifiedAt > 0) {
-      try {
-        label += ' · ' + new Date(r.verifiedAt).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
-      } catch (e) {}
-    }
     return '<span class="aya-verified-badge" style="display:inline-flex;align-items:center;gap:4px;margin-inline-start:6px;padding:1px 9px;border-radius:999px;background:#f4ecd6;color:#7a5a13;border:1px solid #e4d6ac;font:700 11px/1.9 Tajawal,system-ui,sans-serif;vertical-align:middle;white-space:nowrap">' + esc(label) + '</span>';
   }
 
@@ -306,6 +301,7 @@
           pricePiastres: prices[id] || null,
           verified: !!(f.verified && f.verified.booleanValue === true),
           verifiedAt: (f.verifiedAt && f.verifiedAt.integerValue != null) ? Number(f.verifiedAt.integerValue) : 0,
+          regNumber: val(f.regNumber),
           test: !!(f.test && f.test.booleanValue === true) || !!(f.hidden && f.hidden.booleanValue === true)
         };
       }).filter(function (r) { return r.name && !r.test; });

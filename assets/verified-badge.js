@@ -16,12 +16,8 @@
     return m ? decodeURIComponent(m[1]) : '';
   }
 
-  function label(when) {
-    var t = 'موثّق — تحققنا من قيد النقابة';
-    if (when > 0) {
-      try { t += ' · ' + new Date(when).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) {}
-    }
-    return t;
+  function label() {
+    return 'موثّق — تحققنا من قيد النقابة';
   }
 
   function place(when) {
@@ -42,6 +38,7 @@
     .then(function (j) {
       var f = (j && j.fields) || null;
       if (!f || !f.verified || f.verified.booleanValue !== true) return;
+      if (!f.regNumber || !f.regNumber.stringValue) return;
       var when = (f.verifiedAt && f.verifiedAt.integerValue != null) ? Number(f.verifiedAt.integerValue) : 0;
       place(when);
     })

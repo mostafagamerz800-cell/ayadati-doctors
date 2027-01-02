@@ -17,7 +17,7 @@
     }
     return cache[id];
   }
-  function isVerified(f) { return !!(f && f.verified && f.verified.booleanValue === true); }
+  function isVerified(f) { return !!(f && f.verified && f.verified.booleanValue === true && regNumber(f)); }
   function regNumber(f) { return (f && f.regNumber && f.regNumber.stringValue) || ''; }
 
   // The badge is the whole public claim: verified, and when. The syndicate number itself is
@@ -29,9 +29,6 @@
     var when = 0;
     try { when = Number((f && f.verifiedAt && f.verifiedAt.integerValue) || 0); } catch (e) { when = 0; }
     var label = 'موثّق — تحققنا من قيد النقابة';
-    if (when > 0) {
-      try { label += ' · ' + new Date(when).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) {}
-    }
     b.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span></span>';
     b.lastChild.textContent = label;
     return b;
