@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تأكيد البريد | عيادتي حالًا</title>
+<meta name="robots" content="noindex">
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f6f7f0;color:#123f35;font-family:Tajawal,system-ui,-apple-system,sans-serif;text-align:center;padding:24px}
+.card{background:#fff;border:1px solid #eae5d6;border-radius:18px;padding:26px 24px;max-width:380px}
+b{display:block;font-size:1.1rem;margin-bottom:8px;color:#103931}
+p{color:#5b7268;line-height:1.8;margin:0 0 14px}
+a{display:inline-block;min-height:44px;line-height:44px;padding:0 22px;border-radius:999px;background:#103931;color:#fffefa;text-decoration:none;font-weight:700}</style>
+</head>
+<body>
+<div class="card">
+  <b>جارٍ تأكيد بريدك…</b>
+  <p>لحظات وتفتح صفحة التأكيد.</p>
+  <a id="go" href="https://login.ayadatihalan.com/__/auth/action">متابعة</a>
+</div>
+<script>
+/* Firebase sends the verification link to the site's own domain. The handler that can read the
+   code lives on the auth domain, so this page forwards the whole link there, query and all. */
+(function () {
+  var target = 'https://login.ayadatihalan.com/__/auth/action' + (location.search || '') + (location.hash || '');
+  document.getElementById('go').setAttribute('href', target);
+  location.replace(target);
+})();
+</script>
+</body>
+</html>
