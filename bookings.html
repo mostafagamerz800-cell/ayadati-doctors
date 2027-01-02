@@ -45,6 +45,8 @@ h1{font-size:1.6rem;margin:0 0 6px;color:var(--deep)}
 .empty b{display:block;color:var(--deep);font-size:1.05rem;margin-bottom:6px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid var(--line);background:var(--cream);color:var(--gold-deep);font:700 .92rem Tajawal,system-ui,sans-serif;text-decoration:none;cursor:pointer}
 .btn.primary{background:var(--deep);border-color:var(--deep);color:#fffefa}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn.chat{min-height:40px;padding:0 18px;font-size:.88rem;background:#fffdf6}
 form.signin{background:#fff;border:1px solid #eae5d6;border-radius:18px;padding:22px;max-width:420px;margin:0 auto}
 form.signin h2{margin:0 0 4px;font-size:1.15rem;color:var(--deep)}
 form.signin p{margin:0 0 16px;color:var(--muted);font-size:.9rem}
@@ -136,6 +138,10 @@ function cardHtml(b) {
     +   (b.turn ? '<span class="chip">رقم الدور <span class="turn">' + esc(latn(b.turn)) + '</span></span>' : '')
     +   (money ? '<span class="chip">' + money + '</span>' : '')
     + '</div>'
+    + (b.clinicId && b.status !== 'cancelled'
+        ? '<div class="acts"><a class="btn chat" href="/chat.html?clinic=' + encodeURIComponent(b.clinicId)
+          + '&name=' + encodeURIComponent(b.doctorName || '') + '">راسل الطبيب</a></div>'
+        : '')
     + '</article>';
 }
 
@@ -159,7 +165,8 @@ async function showBookings(user) {
   try {
     const q = query(collectionGroup(db, 'bookings'), where('createdBy', '==', user.uid));
     const snap = await getDocs(q);
-    docs = snap.docs.map(d => d.data());
+    /* The document id is kept: the conversation is opened for one real booking. */
+    docs = snap.docs.map(d => Object.assign(d.data(), { id: d.id }));
   } catch (e) {
     body.innerHTML = '<div class="empty"><b>تعذّر تحميل حجوزاتك</b>حاول تحديث الصفحة بعد لحظات.</div>';
     return;

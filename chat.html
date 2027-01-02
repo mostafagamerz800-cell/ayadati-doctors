@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>محادثة الطبيب | عيادتي حالًا</title>
+<meta name="description" content="اسأل طبيبك عن الموعد أو العنوان في محادثة خاصة بينك وبين العيادة.">
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/img-2a7c3b9df4.png">
+<link rel="preload" href="/assets/fonts/tajawal-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/tajawal-700-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Tajawal;src:url(/assets/fonts/tajawal-400-arabic.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Tajawal;src:url(/assets/fonts/tajawal-700-arabic.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--ink:#123f35;--deep:#103931;--cream:#fdf6e3;--gold:#d3a63a;--gold-deep:#7a5a13;--line:#e4d6ac;--muted:#5b7268;--bg:#f6f7f0}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,system-ui,-apple-system,sans-serif}
+a{color:inherit}
+.bar{display:flex;align-items:center;gap:12px;padding:14px 20px;background:#fffdf6;border-bottom:1px solid #e8e3d3;position:sticky;top:0;z-index:5}
+.bar .brand{display:flex;align-items:center;gap:9px;text-decoration:none;font-weight:700;color:var(--deep)}
+.bar .brand img{width:34px;height:34px;border-radius:10px}
+.bar .brand small{display:block;font-weight:400;font-size:.72rem;color:var(--muted)}
+.bar .spacer{flex:1}
+.bar .ghost{border:1px solid var(--line);background:var(--cream);color:var(--gold-deep);border-radius:999px;padding:9px 16px;text-decoration:none;font-weight:700;font-size:.9rem;cursor:pointer;font-family:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:18px 14px 0}
+h1{font-size:1.35rem;margin:0 0 4px;color:var(--deep)}
+.lead{margin:0 0 16px;color:var(--muted);line-height:1.7;font-size:.92rem}
+.card{background:#fff;border:1px solid #eae5d6;border-radius:18px;padding:16px;box-shadow:0 8px 22px rgba(16,57,49,.05)}
+.empty{background:#fff;border:1px dashed #d9d3c1;border-radius:18px;padding:30px 20px;text-align:center;color:var(--muted);line-height:1.9}
+.empty b{display:block;color:var(--deep);font-size:1.05rem;margin-bottom:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid var(--line);background:var(--cream);color:var(--gold-deep);font:700 .92rem Tajawal,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.btn.primary{background:var(--deep);border-color:var(--deep);color:#fffefa}
+.skeleton{height:70px;border-radius:16px;background:linear-gradient(90deg,#efece2,#f7f5ee,#efece2);background-size:200% 100%;animation:sk 1.2s linear infinite;margin-bottom:12px}
+@keyframes sk{from{background-position:200% 0}to{background-position:-200% 0}}
+/* conversation */
+.log{display:flex;flex-direction:column;gap:10px;padding:6px 2px 12px;max-height:60vh;overflow-y:auto}
+.log .day{align-self:center;font-size:.75rem;color:var(--muted);background:#f1eee2;border-radius:999px;padding:3px 12px;margin:6px 0}
+.bubble{max-width:82%;padding:10px 14px;border-radius:16px;line-height:1.75;font-size:.95rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.bubble.mine{align-self:flex-start;background:var(--deep);color:#fffefa;border-bottom-left-radius:6px}
+.bubble.theirs{align-self:flex-end;background:#fff;border:1px solid #eae5d6;color:var(--ink);border-bottom-right-radius:6px}
+.bubble .t{display:block;font-size:.68rem;opacity:.72;margin-top:4px}
+.compose{display:flex;gap:8px;align-items:flex-end;border-top:1px solid #eee8d8;padding-top:12px}
+.compose textarea{flex:1;min-height:48px;max-height:140px;border:1px solid #ddd8c8;border-radius:14px;padding:12px;font:inherit;background:#fffdf8;resize:none}
+.compose textarea:focus{outline:2px solid #cfe3d6;border-color:#bcd4c6}
+.err{color:#a3352a;font-size:.86rem;margin:8px 0 0;min-height:18px}
+.hint{font-size:.82rem;color:var(--muted);margin:10px 0 0;text-align:center}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="brand" href="/bookings.html"><img src="/assets/img-2a7c3b9df4.png" alt=""><span>عيادتي حالًا<small id="who">محادثة الطبيب</small></span></a>
+  <div class="spacer"></div>
+  <a class="ghost" href="/bookings.html">حجوزاتي</a>
+</div>
+<main class="wrap">
+  <h1 id="title">محادثة الطبيب</h1>
+  <p class="lead">اسأل عن الموعد أو العنوان. للحالات العاجلة اتصل بالإسعاف، مش هنا.</p>
+  <div id="body"><div class="skeleton"></div><div class="skeleton"></div></div>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeAuth, browserLocalPersistence, indexedDBLocalPersistence, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { initializeFirestore, collection, collectionGroup, query, where, orderBy, limit,
+         getDocs, getDoc, doc, setDoc, updateDoc, onSnapshot }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyD8ugMGKT2g-Z2tOBvIKHim7R-FwLaU0Xo",
+  authDomain: "login.ayadatihalan.com",
+  projectId: "ayadati-halan-site",
+  storageBucket: "ayadati-halan-site.firebasestorage.app",
+  messagingSenderId: "198592345670",
+  appId: "1:198592345670:web:bfb5edfb1e3ed00a683c47"
+});
+/* The same browser session the rest of the site uses: a patient who signed in once is in. */
+const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
+const db = initializeFirestore(app, {});
+
+const body = document.getElementById('body');
+const titleEl = document.getElementById('title');
+const whoEl = document.getElementById('who');
+const params = new URLSearchParams(location.search);
+const clinicId = (params.get('clinic') || '').trim();
+const clinicNameHint = (params.get('name') || '').trim();
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function latn(s) { return String(s == null ? '' : s).replace(/[\u0660-\u0669]/g, c => String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(c))); }
+function clock(ms) {
+  const d = new Date(ms);
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+function dayLabel(ms) {
+  const d = new Date(ms), now = new Date();
+  const same = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  if (same(d, now)) return 'اليوم';
+  const y = new Date(now.getTime() - 864e5);
+  if (same(d, y)) return 'أمس';
+  try { return d.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }); }
+  catch (e) { return d.toLocaleDateString(); }
+}
+function fail(msg, extra) {
+  body.innerHTML = '<div class="empty"><b>' + esc(msg) + '</b>' + (extra || '') + '</div>';
+}
+
+async function doctorName() {
+  if (clinicNameHint) return clinicNameHint;
+  try {
+    const snap = await getDoc(doc(db, 'clinicDirectory', clinicId));
+    if (snap.exists()) return snap.data().name || snap.data().doctorName || '';
+  } catch (e) {}
+  return '';
+}
+
+/* The conversation is the patient's own: one thread per patient per clinic, named by their
+   account id. It is opened from a real booking at that clinic, which the rules check. */
+async function ensureThread(user) {
+  const tRef = doc(db, 'clinics', clinicId, 'threads', user.uid);
+  const existing = await getDoc(tRef);
+  if (existing.exists()) return tRef;
+
+  let booking = null;
+  try {
+    const snap = await getDocs(query(collectionGroup(db, 'bookings'),
+      where('createdBy', '==', user.uid), orderBy('createdAt', 'desc'), limit(20)));
+    for (const d of snap.docs) {
+      const path = d.ref.path.split('/');
+      if (path[1] === clinicId) { booking = { id: d.id, data: d.data() }; break; }
+    }
+  } catch (e) {
+    /* The grouped query needs its index; fall back to the clinic's own bookings. */
+    try {
+      const snap = await getDocs(query(collection(db, 'clinics', clinicId, 'bookings'),
+        where('createdBy', '==', user.uid), orderBy('createdAt', 'desc'), limit(1)));
+      if (snap.docs.length) booking = { id: snap.docs[0].id, data: snap.docs[0].data() };
+    } catch (e2) { booking = null; }
+  }
+  if (!booking) {
+    const err = new Error('no-booking');
+    err.code = 'no-booking';
+    throw err;
+  }
+  const name = String((booking.data && booking.data.name) || user.displayName || (user.email || '').split('@')[0] || 'مريض').trim().slice(0, 100);
+  const now = Date.now();
+  await setDoc(tRef, {
+    patientUid: user.uid,
+    clinicId: clinicId,
+    patientName: name,
+    status: 'open',
+    createdAt: now,
+    updatedAt: now,
+    lastMessageAt: now,
+    bookedVia: booking.id
+  });
+  return tRef;
+}
+
+let threadRef = null, uid = null, unsubscribe = null, lastDay = '';
+
+function render(list) {
+  const log = document.getElementById('log');
+  if (!log) return;
+  if (!list.length) {
+    log.innerHTML = '<p class="hint">لا توجد رسائل بعد. اكتب أول رسالة عن الموعد أو مكان العيادة.</p>';
+    return;
+  }
+  const nearBottom = log.scrollHeight - log.clientHeight - log.scrollTop < 80;
+  let html = '';
+  let day = '';
+  list.forEach(m => {
+    const at = Number(m.createdAt) || 0;
+    const d = dayLabel(at);
+    if (d !== day) { html += '<div class="day">' + esc(d) + '</div>'; day = d; }
+    const mine = m.senderUid === uid;
+    html += '<div class="bubble ' + (mine ? 'mine' : 'theirs') + '">' + esc(m.body)
+      + '<span class="t">' + esc(latn(clock(at))) + (mine && m.readAt ? ' · تم القراءة' : '') + '</span></div>';
+  });
+  log.innerHTML = html;
+  if (nearBottom) log.scrollTop = log.scrollHeight;
+}
+
+function screen(thread) {
+  body.innerHTML = '<div class="card">'
+    + '<div class="log" id="log" aria-live="polite"></div>'
+    + '<form class="compose" id="f"><textarea id="m" maxlength="2000" placeholder="اكتب رسالتك للعيادة" aria-label="رسالتك"></textarea>'
+    + '<button class="btn primary" type="submit" id="s">إرسال</button></form>'
+    + '<p class="err" id="err"></p></div>'
+    + '<p class="hint">المحادثة بينك وبين العيادة فقط، ولا يراها أحد غيركما.</p>';
+
+  const f = document.getElementById('f');
+  const m = document.getElementById('m');
+  const err = document.getElementById('err');
+  f.addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const text = (m.value || '').trim();
+    if (!text) return;
+    document.getElementById('s').disabled = true;
+    err.textContent = '';
+    try {
+      const ref = doc(collection(db, 'clinics', clinicId, 'threads', thread.id, 'messages'));
+      const now = Date.now();
+      await setDoc(ref, {
+        id: ref.id, threadId: thread.id, clinicId: clinicId,
+        senderRole: 'patient', senderUid: uid,
+        body: text.slice(0, 2000), createdAt: now, readAt: null
+      });
+      await updateDoc(thread, { lastMessageAt: now, updatedAt: now });
+      m.value = '';
+    } catch (e) {
+      err.textContent = 'تعذّر إرسال الرسالة. حاول مرة أخرى.';
+    } finally {
+      document.getElementById('s').disabled = false;
+    }
+  });
+
+  if (unsubscribe) unsubscribe();
+  const q = query(collection(db, 'clinics', clinicId, 'threads', thread.id, 'messages'),
+    orderBy('createdAt', 'desc'), limit(200));
+  unsubscribe = onSnapshot(q, snap => {
+    const list = snap.docs.map(d => d.data()).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    render(list);
+    /* Read receipts: a message from the clinic that this patient has now seen. */
+    const unread = snap.docs.filter(d => {
+      const v = d.data();
+      return v.senderUid !== uid && !v.readAt;
+    });
+    unread.forEach(d => updateDoc(d.ref, { readAt: Date.now() }).catch(() => {}));
+  }, () => {
+    const log = document.getElementById('log');
+    if (log) log.innerHTML = '<p class="hint">تعذّر تحميل الرسائل. حدّث الصفحة.</p>';
+  });
+}
+
+async function start(user) {
+  uid = user.uid;
+  const name = await doctorName();
+  if (name) { titleEl.textContent = 'محادثة ' + name; whoEl.textContent = name; }
+  try {
+    threadRef = await ensureThread(user);
+  } catch (e) {
+    if (e && e.code === 'no-booking') {
+      fail('لا يوجد حجز في هذه العيادة', 'المحادثة تُفتح بعد حجز مؤكد. احجز أولًا ثم ارجع من «حجوزاتي».'
+        + '<div style="margin-top:16px"><a class="btn primary" href="/#/directory">تصفّح دليل الأطباء</a></div>');
+      return;
+    }
+    fail('تعذّر فتح المحادثة', 'حاول تحديث الصفحة بعد لحظات.');
+    return;
+  }
+  screen(threadRef);
+}
+
+if (!clinicId) {
+  fail('لا توجد عيادة محددة', 'افتح المحادثة من أحد حجوزاتك في صفحة «حجوزاتي».'
+    + '<div style="margin-top:16px"><a class="btn primary" href="/bookings.html">حجوزاتي</a></div>');
+} else {
+  onAuthStateChanged(auth, user => {
+    if (!user) {
+      location.replace('/bookings.html');
+      return;
+    }
+    start(user);
+  });
+}
+</script>
+</body>
+</html>
